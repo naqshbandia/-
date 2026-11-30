@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Headphones,
-  BookOpen,
   Bell,
   MessageCircle,
   Landmark,
-  HeartHandshake,
   Radio,
   Play,
   Download,
@@ -14,20 +12,28 @@ import {
   CheckCircle2,
   ArrowLeft,
   Share2,
-  FileText,
-  ShieldCheck,
-  PhoneCall,
   Youtube,
   Facebook,
   Smartphone,
-  Newspaper,
   RotateCw,
-  Folder,
   Megaphone,
   Users,
-  BellOff,
   Eye,
 } from 'lucide-react';
+import {
+  PcFolderIcon,
+  ColorfulBooksLibraryIcon,
+  ColorfulIshteharatIcon,
+  ColorfulAutoSilentIcon,
+  ColorfulWhatsAppIcon,
+  ColorfulDonationIcon,
+  ColorfulSafeMobileIcon,
+  ColorfulKhanqahIcon,
+  ColorfulSheikhBookIcon,
+  ColorfulTermsIcon,
+  ColorfulPrivacyIcon,
+  ColorfulContactIcon,
+} from './FolderArtworkIcons';
 import {
   SHEIKH_GLASS_BANNER_URL,
   WHATSAPP_DIRECT_CHAT_URL,
@@ -457,8 +463,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
         id: 'audio-library',
         label: t.audioLibraryTitle,
         subLabel: `${bayanatList.length} ${t.audioLibrarySubSuffix}`,
-        icon: Headphones,
-        accent: 'text-[#064326] dark:text-[#00ff99]',
+        renderIcon: () => <PcFolderIcon variant="primary" className="w-13 h-13 sm:w-15 sm:h-15" />,
         onClick: onOpenLibrary,
       },
       ...(onOpenBooks
@@ -467,8 +472,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
               id: 'books-library',
               label: 'کتب لائبریری (PDF)',
               subLabel: `${booksCount} کتب · پڑھیں و ڈاؤنلوڈ`,
-              icon: BookOpen,
-              accent: 'text-[#8c6514] dark:text-[#d4af37]',
+              renderIcon: () => <ColorfulBooksLibraryIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
               onClick: onOpenBooks,
             },
           ]
@@ -479,8 +483,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
               id: 'news-updates',
               label: 'اشتہارات و تازہ اعلانات',
               subLabel: `${postersCount} اشتہارات · تازہ پوسٹرز`,
-              icon: Newspaper,
-              accent: 'text-[#007300] dark:text-[#d4af37]',
+              renderIcon: () => <ColorfulIshteharatIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
               onClick: onOpenNews,
             },
           ]
@@ -489,16 +492,14 @@ export const SmartDashboardHome: React.FC<Props> = ({
         id: 'whatsapp-groups',
         label: t.whatsappGroupsTitle,
         subLabel: t.whatsappGroupsSub,
-        icon: MessageCircle,
-        accent: 'text-[#15803d] dark:text-emerald-400',
+        renderIcon: () => <ColorfulWhatsAppIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
         onClick: onOpenWhatsAppGroups,
       },
       {
         id: 'donations-sadaqah',
         label: donationLabels.folderTitle,
         subLabel: donationLabels.folderSub,
-        icon: HeartHandshake,
-        accent: 'text-rose-600 dark:text-[#d4af37]',
+        renderIcon: () => <ColorfulDonationIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
         onClick: onOpenDonations,
       },
       ...(onOpenAutoSilent
@@ -507,8 +508,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
               id: 'auto-silent-mode',
               label: autoSilentLabels.folderTitle,
               subLabel: autoSilentLabels.folderSub,
-              icon: BellOff,
-              accent: 'text-[#064326] dark:text-[#00ff99]',
+              renderIcon: () => <ColorfulAutoSilentIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
               onClick: onOpenAutoSilent,
             },
           ]
@@ -519,8 +519,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
               id: 'safe-mobile-guard',
               label: 'پاک موبائل سیفٹی',
               subLabel: 'فحاشی، گندے ایڈز و ویڈیوز بلاک کریں',
-              icon: ShieldCheck,
-              accent: 'text-emerald-700 dark:text-[#d4af37]',
+              renderIcon: () => <ColorfulSafeMobileIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
               onClick: onOpenSafeMobile,
             },
           ]
@@ -611,21 +610,21 @@ export const SmartDashboardHome: React.FC<Props> = ({
           <button
             type="button"
             onClick={onOpenIntroKhanqah}
-            className={`group relative overflow-hidden rounded-2xl border-2 border-[#d4af37]/85 px-3 py-2.5 flex items-center gap-2.5 shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
+            className={`group relative overflow-hidden rounded-2xl border-2 border-[#d4af37]/85 px-2.5 py-2 flex items-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
               isDark
                 ? 'bg-gradient-to-br from-[#07361f] via-[#0a4729] to-[#052414] text-white hover:border-[#f7e7a9]'
                 : 'bg-gradient-to-br from-[#064326] via-[#095530] to-[#04321c] text-white hover:border-[#f7e7a9]'
             }`}
           >
             <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f7e7a9]/60 to-transparent" />
-            <div className="w-9 h-9 rounded-xl bg-white/10 border border-[#d4af37]/60 text-[#f3d97d] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-              <Landmark className="w-4 h-4" />
+            <div className="shrink-0 group-hover:scale-105 transition-transform">
+              <ColorfulKhanqahIcon className="w-11 h-11 sm:w-12 sm:h-12" />
             </div>
             <div className="min-w-0 text-start">
-              <div className="text-xs sm:text-sm font-extrabold leading-tight truncate text-[#fef9e7]">
+              <div className="text-[11.5px] sm:text-xs font-extrabold leading-tight truncate text-[#fef9e7]">
                 {t.footerFolderKhanqah}
               </div>
-              <div className="text-[10px] text-[#d4af37] font-medium truncate mt-0.5">
+              <div className="text-[9.5px] text-[#d4af37] font-medium truncate mt-0.5">
                 {t.footerFolderKhanqahSub}
               </div>
             </div>
@@ -634,21 +633,21 @@ export const SmartDashboardHome: React.FC<Props> = ({
           <button
             type="button"
             onClick={onOpenIntroSheikh}
-            className={`group relative overflow-hidden rounded-2xl border-2 border-[#d4af37]/85 px-3 py-2.5 flex items-center gap-2.5 shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
+            className={`group relative overflow-hidden rounded-2xl border-2 border-[#d4af37]/85 px-2.5 py-2 flex items-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
               isDark
                 ? 'bg-gradient-to-br from-[#07361f] via-[#0a4729] to-[#052414] text-white hover:border-[#f7e7a9]'
                 : 'bg-gradient-to-br from-[#064326] via-[#095530] to-[#04321c] text-white hover:border-[#f7e7a9]'
             }`}
           >
             <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f7e7a9]/60 to-transparent" />
-            <div className="w-9 h-9 rounded-xl bg-white/10 border border-[#d4af37]/60 text-[#f3d97d] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-              <BookOpen className="w-4 h-4" />
+            <div className="shrink-0 group-hover:scale-105 transition-transform">
+              <ColorfulSheikhBookIcon className="w-11 h-11 sm:w-12 sm:h-12" />
             </div>
             <div className="min-w-0 text-start">
-              <div className="text-xs sm:text-sm font-extrabold leading-tight truncate text-[#fef9e7]">
+              <div className="text-[11.5px] sm:text-xs font-extrabold leading-tight truncate text-[#fef9e7]">
                 {t.footerFolderSheikh}
               </div>
-              <div className="text-[10px] text-[#d4af37] font-medium truncate mt-0.5">
+              <div className="text-[9.5px] text-[#d4af37] font-medium truncate mt-0.5">
                 {t.footerFolderSheikhSub}
               </div>
             </div>
@@ -1397,30 +1396,33 @@ export const SmartDashboardHome: React.FC<Props> = ({
             )}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-2.5">
-            {coreFolders.map((item) => {
-              const IconComponent = item.icon;
+          <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
+            {coreFolders.map((item, idx) => {
+              const total = coreFolders.length;
+              const rem = total % 3;
+              const spanClass =
+                rem === 1 && idx === total - 1
+                  ? 'col-span-6 px-4'
+                  : rem === 2 && idx >= total - 2
+                  ? 'col-span-3 px-2.5'
+                  : 'col-span-2 px-1.5';
               return (
                 <button
                   key={item.id}
                   onClick={item.onClick}
-                  className={`khanqah-folder-card min-h-[96px] p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${
+                  className={`khanqah-folder-card group ${spanClass} min-h-[104px] sm:min-h-[116px] py-2 rounded-2xl border flex flex-col items-center justify-center text-center gap-1 cursor-pointer transition-all active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${
                     isDark
-                      ? 'bg-[#0e2217] border-[#d4af37]/25 hover:bg-[#122e1f] text-emerald-50 shadow-sm'
-                      : 'bg-white border-emerald-950/10 hover:bg-[#f9fbfa] text-[#11261b] shadow-xs'
+                      ? 'bg-[#0e2217] border-[#d4af37]/30 hover:bg-[#122e1f] hover:border-[#d4af37]/70 text-emerald-50 shadow-sm'
+                      : 'bg-white border-emerald-950/10 hover:bg-[#f9fbfa] hover:border-[#d4af37]/60 text-[#11261b] shadow-xs'
                   }`}
                 >
-                  <div
-                    className={`khanqah-folder-icon w-9 h-9 rounded-xl flex items-center justify-center ${
-                      isDark ? 'bg-white/[0.06]' : 'bg-[#f4f7f6]'
-                    } ${item.accent}`}
-                  >
-                    <IconComponent className="w-5 h-5" />
+                  <div className="khanqah-folder-icon flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                    {item.renderIcon()}
                   </div>
-                  <span className="text-[12px] sm:text-[13px] font-bold leading-snug line-clamp-2">
+                  <span className="text-[10.5px] sm:text-[11.5px] font-extrabold leading-tight line-clamp-2 mt-0.5">
                     {item.label}
                   </span>
-                  <span className="text-[10px] opacity-65 font-medium line-clamp-1">
+                  <span className="text-[8.5px] sm:text-[9px] opacity-70 font-medium leading-tight line-clamp-1">
                     {item.subLabel}
                   </span>
                 </button>
@@ -1428,12 +1430,12 @@ export const SmartDashboardHome: React.FC<Props> = ({
             })}
           </div>
 
-          {/* All Archive.org Audio Library Folders (quick direct jump into Emerald-Gold Folder View) */}
+          {/* All Archive.org Audio Library Folders (HD PC File-Manager Folders with Mic Emblem) */}
           {audioArchiveFolders.length > 0 && (
             <div className="pt-2 space-y-2">
               <div className="flex items-center justify-between gap-2 px-1">
                 <span className="text-[12px] sm:text-[13px] font-bold text-[#064326] dark:text-[#d4af37] flex items-center gap-1.5">
-                  <Folder className="w-4 h-4 text-[#d4af37]" />
+                  <PcFolderIcon variant="archive" className="w-5 h-5" />
                   <span>آڈیو لائبریری کے تمام فولڈرز ({audioArchiveFolders.length})</span>
                 </span>
                 <button
@@ -1444,31 +1446,41 @@ export const SmartDashboardHome: React.FC<Props> = ({
                   سب ایک ساتھ کھولیں ←
                 </button>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                {audioArchiveFolders.map((folder) => (
-                  <button
-                    key={`dash-arch-${folder.id}`}
-                    type="button"
-                    onClick={() =>
-                      onOpenLibraryFolder ? onOpenLibraryFolder(folder.id) : onOpenLibrary()
-                    }
-                    className={`khanqah-folder-card rounded-2xl border p-2.5 flex flex-col items-center justify-center text-center gap-1 cursor-pointer min-h-[86px] ${
-                      isDark
-                        ? 'bg-[#081c11] border-[#d4af37]/35 hover:border-[#d4af37] text-emerald-50'
-                        : 'bg-gradient-to-b from-[#fffdf8] to-[#f4f8f5] border-[#064326]/20 hover:border-[#d4af37] text-[#11261b] shadow-2xs'
-                    }`}
-                  >
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#004d00] to-[#007300] border border-[#d4af37] text-[#d4af37] flex items-center justify-center shadow-xs">
-                      <Folder className="w-4 h-4" />
-                    </div>
-                    <span className="text-[11.5px] font-bold leading-snug line-clamp-2 text-[#064326] dark:text-[#d4af37]">
-                      {folder.urdu}
-                    </span>
-                    <span className="text-[9.5px] opacity-75 tabular-nums">
-                      {folder.itemCount > 0 ? `${folder.itemCount} بیانات` : 'آرکائیو فولڈر'}
-                    </span>
-                  </button>
-                ))}
+              <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
+                {audioArchiveFolders.map((folder, idx) => {
+                  const total = audioArchiveFolders.length;
+                  const rem = total % 3;
+                  const spanClass =
+                    rem === 1 && idx === total - 1
+                      ? 'col-span-6 px-4'
+                      : rem === 2 && idx >= total - 2
+                      ? 'col-span-3 px-2.5'
+                      : 'col-span-2 px-1.5';
+                  return (
+                    <button
+                      key={`dash-arch-${folder.id}`}
+                      type="button"
+                      onClick={() =>
+                        onOpenLibraryFolder ? onOpenLibraryFolder(folder.id) : onOpenLibrary()
+                      }
+                      className={`khanqah-folder-card group ${spanClass} rounded-2xl border py-2 flex flex-col items-center justify-center text-center gap-0.5 cursor-pointer min-h-[100px] sm:min-h-[108px] transition-all active:scale-[0.97] ${
+                        isDark
+                          ? 'bg-[#081c11] border-[#d4af37]/35 hover:border-[#d4af37] text-emerald-50'
+                          : 'bg-gradient-to-b from-[#fffdf8] to-[#f4f8f5] border-[#064326]/20 hover:border-[#d4af37] text-[#11261b] shadow-2xs'
+                      }`}
+                    >
+                      <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                        <PcFolderIcon variant="archive" className="w-12 h-12 sm:w-14 sm:h-14" />
+                      </div>
+                      <span className="text-[10px] sm:text-[11px] font-extrabold leading-tight line-clamp-2 text-[#064326] dark:text-[#d4af37] mt-0.5">
+                        {folder.urdu}
+                      </span>
+                      <span className="text-[8px] sm:text-[8.5px] opacity-70 tabular-nums leading-tight">
+                        {folder.itemCount > 0 ? `${folder.itemCount} بیانات` : 'آرکائیو فولڈر'}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -1487,15 +1499,15 @@ export const SmartDashboardHome: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenTerms}
-              className="khanqah-folder-card rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 p-2.5 flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer min-h-[78px]"
+              className="khanqah-folder-card group rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 p-2 flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer min-h-[88px]"
             >
-              <div className="khanqah-folder-icon w-8 h-8 rounded-xl bg-white/10 border border-[#d4af37]/45 text-[#d4af37] flex items-center justify-center shrink-0">
-                <FileText className="w-4 h-4" />
+              <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <ColorfulTermsIcon className="w-10 h-10" />
               </div>
-              <span className="text-[11.5px] sm:text-xs font-bold leading-tight">
+              <span className="text-[10.5px] sm:text-[11px] font-bold leading-tight">
                 {t.footerFolderTerms}
               </span>
-              <span className="text-[9.5px] text-emerald-100/75 leading-none">
+              <span className="text-[8.5px] text-emerald-100/75 leading-none">
                 {t.footerFolderTermsSub}
               </span>
             </button>
@@ -1503,15 +1515,15 @@ export const SmartDashboardHome: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenPrivacy}
-              className="khanqah-folder-card rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 p-2.5 flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer min-h-[78px]"
+              className="khanqah-folder-card group rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 p-2 flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer min-h-[88px]"
             >
-              <div className="khanqah-folder-icon w-8 h-8 rounded-xl bg-white/10 border border-[#d4af37]/45 text-[#d4af37] flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4" />
+              <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <ColorfulPrivacyIcon className="w-10 h-10" />
               </div>
-              <span className="text-[11.5px] sm:text-xs font-bold leading-tight">
+              <span className="text-[10.5px] sm:text-[11px] font-bold leading-tight">
                 {t.footerFolderPrivacy}
               </span>
-              <span className="text-[9.5px] text-emerald-100/75 leading-none">
+              <span className="text-[8.5px] text-emerald-100/75 leading-none">
                 {t.footerFolderPrivacySub}
               </span>
             </button>
@@ -1519,15 +1531,15 @@ export const SmartDashboardHome: React.FC<Props> = ({
             <button
               type="button"
               onClick={onOpenContact}
-              className="khanqah-folder-card rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 p-2.5 flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer min-h-[78px]"
+              className="khanqah-folder-card group rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 p-2 flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer min-h-[88px]"
             >
-              <div className="khanqah-folder-icon w-8 h-8 rounded-xl bg-white/10 border border-[#d4af37]/45 text-[#d4af37] flex items-center justify-center shrink-0">
-                <PhoneCall className="w-4 h-4" />
+              <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <ColorfulContactIcon className="w-10 h-10" />
               </div>
-              <span className="text-[11.5px] sm:text-xs font-bold leading-tight">
+              <span className="text-[10.5px] sm:text-[11px] font-bold leading-tight">
                 {t.footerFolderContact}
               </span>
-              <span className="text-[9.5px] text-emerald-100/75 leading-none">
+              <span className="text-[8.5px] text-emerald-100/75 leading-none">
                 {t.footerFolderContactSub}
               </span>
             </button>

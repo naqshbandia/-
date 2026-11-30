@@ -48,6 +48,8 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-${{ github.repository_id }}-v1
+          restore-keys: |
+            android-debug-keystore-${{ github.repository_id }}-
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps

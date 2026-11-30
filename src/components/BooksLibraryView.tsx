@@ -12,6 +12,7 @@ import {
   Eye,
   Calendar,
 } from 'lucide-react';
+import { ColorfulBooksLibraryIcon } from './FolderArtworkIcons';
 import {
   BookItem,
   isBookNew,
@@ -155,8 +156,8 @@ export const BooksLibraryView: React.FC<Props> = ({
                 <ArrowRight className={`w-4 h-4 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
               </button>
 
-              <div className="w-10 h-10 rounded-xl bg-white/15 border border-[#d4af37] text-[#ffd700] flex items-center justify-center shrink-0">
-                <BookOpen className="w-5 h-5" />
+              <div className="shrink-0">
+                <ColorfulBooksLibraryIcon className="w-11 h-11" />
               </div>
 
               <div className="min-w-0">

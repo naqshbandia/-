@@ -14,6 +14,7 @@ import {
   Search,
   LayoutGrid,
 } from 'lucide-react';
+import { ColorfulIshteharatIcon } from './FolderArtworkIcons';
 import {
   NewsPosterItem,
   isPosterNew,
@@ -154,8 +155,8 @@ export const NewsUpdatesView: React.FC<Props> = ({
                 <ArrowRight className={`w-4 h-4 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
               </button>
 
-              <div className="w-9 h-9 rounded-xl bg-white/15 border border-[#d4af37] text-[#ffd700] flex items-center justify-center shrink-0">
-                <Newspaper className="w-4.5 h-4.5" />
+              <div className="shrink-0">
+                <ColorfulIshteharatIcon className="w-10 h-10" />
               </div>
 
               <div className="min-w-0">

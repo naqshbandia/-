@@ -3,6 +3,8 @@ package com.khanqahdarulfalah.app;
 import android.app.DownloadManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -18,6 +20,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.PowerManager;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
@@ -39,14 +42,18 @@ import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class MainActivity extends BridgeActivity {
 
@@ -59,7 +66,7 @@ public class MainActivity extends BridgeActivity {
     private static final String OTA_PREFS_NAME = "kdf_ota_prefs";
     private static final String KEY_LAST_OTA_FINGERPRINT = "last_ota_fingerprint";
     private static final String KEY_NOTIF_PERM_ASKED = "notif_perm_asked";
-    private static final long OTA_CHECK_INTERVAL_MS = 10 * 60 * 1000L;
+    private static final long OTA_CHECK_INTERVAL_MS = 60 * 1000L;
 
     private final ExecutorService otaExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService apkUpdateExecutor = Executors.newSingleThreadExecutor();
@@ -68,6 +75,10 @@ public class MainActivity extends BridgeActivity {
     private volatile boolean apkCheckInFlight = false;
     private volatile boolean apkDownloadInFlight = false;
     private volatile boolean pendingApkInstallOnResume = false;
+    private volatile boolean awaitingApkInstallResult = false;
+    private volatile long attemptedApkInstallFromVersion = 0L;
+    private volatile File lastDownloadedApkFile = null;
+    private volatile boolean savedPublicDownloadsCopy = false;
     private volatile String pendingApkUrl = DEFAULT_APK_DOWNLOAD_URL;
     private volatile String availableApkVersionName = "";
     private volatile long availableApkVersionCode = 0L;
@@ -251,6 +262,17 @@ public class MainActivity extends BridgeActivity {
             pendingApkInstallOnResume = false;
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
                 startApkSelfDownloadAndInstall(pendingApkUrl);
+            }
+        } else if (awaitingApkInstallResult) {
+            awaitingApkInstallResult = false;
+            long currentCode = getInstalledVersionCode();
+            if (currentCode <= attemptedApkInstallFromVersion) {
+                emitJsEvent(
+                    "kdf-apk-download-progress",
+                    "{\"progress\":100,\"status\":\"conflict\",\"savedInDownloads\":" + savedPublicDownloadsCopy + "}"
+                );
+            } else {
+                emitJsEvent("kdf-apk-download-progress", "{\"progress\":0,\"status\":\"idle\"}");
             }
         } else if (!apkDownloadInFlight) {
             emitJsEvent("kdf-apk-download-progress", "{\"progress\":0,\"status\":\"idle\"}");
@@ -543,26 +565,15 @@ public class MainActivity extends BridgeActivity {
 
                 emitJsEvent("kdf-apk-download-progress", "{\"progress\":100,\"status\":\"installing\"}");
 
-                Uri apkUri = FileProvider.getUriForFile(
-                    MainActivity.this,
-                    getPackageName() + ".fileprovider",
-                    apkFile
-                );
-                Intent installIntent = new Intent(Intent.ACTION_VIEW);
-                installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
-                installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                runOnUiThread(() -> {
-                    try {
-                        startActivity(installIntent);
-                    } catch (Exception e) {
-                        Toast.makeText(
-                            MainActivity.this,
-                            "انسٹالر کھولنے میں دشواری پیش آئی۔",
-                            Toast.LENGTH_SHORT
-                        ).show();
-                    }
-                });
+                lastDownloadedApkFile = apkFile;
+                savedPublicDownloadsCopy = copyApkToPublicDownloads(apkFile);
+
+                attemptedApkInstallFromVersion = getInstalledVersionCode();
+                awaitingApkInstallResult = true;
+
+                launchApkPackageInstaller(apkFile);
             } catch (Exception e) {
+                awaitingApkInstallResult = false;
                 emitJsEvent("kdf-apk-download-progress", "{\"progress\":0,\"status\":\"error\"}");
                 runOnUiThread(() ->
                     Toast.makeText(
@@ -593,6 +604,111 @@ public class MainActivity extends BridgeActivity {
                 apkDownloadInFlight = false;
             }
         });
+    }
+
+    private void launchApkPackageInstaller(File apkFile) {
+        try {
+            Uri apkUri = FileProvider.getUriForFile(
+                MainActivity.this,
+                getPackageName() + ".fileprovider",
+                apkFile
+            );
+            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            runOnUiThread(() -> {
+                try {
+                    startActivity(installIntent);
+                } catch (Exception e) {
+                    awaitingApkInstallResult = false;
+                    Toast.makeText(
+                        MainActivity.this,
+                        "انسٹالر کھولنے میں دشواری پیش آئی۔",
+                        Toast.LENGTH_SHORT
+                    ).show();
+                }
+            });
+        } catch (Exception e) {
+            awaitingApkInstallResult = false;
+        }
+    }
+
+    private boolean copyApkToPublicDownloads(File sourceApk) {
+        if (sourceApk == null || !sourceApk.exists()) return false;
+        String suffix = (availableApkVersionName != null && !availableApkVersionName.trim().isEmpty())
+            ? availableApkVersionName.trim().replaceAll("[^0-9A-Za-z._-]", "_")
+            : "Latest";
+        String outName = "Khanqah-Darul-Falah-" + suffix + ".apk";
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentResolver resolver = getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, outName);
+                values.put(MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive");
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+                Uri itemUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (itemUri != null) {
+                    try (InputStream fis = new FileInputStream(sourceApk);
+                         OutputStream os = resolver.openOutputStream(itemUri)) {
+                        if (os != null) {
+                            byte[] buf = new byte[16384];
+                            int len;
+                            while ((len = fis.read(buf)) != -1) {
+                                os.write(buf, 0, len);
+                            }
+                            os.flush();
+                        }
+                    }
+                    values.clear();
+                    values.put(MediaStore.Downloads.IS_PENDING, 0);
+                    resolver.update(itemUri, values, null, null);
+                    return true;
+                }
+            } else {
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (dir != null) {
+                    if (!dir.exists()) dir.mkdirs();
+                    File dest = new File(dir, outName);
+                    try (InputStream fis = new FileInputStream(sourceApk);
+                         OutputStream fos = new FileOutputStream(dest)) {
+                        byte[] buf = new byte[16384];
+                        int len;
+                        while ((len = fis.read(buf)) != -1) {
+                            fos.write(buf, 0, len);
+                        }
+                        fos.flush();
+                    }
+                    return dest.exists();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    private void enqueueSystemDownloadToDownloads() {
+        try {
+            String target = (pendingApkUrl != null && pendingApkUrl.startsWith("https://"))
+                ? pendingApkUrl
+                : getApkDownloadUrl();
+            String suffix = (availableApkVersionName != null && !availableApkVersionName.trim().isEmpty())
+                ? availableApkVersionName.trim().replaceAll("[^0-9A-Za-z._-]", "_")
+                : "Latest";
+            String fileName = "Khanqah-Darul-Falah-" + suffix + ".apk";
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(target));
+            req.setMimeType("application/vnd.android.package-archive");
+            req.setTitle("خانقاہ دارالفلاح نیا ورژن (" + suffix + ")");
+            req.setDescription("پرانی ایپ ہٹانے کے بعد اس پر کلک کر کے نئی ایپ انسٹال کریں");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm != null) {
+                dm.enqueue(req);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private boolean isNetworkAvailable() {
@@ -665,9 +781,9 @@ public class MainActivity extends BridgeActivity {
                         new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8)
                     );
                     StringBuilder snippet = new StringBuilder();
-                    char[] buf = new char[2048];
-                    int readCount = reader.read(buf, 0, buf.length);
-                    if (readCount > 0) {
+                    char[] buf = new char[4096];
+                    int readCount;
+                    while ((readCount = reader.read(buf, 0, buf.length)) > 0 && snippet.length() < 8192) {
                         snippet.append(buf, 0, readCount);
                     }
                     String htmlHead = snippet.toString();
@@ -684,15 +800,24 @@ public class MainActivity extends BridgeActivity {
                         String etag = conn.getHeaderField("ETag");
                         String lastMod = conn.getHeaderField("Last-Modified");
                         String contentLen = conn.getHeaderField("Content-Length");
+                        String scriptToken = "";
+                        try {
+                            Matcher m = Pattern.compile("src=\"([^\"]*assets/index[^\"]*\\.js)\"").matcher(htmlHead);
+                            if (m.find()) {
+                                scriptToken = m.group(1);
+                            }
+                        } catch (Exception ignored) {
+                        }
                         final String fingerprint =
                             (etag != null ? etag : "") + "|" +
                             (lastMod != null ? lastMod : "") + "|" +
-                            (contentLen != null ? contentLen : "");
+                            (contentLen != null ? contentLen : "") + "|" +
+                            scriptToken;
 
                         SharedPreferences prefs = getSharedPreferences(OTA_PREFS_NAME, MODE_PRIVATE);
                         String prevFingerprint = prefs.getString(KEY_LAST_OTA_FINGERPRINT, "");
                         final boolean hasNewVersion =
-                            !fingerprint.equals("||") && !fingerprint.equals(prevFingerprint);
+                            !fingerprint.equals("|||") && !fingerprint.equals(prevFingerprint);
 
                         if (hasNewVersion) {
                             prefs.edit().putString(KEY_LAST_OTA_FINGERPRINT, fingerprint).apply();
@@ -710,8 +835,16 @@ public class MainActivity extends BridgeActivity {
                             boolean alreadyOnLive = currentUrl != null && currentUrl.startsWith(liveUrl);
 
                             if (!alreadyOnLive || hasNewVersion || isManualRefresh) {
+                                final String targetLiveUrl = liveUrl + "?_kdf_ota=" + now;
                                 wv.clearCache(true);
-                                wv.loadUrl(liveUrl + "?_kdf_ota=" + now);
+                                if (alreadyOnLive) {
+                                    wv.evaluateJavascript(
+                                        "(function(){try{if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches'in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}return '1';})();",
+                                        value -> wv.post(() -> wv.loadUrl(targetLiveUrl))
+                                    );
+                                } else {
+                                    wv.loadUrl(targetLiveUrl);
+                                }
                             }
                         });
                     }
@@ -806,6 +939,58 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void downloadAndInstallApkUpdate() {
             startApkSelfDownloadAndInstall(pendingApkUrl);
+        }
+
+        @JavascriptInterface
+        public void installDownloadedApkAgain() {
+            File f = lastDownloadedApkFile;
+            if (f != null && f.exists()) {
+                attemptedApkInstallFromVersion = getInstalledVersionCode();
+                awaitingApkInstallResult = true;
+                launchApkPackageInstaller(f);
+            } else {
+                startApkSelfDownloadAndInstall(pendingApkUrl);
+            }
+        }
+
+        @JavascriptInterface
+        public void saveApkToSystemDownloads() {
+            enqueueSystemDownloadToDownloads();
+            runOnUiThread(() ->
+                Toast.makeText(
+                    MainActivity.this,
+                    "نیا ایپ Downloads اور اوپر نوٹیفکیشن میں ڈاؤنلوڈ ہو رہا ہے ✓",
+                    Toast.LENGTH_LONG
+                ).show()
+            );
+        }
+
+        @JavascriptInterface
+        public void uninstallOldAppToInstallNew() {
+            enqueueSystemDownloadToDownloads();
+            runOnUiThread(() -> {
+                Toast.makeText(
+                    MainActivity.this,
+                    "نیا ایپ اوپر ڈاؤنلوڈ بار اور Downloads فولڈر میں محفوظ ہو رہا ہے — اب OK دبا کر پرانی ایپ ہٹائیں پھر ڈاؤنلوڈ پر کلک کر کے نئی انسٹال کریں!",
+                    Toast.LENGTH_LONG
+                ).show();
+                try {
+                    Intent deleteIntent = new Intent(
+                        Intent.ACTION_DELETE,
+                        Uri.parse("package:" + getPackageName())
+                    );
+                    deleteIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(deleteIntent);
+                } catch (Exception e) {
+                    try {
+                        Intent detailsIntent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        detailsIntent.setData(Uri.parse("package:" + getPackageName()));
+                        detailsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(detailsIntent);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
         }
 
         @JavascriptInterface

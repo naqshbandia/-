@@ -266,8 +266,10 @@ function AppContent() {
   } | null>(null);
   const [apkDownloadState, setApkDownloadState] = useState<{
     progress: number;
-    status: 'idle' | 'downloading' | 'installing' | 'error';
+    status: 'idle' | 'downloading' | 'installing' | 'conflict' | 'error';
+    savedInDownloads?: boolean;
   }>({ progress: 0, status: 'idle' });
+  const [isApkReplaceGuideOpen, setIsApkReplaceGuideOpen] = useState(false);
 
   const cachedPrayerData = React.useMemo<PrayerCache | null>(() => {
     try {
@@ -325,13 +327,19 @@ function AppContent() {
     const handleApkProgress = (ev: Event) => {
       const detail = (ev as CustomEvent<{
         progress?: number;
-        status?: 'idle' | 'downloading' | 'installing' | 'error';
+        status?: 'idle' | 'downloading' | 'installing' | 'conflict' | 'error';
+        savedInDownloads?: boolean;
       }>).detail;
       if (!detail) return;
+      const nextStatus = detail.status || 'downloading';
       setApkDownloadState({
         progress: Number(detail.progress || 0),
-        status: detail.status || 'downloading',
+        status: nextStatus,
+        savedInDownloads: Boolean(detail.savedInDownloads),
       });
+      if (nextStatus === 'conflict') {
+        setIsApkReplaceGuideOpen(true);
+      }
     };
 
     window.addEventListener('kdf-apk-update-available', handleApkUpdate as EventListener);
@@ -349,6 +357,76 @@ function AppContent() {
       window.clearTimeout(timer);
       window.removeEventListener('kdf-apk-update-available', handleApkUpdate as EventListener);
       window.removeEventListener('kdf-apk-download-progress', handleApkProgress as EventListener);
+    };
+  }, []);
+
+  // Automatic In-App Settings & UI OTA Auto-Updater (updates Web/PWA & Native WebView seamlessly when online)
+  useEffect(() => {
+    if (import.meta.env.DEV) return;
+    if (typeof window === 'undefined') return;
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      return;
+    }
+
+    let lastCheck = 0;
+    const checkWebBundleUpdate = async () => {
+      if (!navigator.onLine) return;
+      const now = Date.now();
+      if (now - lastCheck < 60 * 1000) return;
+      lastCheck = now;
+
+      try {
+        const currentScript = document.querySelector('script[type="module"][src*="assets/index"]');
+        const currentSrc = currentScript?.getAttribute('src') || '';
+        const currentAsset = currentSrc.split('?')[0].split('/').pop() || '';
+        if (!currentAsset) return;
+
+        const base = import.meta.env.BASE_URL || '/';
+        const res = await fetch(`${base}index.html?_kdf_check=${now}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const html = await res.text();
+        const match = html.match(/src="[^"]*?(index-[A-Za-z0-9_-]+\.js)"/);
+        const remoteAsset = match?.[1] || '';
+        if (!remoteAsset || remoteAsset === currentAsset) return;
+
+        try {
+          if (sessionStorage.getItem('kdf_auto_reloaded_asset') === remoteAsset) return;
+          sessionStorage.setItem('kdf_auto_reloaded_asset', remoteAsset);
+        } catch {
+          // Ignore sessionStorage restrictions
+        }
+
+        try {
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.update().catch(() => undefined)));
+          }
+          if ('caches' in window) {
+            const keys = await window.caches.keys();
+            await Promise.all(keys.map((k) => window.caches.delete(k)));
+          }
+        } catch {
+          // Ignore cache cleanup errors
+        }
+
+        window.location.reload();
+      } catch {
+        // Ignore network errors cleanly when offline
+      }
+    };
+
+    const bootTimer = window.setTimeout(checkWebBundleUpdate, 2500);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void checkWebBundleUpdate();
+      }
+    };
+    window.addEventListener('kdf-native-resume', checkWebBundleUpdate);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearTimeout(bootTimer);
+      window.removeEventListener('kdf-native-resume', checkWebBundleUpdate);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
 
@@ -764,12 +842,16 @@ function AppContent() {
       {/* PWA 1-Click Android App Install Banner */}
       <PWAInstallBanner isDark={isDark} onNotify={showNotification} lang={lang} />
 
-      {/* Play-Store-Style 1-Tap In-App APK Update Banner (shown only when a newer APK build is released) */}
+      {/* Play-Store-Style 1-Tap In-App APK Update Banner + Conflict Replacement */}
       {apkUpdateInfo?.available && (
         <div
           dir={getDir(lang)}
           className={`w-full px-3 py-2 border-b flex flex-col gap-1.5 shadow-sm z-30 ${
-            isDark
+            apkDownloadState.status === 'conflict'
+              ? isDark
+                ? 'bg-[#2a1d06] border-[#d4af37] text-amber-50'
+                : 'bg-[#fff8e6] border-[#d4af37] text-[#3a2500]'
+              : isDark
               ? 'bg-[#0b2a1b] border-[#d4af37]/50 text-emerald-50'
               : 'bg-[#edf7f1] border-[#064326]/25 text-[#064326]'
           }`}
@@ -778,24 +860,52 @@ function AppContent() {
             <div className="flex items-center gap-2 min-w-0">
               <DownloadCloud className="w-4 h-4 shrink-0 text-[#d4af37]" />
               <span className="text-xs sm:text-sm font-bold truncate">
-                🆕 نیا ایپ ورژن {apkUpdateInfo.versionName ? `(${apkUpdateInfo.versionName})` : ''} دستیاب ہے
+                {apkDownloadState.status === 'conflict'
+                  ? 'نیا ایپ آ گیا ہے — پرانی ایپ ہٹا کر انسٹال کریں'
+                  : `🆕 نیا ایپ ورژن ${apkUpdateInfo.versionName ? `(${apkUpdateInfo.versionName})` : ''} آ گیا ہے`}
               </span>
             </div>
-            <button
-              type="button"
-              disabled={apkDownloadState.status === 'downloading'}
-              onClick={() => {
-                setApkDownloadState({ progress: 1, status: 'downloading' });
-                getAndroidBridge()?.downloadAndInstallApkUpdate?.();
-              }}
-              className="shrink-0 px-3 py-1.5 rounded-lg bg-[#064326] hover:bg-[#095c34] disabled:opacity-75 text-white border border-[#d4af37] text-xs font-bold cursor-pointer transition-colors"
-            >
-              {apkDownloadState.status === 'downloading'
-                ? `ڈاؤنلوڈ... ${apkDownloadState.progress}%`
-                : apkDownloadState.status === 'installing'
-                ? 'انسٹال کھل رہا ہے...'
-                : '⬇️ اپڈیٹ کریں'}
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {apkDownloadState.status === 'conflict' ? (
+                <button
+                  type="button"
+                  onClick={() => setIsApkReplaceGuideOpen(true)}
+                  className="px-3 py-1.5 rounded-lg bg-[#d4af37] hover:bg-[#c5a028] text-[#051a0f] text-xs font-extrabold cursor-pointer transition-colors shadow-xs"
+                >
+                  🗑️ پرانی ہٹائیں و نئی لگائیں
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    disabled={apkDownloadState.status === 'downloading'}
+                    onClick={() => {
+                      setApkDownloadState({ progress: 1, status: 'downloading' });
+                      getAndroidBridge()?.downloadAndInstallApkUpdate?.();
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-[#064326] hover:bg-[#095c34] disabled:opacity-75 text-white border border-[#d4af37] text-xs font-bold cursor-pointer transition-colors"
+                  >
+                    {apkDownloadState.status === 'downloading'
+                      ? `ڈاؤنلوڈ... ${apkDownloadState.progress}%`
+                      : apkDownloadState.status === 'installing'
+                      ? 'انسٹال کھل رہا ہے...'
+                      : '⬇️ اپڈیٹ کریں'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsApkReplaceGuideOpen(true)}
+                    className={`px-2 py-1.5 rounded-lg border text-[10.5px] font-bold cursor-pointer transition-colors ${
+                      isDark
+                        ? 'border-[#d4af37]/50 text-[#d4af37] hover:bg-white/10'
+                        : 'border-[#064326]/30 text-[#064326] hover:bg-black/5'
+                    }`}
+                    title="پرانا ایپ ڈیلیٹ کر کے نیا انسٹال کریں"
+                  >
+                    پرانا ہٹائیں
+                  </button>
+                </>
+              )}
+            </div>
           </div>
           {apkDownloadState.status === 'downloading' && (
             <div className="w-full h-1.5 rounded-full bg-black/15 dark:bg-white/15 overflow-hidden">
@@ -1075,6 +1185,84 @@ function AppContent() {
         isDark={isDark}
         lang={lang}
       />
+
+      {/* New APK Replace Guide Modal (Downloads Backup + Clean Uninstall Old App Flow) */}
+      {isApkReplaceGuideOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          dir={getDir(lang)}
+          onClick={() => setIsApkReplaceGuideOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-md rounded-3xl border-2 border-[#d4af37] p-5 space-y-3.5 shadow-2xl ${
+              isDark ? 'bg-[#092014] text-emerald-50' : 'bg-white text-[#11261b]'
+            }`}
+          >
+            <div className="space-y-1 text-center">
+              <div className="text-base sm:text-lg font-extrabold text-[#064326] dark:text-[#d4af37]">
+                🆕 نیا ایپ آ گیا ہے ({apkUpdateInfo?.versionName || 'تازہ ورژن'})
+              </div>
+              <p className="text-xs opacity-85 leading-relaxed">
+                اگر پرانی ایپ پر نیا ورژن براہِ راست انسٹال نہ ہو (Package Conflict آئے)، تو نیا ایپ محفوظ کر کے پرانی ایپ ہٹا دیں اور نئی انسٹال کر لیں:
+              </p>
+            </div>
+
+            <div
+              className={`rounded-2xl border p-3 text-xs space-y-2 leading-relaxed ${
+                isDark ? 'bg-[#0e2a1b] border-[#d4af37]/35' : 'bg-[#f6faf7] border-emerald-900/15'
+              }`}
+            >
+              <div>
+                <b className="text-[#064326] dark:text-[#00ff99]">1️⃣ نیا ایپ محفوظ ہو رہا ہے:</b> نیا APK آپ کے موبائل کے <b>Downloads</b> فولڈر اور اوپر اسٹیٹس بار نوٹیفکیشن میں خودکار محفوظ ہو جائے گا۔
+              </div>
+              <div>
+                <b className="text-[#064326] dark:text-[#00ff99]">2️⃣ پرانا ایپ ڈیلیٹ کریں:</b> نیچے سرخ/سنہری بٹن دبا کر پرانی ایپ (Uninstall) ہٹا دیں۔
+              </div>
+              <div>
+                <b className="text-[#064326] dark:text-[#00ff99]">3️⃣ نیا ایپ انسٹال کریں:</b> پرانا ہٹنے کے فوراً بعد اوپر ڈاؤنلوڈ نوٹیفکیشن یا <b>File Manager → Downloads</b> میں <b>Khanqah-Darul-Falah.apk</b> پر کلک کر کے انسٹال کر لیں۔
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsApkReplaceGuideOpen(false);
+                  getAndroidBridge()?.uninstallOldAppToInstallNew?.();
+                }}
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#991b1b] hover:brightness-110 text-white border border-[#facc15] text-xs sm:text-sm font-extrabold cursor-pointer shadow-md active:scale-[0.98] transition-all"
+              >
+                🗑️ نیا Downloads میں محفوظ کر کے پرانا ایپ ڈیلیٹ کریں
+              </button>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsApkReplaceGuideOpen(false);
+                    getAndroidBridge()?.installDownloadedApkAgain?.();
+                  }}
+                  className="py-2.5 px-3 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white border border-[#d4af37]/60 text-xs font-bold cursor-pointer"
+                >
+                  🔁 دوبارہ انسٹال کوشش
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsApkReplaceGuideOpen(false)}
+                  className={`py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer ${
+                    isDark
+                      ? 'border-white/20 hover:bg-white/10'
+                      : 'border-emerald-950/15 hover:bg-black/5'
+                  }`}
+                >
+                  بند کریں
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

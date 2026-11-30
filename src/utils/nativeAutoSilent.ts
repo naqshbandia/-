@@ -51,6 +51,9 @@ interface AndroidBridge {
   getAppVersionName?: () => string;
   checkApkUpdate?: () => void;
   downloadAndInstallApkUpdate?: () => void;
+  installDownloadedApkAgain?: () => void;
+  saveApkToSystemDownloads?: () => void;
+  uninstallOldAppToInstallNew?: () => void;
   isDndPermissionGranted?: () => boolean;
   requestDndPermission?: () => void;
   hasExactAlarmPermission?: () => boolean;
