@@ -285,13 +285,19 @@ function AppContent() {
     [isAutoSilentOpen]
   );
 
-  // Automatically sync 6-prayer Auto-Silent schedules to native Android AlarmManager on boot & resume
+  // Automatically sync 6-prayer Auto-Silent schedules to native Android AlarmManager on boot, resume & location update
   useEffect(() => {
     const syncNativeSchedule = () => {
-      syncAutoSilentFromAppBoot(cachedKhanqahSchedule, cachedPrayerData);
+      let latestPrayerData = cachedPrayerData;
+      try {
+        const raw = localStorage.getItem(PRAYER_CACHE_KEY);
+        if (raw) latestPrayerData = JSON.parse(raw) as PrayerCache;
+      } catch {}
+      syncAutoSilentFromAppBoot(cachedKhanqahSchedule, latestPrayerData);
     };
     syncNativeSchedule();
     window.addEventListener('kdf-native-resume', syncNativeSchedule);
+    window.addEventListener('kdf-prayers-updated', syncNativeSchedule);
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
         syncNativeSchedule();
@@ -300,6 +306,7 @@ function AppContent() {
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       window.removeEventListener('kdf-native-resume', syncNativeSchedule);
+      window.removeEventListener('kdf-prayers-updated', syncNativeSchedule);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [cachedKhanqahSchedule, cachedPrayerData]);

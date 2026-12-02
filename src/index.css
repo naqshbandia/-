@@ -280,13 +280,37 @@ html.dark .khanqah-folder-card:focus-visible {
   animation-delay: 0.4s;
 }
 
+/* Illuminated Blue + Golden Yellow full-row 3D pop-out highlight for Today's Date in Bannu Calendar */
+@keyframes kdf-today-row-pulse {
+  0%, 100% {
+    box-shadow:
+      0 6px 18px rgba(29, 78, 216, 0.72),
+      0 0 18px rgba(250, 204, 21, 0.85);
+  }
+  50% {
+    box-shadow:
+      0 10px 26px rgba(29, 78, 216, 0.95),
+      0 0 28px rgba(250, 204, 21, 1);
+  }
+}
+
+.kdf-today-row-lighting {
+  position: relative;
+  z-index: 20;
+  transform: scale(1.022);
+  transform-origin: center center;
+  animation: kdf-today-row-pulse 1.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .urdu-ticker-track,
   .khanqah-new-neon-badge,
   .khanqah-shine-btn::after,
   .khanqah-audio-playing-card,
-  .khanqah-eq-bar {
+  .khanqah-eq-bar,
+  .kdf-today-row-lighting {
     animation: none;
+    transform: none;
   }
   .khanqah-folder-card,
   .khanqah-folder-card::before,
@@ -295,3 +319,4 @@ html.dark .khanqah-folder-card:focus-visible {
     transform: none;
   }
 }
+

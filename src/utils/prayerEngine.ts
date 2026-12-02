@@ -1,4 +1,10 @@
-// Bannu Farz Timings, Hanafi Nawafil, and Editable Khanqah Jama'at Schedule Engine
+// Bannu Official Permanent Calendar, Worldwide GPS Prayer Engine, Hanafi Nawafil, and Khanqah Jama'at Schedule Engine
+
+import {
+  chartClockTo24h,
+  getBannuEntryForDate,
+} from '../data/bannuPermanentCalendar';
+import { computeAstronomicalTimingsForDate } from './solarPrayerMath';
 
 export type FarzKey = 'Fajr' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
 export type JamaatKey = FarzKey | 'Jummah';
@@ -30,8 +36,20 @@ export interface PrayerCache {
   sunset24: string;
   lastthird24: string;
   midnight24: string;
+  seharEnd24?: string;
+  ishraq24?: string;
   prayers: FarzTiming[];
   fetchedDateKey: string;
+  locationLabel?: string;
+  sourceMode?: 'bannu' | 'gps';
+}
+
+export interface UserPrayerLocation {
+  mode: 'auto' | 'bannu';
+  lat?: number;
+  lng?: number;
+  cityName?: string;
+  updatedAt?: number;
 }
 
 export interface JamaatScheduleItem {
@@ -43,6 +61,7 @@ export interface JamaatScheduleItem {
 }
 
 export const PRAYER_CACHE_KEY = 'khanqah_bannu_prayers_v2';
+export const USER_LOCATION_STORAGE_KEY = 'khanqah_user_location_v1';
 export const JAMAAT_STORAGE_KEY = 'khanqah_jamaat_schedule_v1';
 
 export const DEFAULT_JAMAAT_SCHEDULE: Record<JamaatKey, JamaatScheduleItem> = {
@@ -89,23 +108,16 @@ export function formatTo12Hour(time24: string): string {
   return `${hour12}:${String(m).padStart(2, '0')} ${period}`;
 }
 
-export function parseAladhanPayload(json: any): PrayerCache | null {
-  const h = json?.data?.date?.hijri;
-  const g = json?.data?.date?.gregorian;
-  const t = json?.data?.timings;
-  if (!h || !t) return null;
-
-  const fajr = clean24(t.Fajr);
-  const sunrise = clean24(t.Sunrise, addMinutesTo24h(fajr, 80));
-  const dhuhr = clean24(t.Dhuhr);
-  const asr = clean24(t.Asr);
-  const maghrib = clean24(t.Maghrib);
-  const sunset = clean24(t.Sunset, maghrib);
-  const isha = clean24(t.Isha);
-  const lastthird = clean24(t.Lastthird, addMinutesTo24h(fajr, -90));
-  const midnight = clean24(t.Midnight, '00:00');
-
-  const prayers: FarzTiming[] = [
+function buildFarzArray(
+  fajr: string,
+  sunrise: string,
+  dhuhr: string,
+  asr: string,
+  maghrib: string,
+  sunset: string,
+  isha: string
+): FarzTiming[] {
+  return [
     {
       key: 'Fajr',
       name: 'فجر',
@@ -147,6 +159,30 @@ export function parseAladhanPayload(json: any): PrayerCache | null {
       end12: formatTo12Hour(fajr),
     },
   ];
+}
+
+export function parseAladhanPayload(
+  json: any,
+  meta?: { locationLabel?: string; sourceMode?: 'bannu' | 'gps' }
+): PrayerCache | null {
+  const h = json?.data?.date?.hijri;
+  const g = json?.data?.date?.gregorian;
+  const t = json?.data?.timings;
+  if (!h || !t) return null;
+
+  const fajr = clean24(t.Fajr);
+  const sunrise = clean24(t.Sunrise, addMinutesTo24h(fajr, 80));
+  const dhuhr = clean24(t.Dhuhr);
+  const asr = clean24(t.Asr);
+  const maghrib = clean24(t.Maghrib);
+  const sunset = clean24(t.Sunset, maghrib);
+  const isha = clean24(t.Isha);
+  const lastthird = clean24(t.Lastthird, addMinutesTo24h(fajr, -90));
+  const midnight = clean24(t.Midnight, '00:00');
+  const tzName = String(json?.data?.meta?.timezone || '');
+  const fallbackLocLabel = tzName.includes('/')
+    ? tzName.split('/').pop()?.replace(/_/g, ' ')
+    : undefined;
 
   return {
     hijriDate: `${h.day} ${h.month?.ar || ''} ${h.year}ھ`,
@@ -155,8 +191,12 @@ export function parseAladhanPayload(json: any): PrayerCache | null {
     sunset24: sunset,
     lastthird24: lastthird,
     midnight24: midnight,
-    prayers,
+    seharEnd24: addMinutesTo24h(fajr, -5),
+    ishraq24: addMinutesTo24h(sunrise, 15),
+    prayers: buildFarzArray(fajr, sunrise, dhuhr, asr, maghrib, sunset, isha),
     fetchedDateKey: new Date().toDateString(),
+    locationLabel: meta?.locationLabel || fallbackLocLabel,
+    sourceMode: meta?.sourceMode,
   };
 }
 
@@ -168,7 +208,7 @@ export function computeNawafilTimings(cache: PrayerCache | null): NawafilTiming[
   const isha = cache.prayers.find((p) => p.key === 'Isha')?.start24 || '19:00';
 
   const tahajjudStart = cache.lastthird24 || addMinutesTo24h(fajr, -90);
-  const ishraqStart = addMinutesTo24h(cache.sunrise24, 15);
+  const ishraqStart = cache.ishraq24 || addMinutesTo24h(cache.sunrise24, 15);
   const ishraqEnd = addMinutesTo24h(cache.sunrise24, 75);
   const chashtStart = addMinutesTo24h(cache.sunrise24, 45);
   const zawalStart = addMinutesTo24h(dhuhr, -10);
@@ -249,22 +289,6 @@ export function getNextFarzKey(prayers: FarzTiming[], now: Date): FarzKey | null
   return 'Fajr';
 }
 
-// Monthly Bannu (32.99° N, 70.60° E, Hanafi) offline astronomical baseline [Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha]
-const BANNU_MONTHLY_OFFLINE_TIMINGS: [string, string, string, string, string, string][] = [
-  ['05:44', '07:10', '12:26', '15:52', '17:38', '19:03'], // Jan
-  ['05:27', '06:51', '12:31', '16:15', '18:06', '19:29'], // Feb
-  ['04:55', '06:18', '12:25', '16:33', '18:28', '19:50'], // Mar
-  ['04:12', '05:39', '12:17', '16:45', '18:51', '20:18'], // Apr
-  ['03:36', '05:10', '12:14', '16:54', '19:13', '20:47'], // May
-  ['03:20', '05:01', '12:18', '17:02', '19:28', '21:08'], // Jun
-  ['03:33', '05:11', '12:23', '17:04', '19:25', '21:03'], // Jul
-  ['04:01', '05:31', '12:21', '16:52', '19:03', '20:32'], // Aug
-  ['04:29', '05:51', '12:12', '16:30', '18:28', '19:50'], // Sep
-  ['04:52', '06:13', '12:03', '16:04', '17:52', '19:13'], // Oct
-  ['05:17', '06:40', '12:02', '15:43', '17:27', '18:50'], // Nov
-  ['05:39', '07:05', '12:14', '15:40', '17:23', '18:49'], // Dec
-];
-
 function computeOfflineHijriDate(now: Date): string {
   try {
     const formatted = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
@@ -285,65 +309,181 @@ function computeOfflineHijriDate(now: Date): string {
   });
 }
 
-export function computeOfflineFallbackPrayerCache(now = new Date()): PrayerCache {
-  const monthIdx = Math.max(0, Math.min(11, now.getMonth()));
-  const [fajr, sunrise, dhuhr, asr, maghrib, isha] =
-    BANNU_MONTHLY_OFFLINE_TIMINGS[monthIdx];
-  const sunset = maghrib;
-  const lastthird = addMinutesTo24h(fajr, -90);
-  const midnight = addMinutesTo24h(maghrib, Math.round(((time24ToMinutes(fajr) + 1440 - time24ToMinutes(maghrib)) % 1440) / 2));
-
-  const prayers: FarzTiming[] = [
-    {
-      key: 'Fajr',
-      name: 'فجر',
-      start24: fajr,
-      start12: formatTo12Hour(fajr),
-      end24: sunrise,
-      end12: formatTo12Hour(sunrise),
-    },
-    {
-      key: 'Dhuhr',
-      name: 'ظہر',
-      start24: dhuhr,
-      start12: formatTo12Hour(dhuhr),
-      end24: asr,
-      end12: formatTo12Hour(asr),
-    },
-    {
-      key: 'Asr',
-      name: 'عصر',
-      start24: asr,
-      start12: formatTo12Hour(asr),
-      end24: sunset,
-      end12: formatTo12Hour(sunset),
-    },
-    {
-      key: 'Maghrib',
-      name: 'مغرب',
-      start24: maghrib,
-      start12: formatTo12Hour(maghrib),
-      end24: isha,
-      end12: formatTo12Hour(isha),
-    },
-    {
-      key: 'Isha',
-      name: 'عشاء',
-      start24: isha,
-      start12: formatTo12Hour(isha),
-      end24: fajr,
-      end12: formatTo12Hour(fajr),
-    },
-  ];
+// Build today's exact PrayerCache from the Official Permanent 12-Month Bannu Chart
+export function getBannuDayPrayerCache(
+  now: Date = new Date(),
+  hijriDateOverride?: string
+): PrayerCache {
+  const { dayEntry } = getBannuEntryForDate(now);
+  const seharEnd = chartClockTo24h(dayEntry.seharEnd, 'am');
+  const fajr = chartClockTo24h(dayEntry.fajr, 'am');
+  const sunrise = chartClockTo24h(dayEntry.sunrise, 'am');
+  const ishraq = chartClockTo24h(dayEntry.ishraq, 'am');
+  const dhuhr = chartClockTo24h(dayEntry.dhuhr, 'dhuhr');
+  const asr = chartClockTo24h(dayEntry.asrHanafi, 'pm');
+  const maghrib = chartClockTo24h(dayEntry.maghrib, 'pm');
+  const isha = chartClockTo24h(dayEntry.isha, 'pm');
+  const sunset = addMinutesTo24h(maghrib, -2);
+  const nightMins = ((time24ToMinutes(fajr) + 1440 - time24ToMinutes(sunset)) % 1440);
+  const lastthird = addMinutesTo24h(fajr, -Math.round(nightMins / 3));
+  const midnight = addMinutesTo24h(sunset, Math.round(nightMins / 2));
 
   return {
-    hijriDate: computeOfflineHijriDate(now),
+    hijriDate: hijriDateOverride || computeOfflineHijriDate(now),
     gregorianDate: now.toLocaleDateString('en-GB'),
     sunrise24: sunrise,
     sunset24: sunset,
     lastthird24: lastthird,
     midnight24: midnight,
-    prayers,
+    seharEnd24: seharEnd,
+    ishraq24: ishraq,
+    prayers: buildFarzArray(fajr, sunrise, dhuhr, asr, maghrib, sunset, isha),
     fetchedDateKey: now.toDateString(),
+    locationLabel: 'بنوں و مضافات',
+    sourceMode: 'bannu',
+  };
+}
+
+// Universal offline Hanafi prayer calculator for any GPS coordinates
+export function computeOfflineTimingsForCoordinates(
+  lat: number,
+  lng: number,
+  cityName?: string,
+  now: Date = new Date()
+): PrayerCache {
+  const calc = computeAstronomicalTimingsForDate({
+    date: now,
+    lat,
+    lng,
+    fajrAngle: 18,
+    ishaAngle: 18,
+    seharBufferMins: 5,
+    ishraqOffsetMins: 12,
+    dhuhrOffsetMins: 1,
+    maghribOffsetMins: 2,
+  });
+
+  return {
+    hijriDate: computeOfflineHijriDate(now),
+    gregorianDate: now.toLocaleDateString('en-GB'),
+    sunrise24: calc.sunrise24,
+    sunset24: calc.sunset24,
+    lastthird24: calc.lastthird24,
+    midnight24: calc.midnight24,
+    seharEnd24: calc.sehar24,
+    ishraq24: calc.ishraq24,
+    prayers: buildFarzArray(
+      calc.fajr24,
+      calc.sunrise24,
+      calc.dhuhr24,
+      calc.asrHanafi24,
+      calc.maghrib24,
+      calc.sunset24,
+      calc.isha24
+    ),
+    fetchedDateKey: now.toDateString(),
+    locationLabel:
+      cityName || `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`,
+    sourceMode: 'gps',
+  };
+}
+
+export function loadUserPrayerLocation(): UserPrayerLocation {
+  try {
+    const raw = localStorage.getItem(USER_LOCATION_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as UserPrayerLocation;
+      if (parsed && (parsed.mode === 'auto' || parsed.mode === 'bannu')) {
+        return parsed;
+      }
+    }
+  } catch {
+    // Ignore storage read error
+  }
+  return { mode: 'bannu', cityName: 'بنوں و مضافات' };
+}
+
+export function saveUserPrayerLocation(loc: UserPrayerLocation): void {
+  try {
+    localStorage.setItem(USER_LOCATION_STORAGE_KEY, JSON.stringify(loc));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function computeOfflineFallbackPrayerCache(now = new Date()): PrayerCache {
+  const savedLoc = loadUserPrayerLocation();
+  if (
+    savedLoc.mode === 'auto' &&
+    typeof savedLoc.lat === 'number' &&
+    typeof savedLoc.lng === 'number'
+  ) {
+    return computeOfflineTimingsForCoordinates(
+      savedLoc.lat,
+      savedLoc.lng,
+      savedLoc.cityName,
+      now
+    );
+  }
+  return getBannuDayPrayerCache(now);
+}
+
+export async function resolveCityNameFromCoords(
+  lat: number,
+  lng: number
+): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(
+        lat
+      )}&longitude=${encodeURIComponent(lng)}&localityLanguage=ur`
+    );
+    if (res.ok) {
+      const data = await res.json();
+      const city =
+        data?.city ||
+        data?.locality ||
+        data?.principalSubdivision ||
+        '';
+      const country = data?.countryName || '';
+      const combined = [city, country].filter(Boolean).join('، ');
+      if (combined.trim().length > 0) {
+        return combined;
+      }
+    }
+  } catch {
+    // Offline or blocked; try timezone/coordinates fallback
+  }
+  return `${lat.toFixed(2)}°N, ${lng.toFixed(2)}°E`;
+}
+
+export async function fetchPrayerCacheForCoords(
+  lat: number,
+  lng: number,
+  knownCityName?: string
+): Promise<{ cache: PrayerCache; cityName: string }> {
+  const cityName = knownCityName || (await resolveCityNameFromCoords(lat, lng));
+  try {
+    const ts = Math.floor(Date.now() / 1000);
+    const res = await fetch(
+      `https://api.aladhan.com/v1/timings/${ts}?latitude=${encodeURIComponent(
+        lat
+      )}&longitude=${encodeURIComponent(lng)}&method=1&school=1`
+    );
+    if (!res.ok) throw new Error('Aladhan coordinate request failed');
+    const json = await res.json();
+    const parsed = parseAladhanPayload(json, {
+      locationLabel: cityName,
+      sourceMode: 'gps',
+    });
+    if (parsed) {
+      return { cache: parsed, cityName };
+    }
+  } catch {
+    // Graceful offline solar fallback for exact user coordinates
+  }
+  return {
+    cache: computeOfflineTimingsForCoordinates(lat, lng, cityName, new Date()),
+    cityName,
   };
 }

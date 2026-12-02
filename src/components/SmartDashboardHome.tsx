@@ -19,7 +19,11 @@ import {
   Megaphone,
   Users,
   Eye,
+  MapPin,
+  LocateFixed,
+  CalendarDays,
 } from 'lucide-react';
+import { BannuTimetableModal } from './BannuTimetableModal';
 import {
   PcFolderIcon,
   ColorfulBooksLibraryIcon,
@@ -69,14 +73,23 @@ import {
   PrayerCache,
   JamaatKey,
   JamaatScheduleItem,
+  UserPrayerLocation,
   PRAYER_CACHE_KEY,
   parseAladhanPayload,
   computeNawafilTimings,
   computeOfflineFallbackPrayerCache,
+  getBannuDayPrayerCache,
+  loadUserPrayerLocation,
+  saveUserPrayerLocation,
+  fetchPrayerCacheForCoords,
   resolveJamaatTime24,
   getNextFarzKey,
   formatTo12Hour,
 } from '../utils/prayerEngine';
+import {
+  getAndroidBridge,
+  requestCurrentCoordinates,
+} from '../utils/nativeAutoSilent';
 import {
   loadCachedKhanqahSchedule,
   fetchKhanqahScheduleFromGitHubHtml,
@@ -174,8 +187,9 @@ const SlidingBayanTitle: React.FC<{ text: string }> = React.memo(({ text }) => {
 const LiveClockCrystalBox: React.FC<{
   hijriDate?: string;
   hijriLoading: string;
+  locationLabel?: string;
   lang: AppLanguage;
-}> = React.memo(({ hijriDate, hijriLoading, lang }) => {
+}> = React.memo(({ hijriDate, hijriLoading, locationLabel, lang }) => {
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -216,6 +230,12 @@ const LiveClockCrystalBox: React.FC<{
             month: 'long',
             day: 'numeric',
           })}
+        </div>
+        <div className="mt-1 flex items-center justify-center gap-1 text-[11px] font-bold text-[#fef08a] drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
+          <MapPin className="w-3 h-3 text-[#00ff99] shrink-0" />
+          <span className="truncate max-w-[230px]">
+            {locationLabel || 'بنوں و مضافات'}
+          </span>
         </div>
       </div>
     </div>
@@ -262,16 +282,36 @@ export const SmartDashboardHome: React.FC<Props> = ({
 
   // Active Prayer Section Tab: Farz | Nawafil | Jama'at
   const [prayerTab, setPrayerTab] = useState<'farz' | 'nawafil' | 'jamaat'>('farz');
+  const [userLocation, setUserLocation] = useState<UserPrayerLocation>(() =>
+    loadUserPrayerLocation()
+  );
+  const [isLocatingGps, setIsLocatingGps] = useState(false);
+  const [isBannuChartOpen, setIsBannuChartOpen] = useState(false);
 
-  // Prayer Cache State (uses cached live data or instant Bannu seasonal offline fallback)
+  // Prayer Cache State (uses cached GPS timings OR exact today's Bannu Permanent Calendar)
   const [prayerData, setPrayerData] = useState<PrayerCache | null>(() => {
+    const loc = loadUserPrayerLocation();
+    const todayKey = new Date().toDateString();
     try {
-      const saved = localStorage.getItem(PRAYER_CACHE_KEY);
-      if (saved) return JSON.parse(saved);
+      const savedRaw = localStorage.getItem(PRAYER_CACHE_KEY);
+      if (savedRaw) {
+        const parsed = JSON.parse(savedRaw) as PrayerCache;
+        if (loc.mode === 'auto') {
+          return parsed.fetchedDateKey === todayKey
+            ? parsed
+            : computeOfflineFallbackPrayerCache();
+        }
+        return getBannuDayPrayerCache(
+          new Date(),
+          parsed.fetchedDateKey === todayKey ? parsed.hijriDate : undefined
+        );
+      }
     } catch {
       // Ignore parse error
     }
-    return computeOfflineFallbackPrayerCache();
+    return loc.mode === 'auto'
+      ? computeOfflineFallbackPrayerCache()
+      : getBannuDayPrayerCache();
   });
 
   // Khanqah Darul Falah Official Jama'at Schedule (Admin-only via GitHub khanqah-jamaat.html)
@@ -344,28 +384,118 @@ export const SmartDashboardHome: React.FC<Props> = ({
     return () => window.clearInterval(timer);
   }, []);
 
-  // Fetch Bannu Prayer Timings (Aladhan Hanafi)
-  const fetchPrayerTimes = async () => {
+  const persistPrayerCache = (nextCache: PrayerCache) => {
+    setPrayerData(nextCache);
+    try {
+      localStorage.setItem(PRAYER_CACHE_KEY, JSON.stringify(nextCache));
+    } catch {}
+    window.dispatchEvent(new CustomEvent('kdf-prayers-updated'));
+  };
+
+  // Sync Hijri date & exact Official Permanent Bannu Schedule
+  const syncBannuSchedule = async () => {
+    const baseBannu = getBannuDayPrayerCache(new Date(), prayerData?.hijriDate);
+    persistPrayerCache(baseBannu);
     try {
       const res = await fetch(
         'https://api.aladhan.com/v1/timingsByCity?city=Bannu&country=Pakistan&method=1&school=1'
       );
-      if (!res.ok) throw new Error('API response error');
+      if (!res.ok) return;
       const json = await res.json();
       const parsed = parseAladhanPayload(json);
-      if (parsed) {
-        setPrayerData(parsed);
-        try {
-          localStorage.setItem(PRAYER_CACHE_KEY, JSON.stringify(parsed));
-        } catch {}
+      if (parsed?.hijriDate) {
+        persistPrayerCache(getBannuDayPrayerCache(new Date(), parsed.hijriDate));
       }
     } catch {
-      // Keep cached data gracefully if offline
+      // Offline: exact printed 366-day Bannu calendar remains intact
     }
   };
 
+  // Refresh coordinate-based prayer timings for a given lat/lng
+  const refreshCoordsPrayerTimes = async (
+    lat: number,
+    lng: number,
+    knownCityName?: string
+  ) => {
+    const { cache, cityName } = await fetchPrayerCacheForCoords(lat, lng, knownCityName);
+    const updatedLoc: UserPrayerLocation = {
+      mode: 'auto',
+      lat,
+      lng,
+      cityName,
+      updatedAt: Date.now(),
+    };
+    saveUserPrayerLocation(updatedLoc);
+    setUserLocation(updatedLoc);
+    persistPrayerCache(cache);
+    return cityName;
+  };
+
+  // Request live GPS / device location & automatically configure prayer timings worldwide
+  const handleDetectGpsLocation = async (notifyUser = true) => {
+    if (isLocatingGps) return;
+    setIsLocatingGps(true);
+    try {
+      const { lat, lng } = await requestCurrentCoordinates();
+      const cityName = await refreshCoordsPrayerTimes(lat, lng);
+      if (notifyUser) {
+        onNotify(`📍 لوکیشن سیٹ ہو گئی: ${cityName}`);
+      }
+    } catch (err) {
+      if (notifyUser) {
+        const msg =
+          err && typeof err === 'object' && 'code' in err && (err as { code?: number }).code === 1
+            ? 'لوکیشن کی اجازت نہیں ملی — براہ کرم موبائل یا براؤزر سے لوکیشن آن کریں'
+            : 'لوکیشن حاصل نہیں ہو سکی — یقینی بنائیں کہ موبائل کا GPS / Location آن ہے';
+        onNotify(msg);
+      }
+    } finally {
+      setIsLocatingGps(false);
+    }
+  };
+
+  const handleUseBannuOnHome = () => {
+    const nextLoc: UserPrayerLocation = {
+      mode: 'bannu',
+      cityName: 'بنوں و مضافات',
+      updatedAt: Date.now(),
+    };
+    saveUserPrayerLocation(nextLoc);
+    setUserLocation(nextLoc);
+    syncBannuSchedule();
+    onNotify('بنوں و مضافات کا دائمی نقشہ ہوم اسکرین پر فعال ہو گیا');
+  };
+
   useEffect(() => {
-    fetchPrayerTimes();
+    const loc = loadUserPrayerLocation();
+    if (loc.mode === 'auto' && typeof loc.lat === 'number' && typeof loc.lng === 'number') {
+      refreshCoordsPrayerTimes(loc.lat, loc.lng, loc.cityName);
+      // Silently refresh GPS coordinates if permission is already granted
+      const checkAndRefreshPermittedGps = async () => {
+        try {
+          const bridge = getAndroidBridge();
+          if (bridge && typeof bridge.hasLocationPermission === 'function') {
+            if (bridge.hasLocationPermission()) {
+              handleDetectGpsLocation(false);
+            }
+            return;
+          }
+          if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+            const perm = await navigator.permissions.query({
+              name: 'geolocation' as PermissionName,
+            });
+            if (perm.state === 'granted') {
+              handleDetectGpsLocation(false);
+            }
+          }
+        } catch {
+          // Ignore permissions query quirks
+        }
+      };
+      checkAndRefreshPermittedGps();
+    } else {
+      syncBannuSchedule();
+    }
   }, []);
 
   // Derived Prayer Lists
@@ -678,13 +808,58 @@ export const SmartDashboardHome: React.FC<Props> = ({
         </section>
 
         {/* 3. Standalone Smart Clock & Prayer Timings Display Box */}
-        <section className="islamic-panel-pattern border-2 border-[#d4af37] rounded-3xl p-4 sm:p-5 text-white shadow-xl space-y-4">
-          {/* Elevated Floating Sky-Blue Crystal Box: Isolated 1-second Clock, Hijri Date & Weekday */}
+        <section className="islamic-panel-pattern border-2 border-[#d4af37] rounded-3xl p-4 sm:p-5 text-white shadow-xl space-y-3.5">
+          {/* Elevated Floating Sky-Blue Crystal Box: Isolated 1-second Clock, Hijri Date, Weekday & Location */}
           <LiveClockCrystalBox
             hijriDate={prayerData?.hijriDate}
             hijriLoading={t.hijriLoading}
+            locationLabel={
+              userLocation.mode === 'auto'
+                ? prayerData?.locationLabel || userLocation.cityName || 'موجودہ لوکیشن'
+                : 'بنوں و مضافات'
+            }
             lang={lang}
           />
+
+          {/* Interactive Location Auto-Detect & Official Bannu 12-Month Chart Action Row */}
+          <div className="grid grid-cols-2 gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={() => handleDetectGpsLocation(true)}
+              disabled={isLocatingGps}
+              className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-65 ${
+                userLocation.mode === 'auto'
+                  ? 'bg-[#00ff99]/18 border-[#00ff99]/70 text-[#00ff99] shadow-[0_0_12px_rgba(0,255,153,0.2)]'
+                  : 'bg-white/[0.08] hover:bg-white/[0.15] border-[#d4af37]/50 text-amber-100'
+              }`}
+            >
+              {isLocatingGps ? (
+                <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#00ff99]" />
+              ) : (
+                <LocateFixed className="w-4 h-4 shrink-0 text-[#00ff99]" />
+              )}
+              <span className="truncate">
+                {isLocatingGps
+                  ? 'لوکیشن تلاش جاری...'
+                  : userLocation.mode === 'auto'
+                  ? 'لوکیشن اپڈیٹ کریں'
+                  : 'میری لوکیشن (آٹو)'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsBannuChartOpen(true)}
+              className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer ${
+                userLocation.mode === 'bannu'
+                  ? 'bg-gradient-to-r from-[#d4af37]/30 via-[#facc15]/25 to-[#d4af37]/30 border-[#facc15] text-[#fef08a] shadow-[0_0_14px_rgba(250,204,21,0.28)]'
+                  : 'bg-white/[0.08] hover:bg-white/[0.15] border-[#d4af37]/50 text-[#fef08a]'
+              }`}
+            >
+              <CalendarDays className="w-4 h-4 shrink-0 text-[#facc15]" />
+              <span className="truncate">بنوں و مضافات</span>
+            </button>
+          </div>
 
           {/* 3 Tab Buttons Right Above Prayer Cards */}
           <div className="pt-2.5 border-t border-[#d4af37]/20 space-y-3">
@@ -1717,6 +1892,18 @@ export const SmartDashboardHome: React.FC<Props> = ({
           </div>
         </footer>
       </div>
+
+      {/* Official Interactive 12-Month Permanent Calendar for Bannu & Surroundings */}
+      <BannuTimetableModal
+        isOpen={isBannuChartOpen}
+        onClose={() => setIsBannuChartOpen(false)}
+        isBannuActiveOnHome={userLocation.mode === 'bannu'}
+        onUseBannuOnHome={() => {
+          handleUseBannuOnHome();
+          setIsBannuChartOpen(false);
+        }}
+        hijriDate={prayerData?.hijriDate}
+      />
     </div>
   );
 };

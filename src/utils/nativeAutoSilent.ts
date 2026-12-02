@@ -75,6 +75,10 @@ interface AndroidBridge {
   openSoundSettings?: () => void;
   getSafeMobileStatus?: () => string;
   openPrivateDnsSettings?: (hostname: string) => void;
+  hasLocationPermission?: () => boolean;
+  requestNativeLocation?: () => void;
+  saveBase64FileToDownloads?: (base64Data: string, fileName: string, mimeType: string) => boolean;
+  shareBase64File?: (base64Data: string, fileName: string, mimeType: string, shareText: string) => boolean;
   openExternalUrl?: (url: string) => void;
   exitApp?: () => void;
 }
@@ -381,3 +385,65 @@ export function syncAutoSilentFromAppBoot(
   saveAndSyncAutoSilentConfig(config);
   return getNativeAutoSilentStatus();
 }
+
+export function requestCurrentCoordinates(): Promise<{ lat: number; lng: number }> {
+  const bridge = getAndroidBridge();
+
+  if (bridge && typeof bridge.requestNativeLocation === 'function') {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener('kdf-native-location', handleNativeLoc as EventListener);
+        if (typeof navigator !== 'undefined' && navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+            (err) => reject(err),
+            { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+          );
+        } else {
+          reject(new Error('TIMEOUT'));
+        }
+      }, 11000);
+
+      const handleNativeLoc = (ev: Event) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        window.removeEventListener('kdf-native-location', handleNativeLoc as EventListener);
+        const detail = (ev as CustomEvent<{ lat?: number; lng?: number; error?: string }>).detail;
+        if (detail && typeof detail.lat === 'number' && typeof detail.lng === 'number') {
+          resolve({ lat: detail.lat, lng: detail.lng });
+          return;
+        }
+        reject(new Error(detail?.error || 'LOCATION_ERROR'));
+      };
+
+      window.addEventListener('kdf-native-location', handleNativeLoc as EventListener);
+      try {
+        bridge.requestNativeLocation?.();
+      } catch (err) {
+        if (!settled) {
+          settled = true;
+          window.clearTimeout(timer);
+          window.removeEventListener('kdf-native-location', handleNativeLoc as EventListener);
+          reject(err);
+        }
+      }
+    });
+  }
+
+  return new Promise((resolve, reject) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      reject(new Error('GEOLOCATION_UNSUPPORTED'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (err) => reject(err),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+    );
+  });
+}
+

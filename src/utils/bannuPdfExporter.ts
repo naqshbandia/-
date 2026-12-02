@@ -1,0 +1,398 @@
+import type { BannuMonthSchedule } from '../data/bannuPermanentCalendar';
+import { getAndroidBridge } from './nativeAutoSilent';
+
+const A4_WIDTH = 1240;
+const A4_HEIGHT = 1754;
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function buildA4PdfFromJpeg(
+  jpegBytes: Uint8Array,
+  imgW: number,
+  imgH: number
+): Blob {
+  const encoder = new TextEncoder();
+  const pageW = 595.28;
+  const pageH = 841.89;
+  const contentStream = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+  const contentBytes = encoder.encode(contentStream);
+
+  const chunks: BlobPart[] = [];
+  let offset = 0;
+  const offsets: number[] = [0];
+
+  const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer => {
+    const copy = new Uint8Array(bytes.byteLength);
+    copy.set(bytes);
+    return copy.buffer;
+  };
+
+  const pushStr = (s: string) => {
+    const b = encoder.encode(s);
+    chunks.push(toArrayBuffer(b));
+    offset += b.length;
+  };
+
+  const pushBytes = (b: Uint8Array) => {
+    chunks.push(toArrayBuffer(b));
+    offset += b.length;
+  };
+
+  pushStr('%PDF-1.4\n');
+  pushBytes(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+  offsets[2] = offset;
+  pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+  offsets[3] = offset;
+  pushStr(
+    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+  );
+
+  offsets[4] = offset;
+  pushStr(
+    `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+  );
+  pushBytes(jpegBytes);
+  pushStr('\nendstream\nendobj\n');
+
+  offsets[5] = offset;
+  pushStr(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+  pushBytes(contentBytes);
+  pushStr('endstream\nendobj\n');
+
+  const xrefOffset = offset;
+  pushStr('xref\n0 6\n0000000000 65535 f \n');
+  for (let i = 1; i <= 5; i++) {
+    pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+  }
+  pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function uint8ToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+
+async function renderBannuMonthCanvas(
+  monthSchedule: BannuMonthSchedule
+): Promise<HTMLCanvasElement> {
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    try {
+      await document.fonts.ready;
+    } catch {}
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = A4_WIDTH;
+  canvas.height = A4_HEIGHT;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D unavailable');
+
+  // Crisp paper background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, A4_WIDTH, A4_HEIGHT);
+
+  // Subtle decorative outer border
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 4;
+  drawRoundedRect(ctx, 22, 22, A4_WIDTH - 44, A4_HEIGHT - 44, 18);
+  ctx.stroke();
+
+  const innerX = 40;
+  const innerW = A4_WIDTH - 80; // 1160px
+
+  // Header Area (Top 200px — strictly partitioned into 3 non-overlapping zones)
+  // 1) Top-right yellow precaution card (width 330px -> x: 870..1200)
+  const noteW = 330;
+  const noteH = 124;
+  const noteX = innerX + innerW - noteW;
+  const noteY = 42;
+  ctx.fillStyle = '#fef9c3';
+  drawRoundedRect(ctx, noteX, noteY, noteW, noteH, 12);
+  ctx.fill();
+  ctx.strokeStyle = '#ca8a04';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'right';
+  ctx.direction = 'rtl';
+  ctx.fillStyle = '#422006';
+  ctx.font = 'bold 14.5px Tajawal, "Noto Sans Arabic", sans-serif';
+  ctx.fillText('صبح صادق کا درست وقت ختم سحر کے تحت درج کیا گیا ہے۔', noteX + noteW - 12, noteY + 29);
+  ctx.fillText('جبکہ انتہائے سحر و تہجد کے وقت احتیاطی ۵ منٹ کا الگ', noteX + noteW - 12, noteY + 55);
+  ctx.fillText('کالم بڑھا دیا گیا۔ نیز مغرب کے تحت ۲ منٹ مع احتیاط', noteX + noteW - 12, noteY + 81);
+  ctx.fillText('درج کئے گئے ہیں لہٰذا مزید تاخیر کی ضرورت نہیں ہے۔', noteX + noteW - 12, noteY + 107);
+
+  // 2) Top-center Bismillah, Ayah & Indigo-Gold Month Oval (strictly inside x: 375..850)
+  const centerHeaderX = 602;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 21px "Noto Sans Arabic", Tajawal, sans-serif';
+  ctx.fillText('بِسْمِ اللہِ الرَّحْمٰنِ الرَّحِیْمِ', centerHeaderX, 70);
+  ctx.font = 'bold 16.5px "Noto Sans Arabic", Tajawal, sans-serif';
+  ctx.fillStyle = '#334155';
+  ctx.fillText('إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا', centerHeaderX, 101);
+
+  const badgeW = 248;
+  const badgeH = 54;
+  const badgeX = centerHeaderX - badgeW / 2;
+  const badgeY = 120;
+  ctx.fillStyle = '#312e81';
+  drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 27);
+  ctx.fill();
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 31px Tajawal, "Noto Sans Arabic", sans-serif';
+  ctx.fillText(monthSchedule.urduName, centerHeaderX, badgeY + 38);
+
+  // 3) Top-left Chart Title (x: 40..360)
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 22px Tajawal, "Noto Sans Arabic", sans-serif';
+  ctx.fillText('دائمی نقشہ اوقات نماز و روزہ', innerX + 10, 80);
+  ctx.fillStyle = '#b91c1c';
+  ctx.font = 'bold 38px Tajawal, "Noto Sans Arabic", sans-serif';
+  ctx.fillText('بنوں و مضافات', innerX + 10, 136);
+
+  // Table Geometry
+  const tableTop = 200;
+  const headerH = 54;
+  const rowCount = monthSchedule.days.length;
+  const footerTop = 1608;
+  const availableRowsH = footerTop - (tableTop + headerH) - 16;
+  const rowH = Math.floor(availableRowsH / Math.max(29, rowCount));
+
+  // Columns RTL order (drawn left-to-right on canvas, so c=0 is left edge = عشاء, c=9 is right edge = تاریخ)
+  const colDefs = [
+    { key: 'isha', label: 'عشاء', w: 120, hdrBg: '#be185d', hdrTxt: '#ffffff', cellBg: '#e0f2fe', cellTxt: '#0f172a' },
+    { key: 'maghrib', label: 'مغرب', w: 118, hdrBg: '#0284c7', hdrTxt: '#ffffff', cellBg: '#ffffff', cellTxt: '#0f172a' },
+    { key: 'asrHanafi', label: 'عصر حنفی', w: 120, hdrBg: '#15803d', hdrTxt: '#ffffff', cellBg: '#fef9c3', cellTxt: '#0f172a' },
+    { key: 'asrShafi', label: 'عصر شافعی', w: 120, hdrBg: '#7e22ce', hdrTxt: '#ffffff', cellBg: '#ffffff', cellTxt: '#0f172a' },
+    { key: 'dhuhr', label: 'ظہر', w: 118, hdrBg: '#1e293b', hdrTxt: '#ffffff', cellBg: '#dc2626', cellTxt: '#ffffff' },
+    { key: 'ishraq', label: 'اشراق', w: 118, hdrBg: '#facc15', hdrTxt: '#1f2937', cellBg: '#fefce8', cellTxt: '#0f172a' },
+    { key: 'sunrise', label: 'طلوع آفتاب', w: 122, hdrBg: '#ea580c', hdrTxt: '#ffffff', cellBg: '#ffffff', cellTxt: '#0f172a' },
+    { key: 'fajr', label: 'فجر', w: 116, hdrBg: '#0ea5e9', hdrTxt: '#ffffff', cellBg: '#f0f9ff', cellTxt: '#0f172a' },
+    { key: 'seharEnd', label: 'انتہائے سحر', w: 128, hdrBg: '#312e81', hdrTxt: '#ffffff', cellBg: '#ffffff', cellTxt: '#0f172a' },
+    { key: 'day', label: 'تاریخ', w: 80, hdrBg: '#15803d', hdrTxt: '#ffffff', cellBg: '#16a34a', cellTxt: '#ffffff' },
+  ] as const;
+
+  let curX = innerX;
+  for (const col of colDefs) {
+    ctx.fillStyle = col.hdrBg;
+    ctx.fillRect(curX, tableTop, col.w, headerH);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(curX, tableTop, col.w, headerH);
+
+    ctx.textAlign = 'center';
+    ctx.direction = 'rtl';
+    ctx.fillStyle = col.hdrTxt;
+    ctx.font = 'bold 19px Tajawal, "Noto Sans Arabic", sans-serif';
+    ctx.fillText(col.label, curX + col.w / 2, tableTop + 34);
+    curX += col.w;
+  }
+
+  // Rows
+  monthSchedule.days.forEach((row, rIdx) => {
+    const ry = tableTop + headerH + rIdx * rowH;
+    let x = innerX;
+    for (const col of colDefs) {
+      ctx.fillStyle = col.cellBg;
+      ctx.fillRect(x, ry, col.w, rowH);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, ry, col.w, rowH);
+
+      const rawVal = row[col.key as keyof typeof row];
+      ctx.textAlign = 'center';
+      ctx.direction = 'ltr';
+      ctx.fillStyle = col.cellTxt;
+      ctx.font =
+        col.key === 'dhuhr' || col.key === 'day'
+          ? 'bold 23px sans-serif'
+          : 'bold 22px sans-serif';
+      ctx.fillText(String(rawVal), x + col.w / 2, ry + rowH * 0.68);
+      x += col.w;
+    }
+  });
+
+  // Footer Attribution (3 clean non-overlapping zones + گڑھی شیر احمد بنوں)
+  const footerH = 104;
+  ctx.fillStyle = '#f0fdf4';
+  drawRoundedRect(ctx, innerX, footerTop, innerW, footerH, 14);
+  ctx.fill();
+  ctx.strokeStyle = '#16a34a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.direction = 'rtl';
+
+  // Right: Publisher & Madrasah
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 18px Tajawal, "Noto Sans Arabic", sans-serif';
+  ctx.fillText('ناشر: مفتی شاہد سلیم', innerX + innerW - 20, footerTop + 37);
+  ctx.fillStyle = '#166534';
+  ctx.font = 'bold 24px Tajawal, "Noto Sans Arabic", sans-serif';
+  ctx.fillText('مدرسہ عربیہ قاسم العلوم، بنوں', innerX + innerW - 20, footerTop + 76);
+
+  // Center: 2-line wrapped verification text so it never touches left or right text
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 17px Tajawal, "Noto Sans Arabic", sans-serif';
+  ctx.fillText('دارالافتاء دارالعلوم کراچی', A4_WIDTH / 2 - 12, footerTop + 42);
+  ctx.fillText('اور فقہی مجلس بنوں سے تصدیق شدہ', A4_WIDTH / 2 - 12, footerTop + 74);
+
+  // Left: Location & Compiler
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 23px Tajawal, "Noto Sans Arabic", sans-serif';
+  ctx.fillText('گڑھی شیر احمد بنوں', innerX + 20, footerTop + 41);
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 17px Tajawal, "Noto Sans Arabic", sans-serif';
+  ctx.fillText('مرتب کنندہ: حضرت مولانا عبدالودود قریشی', innerX + 20, footerTop + 77);
+
+  return canvas;
+}
+
+export async function generateBannuMonthPdfBlob(
+  monthSchedule: BannuMonthSchedule
+): Promise<{ blob: Blob; fileName: string }> {
+  const canvas = await renderBannuMonthCanvas(monthSchedule);
+  const jpgBlob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('JPG encode failed'))),
+      'image/jpeg',
+      0.93
+    );
+  });
+  const buf = await jpgBlob.arrayBuffer();
+  const pdfBlob = buildA4PdfFromJpeg(
+    new Uint8Array(buf),
+    canvas.width,
+    canvas.height
+  );
+  const slug = monthSchedule.englishName.toLowerCase();
+  return {
+    blob: pdfBlob,
+    fileName: `Bannu-Namaz-Timetable-${slug}.pdf`,
+  };
+}
+
+function triggerWebBlobDownload(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    try {
+      document.body.removeChild(a);
+    } catch {}
+    URL.revokeObjectURL(url);
+  }, 2500);
+}
+
+export async function downloadBannuMonthPdf(
+  monthSchedule: BannuMonthSchedule,
+  onNotify?: (msg: string) => void
+): Promise<boolean> {
+  const { blob, fileName } = await generateBannuMonthPdfBlob(monthSchedule);
+  const bridge = getAndroidBridge();
+
+  if (bridge && typeof bridge.saveBase64FileToDownloads === 'function') {
+    const ab = await blob.arrayBuffer();
+    const base64 = uint8ToBase64(new Uint8Array(ab));
+    const ok = bridge.saveBase64FileToDownloads(base64, fileName, 'application/pdf');
+    if (ok) {
+      onNotify?.(`${monthSchedule.urduName} کا نقشہ PDF ڈاؤنلوڈ فولڈر میں محفوظ ہو گیا`);
+      return true;
+    }
+  }
+
+  triggerWebBlobDownload(blob, fileName);
+  onNotify?.(`${monthSchedule.urduName} کا نقشہ PDF ڈاؤنلوڈ ہو گیا`);
+  return true;
+}
+
+export async function shareBannuMonthPdfOnWhatsApp(
+  monthSchedule: BannuMonthSchedule,
+  onNotify?: (msg: string) => void
+): Promise<boolean> {
+  const { blob, fileName } = await generateBannuMonthPdfBlob(monthSchedule);
+  const shareText = `🕌 *دائمی نقشہ اوقات نماز و روزہ — بنوں و مضافات (${monthSchedule.urduName})*\nمدرسہ عربیہ قاسم العلوم، بنوں\nگڑھی شیر احمد بنوں`;
+
+  const bridge = getAndroidBridge();
+  if (bridge && typeof bridge.shareBase64File === 'function') {
+    const ab = await blob.arrayBuffer();
+    const base64 = uint8ToBase64(new Uint8Array(ab));
+    const ok = bridge.shareBase64File(base64, fileName, 'application/pdf', shareText);
+    if (ok) {
+      onNotify?.(`${monthSchedule.urduName} کا PDF شیئر مینو کھل گیا — WhatsApp منتخب کریں`);
+      return true;
+    }
+  }
+
+  // Mobile/modern browser native file share (sends actual PDF directly to WhatsApp)
+  try {
+    const pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+    if (
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function' &&
+      (!navigator.canShare || navigator.canShare({ files: [pdfFile] }))
+    ) {
+      await navigator.share({
+        title: `بنوں و مضافات اوقات نماز — ${monthSchedule.urduName}`,
+        text: shareText,
+        files: [pdfFile],
+      });
+      onNotify?.(`${monthSchedule.urduName} کا PDF شیئر کر دیا گیا`);
+      return true;
+    }
+  } catch (err) {
+    // If user cancelled share sheet, don't fall through noisily
+    if (err instanceof Error && err.name === 'AbortError') {
+      return false;
+    }
+  }
+
+  // Desktop / fallback browser: download PDF & open WhatsApp Web with concise message
+  triggerWebBlobDownload(blob, fileName);
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(
+    `${shareText}\n\n(ماہ ${monthSchedule.urduName} کی مکمل PDF فائل ابھی ڈاؤنلوڈ ہو گئی ہے — اسے یہاں اٹیچ کر کے بھیجیں)`
+  )}`;
+  window.open(waUrl, '_blank', 'noopener,noreferrer');
+  onNotify?.('PDF ڈاؤنلوڈ ہو گئی اور واٹس ایپ شیئر کھل گیا');
+  return true;
+}

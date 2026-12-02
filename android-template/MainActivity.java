@@ -1,5 +1,6 @@
 package com.khanqahdarulfalah.app;
 
+import android.Manifest;
 import android.app.DownloadManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -10,6 +11,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
@@ -19,9 +23,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
@@ -84,6 +91,7 @@ public class MainActivity extends BridgeActivity {
     private volatile long availableApkVersionCode = 0L;
 
     private static final int REQ_CODE_POST_NOTIFICATIONS = 7001;
+    private static final int REQ_CODE_LOCATION = 7002;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -99,6 +107,7 @@ public class MainActivity extends BridgeActivity {
             settings.setDomStorageEnabled(true);
             settings.setDatabaseEnabled(true);
             settings.setJavaScriptEnabled(true);
+            settings.setGeolocationEnabled(true);
             settings.setCacheMode(WebSettings.LOAD_DEFAULT);
             settings.setMediaPlaybackRequiresUserGesture(false);
 
@@ -297,7 +306,136 @@ public class MainActivity extends BridgeActivity {
                     null
                 );
             }
+        } else if (requestCode == REQ_CODE_LOCATION) {
+            boolean granted = false;
+            if (grantResults != null) {
+                for (int res : grantResults) {
+                    if (res == PackageManager.PERMISSION_GRANTED) {
+                        granted = true;
+                        break;
+                    }
+                }
+            }
+            if (granted) {
+                fetchNativeGpsLocation();
+            } else {
+                emitJsEvent("kdf-native-location", "{\"error\":\"PERMISSION_DENIED\"}");
+            }
         }
+    }
+
+    private boolean isLocationPermitted() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void fetchNativeGpsLocation() {
+        runOnUiThread(() -> {
+            if (!isLocationPermitted()) {
+                emitJsEvent("kdf-native-location", "{\"error\":\"PERMISSION_DENIED\"}");
+                return;
+            }
+            try {
+                LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+                if (lm == null) {
+                    emitJsEvent("kdf-native-location", "{\"error\":\"NO_LOCATION_SERVICE\"}");
+                    return;
+                }
+                Location best = null;
+                String[] providers = new String[]{
+                    LocationManager.GPS_PROVIDER,
+                    LocationManager.NETWORK_PROVIDER,
+                    LocationManager.PASSIVE_PROVIDER
+                };
+                for (String provider : providers) {
+                    try {
+                        if (lm.isProviderEnabled(provider) || LocationManager.PASSIVE_PROVIDER.equals(provider)) {
+                            Location loc = lm.getLastKnownLocation(provider);
+                            if (loc != null && (best == null || loc.getTime() > best.getTime())) {
+                                best = loc;
+                            }
+                        }
+                    } catch (SecurityException | IllegalArgumentException ignored) {
+                    }
+                }
+
+                if (best != null && (System.currentTimeMillis() - best.getTime()) < 2 * 60 * 60 * 1000L) {
+                    emitJsEvent(
+                        "kdf-native-location",
+                        "{\"lat\":" + best.getLatitude() + ",\"lng\":" + best.getLongitude() + "}"
+                    );
+                    return;
+                }
+
+                String activeProvider = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+                    ? LocationManager.NETWORK_PROVIDER
+                    : (lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ? LocationManager.GPS_PROVIDER : null);
+
+                if (activeProvider == null) {
+                    if (best != null) {
+                        emitJsEvent(
+                            "kdf-native-location",
+                            "{\"lat\":" + best.getLatitude() + ",\"lng\":" + best.getLongitude() + "}"
+                        );
+                    } else {
+                        emitJsEvent("kdf-native-location", "{\"error\":\"LOCATION_DISABLED\"}");
+                    }
+                    return;
+                }
+
+                final Location fallbackBest = best;
+                final Handler handler = new Handler(Looper.getMainLooper());
+                final boolean[] settled = new boolean[]{false};
+                final LocationListener[] listenerHolder = new LocationListener[1];
+
+                final LocationListener listener = new LocationListener() {
+                    @Override
+                    public void onLocationChanged(Location location) {
+                        if (settled[0] || location == null) return;
+                        settled[0] = true;
+                        try {
+                            lm.removeUpdates(this);
+                        } catch (Exception ignored) {
+                        }
+                        emitJsEvent(
+                            "kdf-native-location",
+                            "{\"lat\":" + location.getLatitude() + ",\"lng\":" + location.getLongitude() + "}"
+                        );
+                    }
+
+                    @Override
+                    public void onProviderEnabled(String provider) {}
+
+                    @Override
+                    public void onProviderDisabled(String provider) {}
+
+                    @Override
+                    public void onStatusChanged(String provider, int status, Bundle extras) {}
+                };
+                listenerHolder[0] = listener;
+
+                lm.requestLocationUpdates(activeProvider, 0L, 0f, listener, Looper.getMainLooper());
+                handler.postDelayed(() -> {
+                    if (settled[0]) return;
+                    settled[0] = true;
+                    try {
+                        lm.removeUpdates(listenerHolder[0]);
+                    } catch (Exception ignored) {
+                    }
+                    if (fallbackBest != null) {
+                        emitJsEvent(
+                            "kdf-native-location",
+                            "{\"lat\":" + fallbackBest.getLatitude() + ",\"lng\":" + fallbackBest.getLongitude() + "}"
+                        );
+                    } else {
+                        emitJsEvent("kdf-native-location", "{\"error\":\"TIMEOUT\"}");
+                    }
+                }, 8500L);
+            } catch (Exception e) {
+                emitJsEvent("kdf-native-location", "{\"error\":\"LOCATION_ERROR\"}");
+            }
+        });
     }
 
     private void requestNotificationPermissionIfNeeded() {
@@ -1399,6 +1537,137 @@ public class MainActivity extends BridgeActivity {
                     }
                 }
             });
+        }
+
+        @JavascriptInterface
+        public boolean hasLocationPermission() {
+            return isLocationPermitted();
+        }
+
+        @JavascriptInterface
+        public void requestNativeLocation() {
+            runOnUiThread(() -> {
+                if (isLocationPermitted()) {
+                    fetchNativeGpsLocation();
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    requestPermissions(
+                        new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        },
+                        REQ_CODE_LOCATION
+                    );
+                } else {
+                    fetchNativeGpsLocation();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean saveBase64FileToDownloads(String base64Data, String fileName, String mimeType) {
+            if (base64Data == null || base64Data.isEmpty()) return false;
+            try {
+                byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                    ? fileName.replaceAll("[^0-9A-Za-z._\\-]", "_")
+                    : "bannu-namaz-schedule.pdf";
+                String safeMime = (mimeType != null && !mimeType.trim().isEmpty())
+                    ? mimeType.trim()
+                    : "application/pdf";
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentResolver resolver = getContentResolver();
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    values.put(MediaStore.Downloads.MIME_TYPE, safeMime);
+                    values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+                    Uri itemUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (itemUri != null) {
+                        try (OutputStream os = resolver.openOutputStream(itemUri)) {
+                            if (os != null) {
+                                os.write(bytes);
+                                os.flush();
+                            }
+                        }
+                        values.clear();
+                        values.put(MediaStore.Downloads.IS_PENDING, 0);
+                        resolver.update(itemUri, values, null, null);
+                        runOnUiThread(() -> Toast.makeText(
+                            MainActivity.this,
+                            "PDF ڈاؤنلوڈ فولڈر میں محفوظ ہو گئی: " + safeName,
+                            Toast.LENGTH_LONG
+                        ).show());
+                        return true;
+                    }
+                } else {
+                    File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    if (dir != null) {
+                        if (!dir.exists()) dir.mkdirs();
+                        File dest = new File(dir, safeName);
+                        try (OutputStream fos = new FileOutputStream(dest)) {
+                            fos.write(bytes);
+                            fos.flush();
+                        }
+                        runOnUiThread(() -> Toast.makeText(
+                            MainActivity.this,
+                            "PDF ڈاؤنلوڈ فولڈر میں محفوظ ہو گئی: " + safeName,
+                            Toast.LENGTH_LONG
+                        ).show());
+                        return dest.exists();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            return false;
+        }
+
+        @JavascriptInterface
+        public boolean shareBase64File(String base64Data, String fileName, String mimeType, String shareText) {
+            if (base64Data == null || base64Data.isEmpty()) return false;
+            try {
+                byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                    ? fileName.replaceAll("[^0-9A-Za-z._\\-]", "_")
+                    : "bannu-namaz-schedule.pdf";
+                String safeMime = (mimeType != null && !mimeType.trim().isEmpty())
+                    ? mimeType.trim()
+                    : "application/pdf";
+
+                File sharedDir = new File(getCacheDir(), "shared_files");
+                if (!sharedDir.exists()) sharedDir.mkdirs();
+                File outFile = new File(sharedDir, safeName);
+                try (OutputStream fos = new FileOutputStream(outFile)) {
+                    fos.write(bytes);
+                    fos.flush();
+                }
+
+                Uri contentUri = FileProvider.getUriForFile(
+                    MainActivity.this,
+                    getPackageName() + ".fileprovider",
+                    outFile
+                );
+
+                runOnUiThread(() -> {
+                    try {
+                        Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                        sendIntent.setType(safeMime);
+                        sendIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                        if (shareText != null && !shareText.trim().isEmpty()) {
+                            sendIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+                        }
+                        sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        Intent chooser = Intent.createChooser(sendIntent, "PDF شیئر کریں");
+                        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(chooser);
+                    } catch (Exception ignored) {
+                    }
+                });
+                return true;
+            } catch (Exception ignored) {
+            }
+            return false;
         }
 
         @JavascriptInterface
