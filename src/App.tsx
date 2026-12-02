@@ -1091,11 +1091,11 @@ function AppContent() {
       {/* Real-time Download & Sync Toast Notification */}
       {toastMessage && (
         <div
-          className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#064326] text-white px-5 py-2.5 rounded-full shadow-2xl border border-[#d4af37] flex items-center gap-2.5 font-lalezar text-sm animate-in slide-in-from-top-3 duration-200"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[max-content] max-w-[92vw] sm:max-w-md bg-[#064326] text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-[#d4af37] flex items-center gap-2.5 font-lalezar text-xs sm:text-sm animate-in slide-in-from-top-3 duration-200"
           dir={getDir(lang)}
         >
           <DownloadCloud className="w-5 h-5 text-[#00ff99] shrink-0" />
-          <span className="truncate max-w-xs sm:max-w-md">{toastMessage}</span>
+          <span className="leading-snug text-center">{toastMessage}</span>
         </div>
       )}
 

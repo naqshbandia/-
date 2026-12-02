@@ -24,6 +24,7 @@ import {
   CalendarDays,
 } from 'lucide-react';
 import { BannuTimetableModal } from './BannuTimetableModal';
+import { LocationPickerModal } from './LocationPickerModal';
 import {
   PcFolderIcon,
   ColorfulBooksLibraryIcon,
@@ -88,6 +89,8 @@ import {
 } from '../utils/prayerEngine';
 import {
   getAndroidBridge,
+  LocationFailureReason,
+  LocationRequestError,
   requestCurrentCoordinates,
 } from '../utils/nativeAutoSilent';
 import {
@@ -189,7 +192,8 @@ const LiveClockCrystalBox: React.FC<{
   hijriLoading: string;
   locationLabel?: string;
   lang: AppLanguage;
-}> = React.memo(({ hijriDate, hijriLoading, locationLabel, lang }) => {
+  onLocationClick?: () => void;
+}> = React.memo(({ hijriDate, hijriLoading, locationLabel, lang, onLocationClick }) => {
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -231,11 +235,18 @@ const LiveClockCrystalBox: React.FC<{
             day: 'numeric',
           })}
         </div>
-        <div className="mt-1 flex items-center justify-center gap-1 text-[11px] font-bold text-[#fef08a] drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
-          <MapPin className="w-3 h-3 text-[#00ff99] shrink-0" />
-          <span className="truncate max-w-[230px]">
-            {locationLabel || 'بنوں و مضافات'}
-          </span>
+        <div className="mt-1 flex items-center justify-center">
+          <button
+            type="button"
+            onClick={onLocationClick}
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-0.5 rounded-full bg-black/18 hover:bg-black/28 border border-white/25 text-[11px] font-bold text-[#fef08a] drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)] cursor-pointer transition-colors"
+            title="شہر یا لوکیشن تبدیل کریں"
+          >
+            <MapPin className="w-3 h-3 text-[#00ff99] shrink-0" />
+            <span className="truncate max-w-[210px]">
+              {locationLabel || 'بنوں و مضافات'}
+            </span>
+          </button>
         </div>
       </div>
     </div>
@@ -287,6 +298,9 @@ export const SmartDashboardHome: React.FC<Props> = ({
   );
   const [isLocatingGps, setIsLocatingGps] = useState(false);
   const [isBannuChartOpen, setIsBannuChartOpen] = useState(false);
+  const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(false);
+  const [locationFailureReason, setLocationFailureReason] =
+    useState<LocationFailureReason | null>(null);
 
   // Prayer Cache State (uses cached GPS timings OR exact today's Bannu Permanent Calendar)
   const [prayerData, setPrayerData] = useState<PrayerCache | null>(() => {
@@ -438,16 +452,24 @@ export const SmartDashboardHome: React.FC<Props> = ({
     try {
       const { lat, lng } = await requestCurrentCoordinates();
       const cityName = await refreshCoordsPrayerTimes(lat, lng);
+      setLocationFailureReason(null);
+      setIsLocationPickerOpen(false);
       if (notifyUser) {
         onNotify(`📍 لوکیشن سیٹ ہو گئی: ${cityName}`);
       }
     } catch (err) {
       if (notifyUser) {
-        const msg =
-          err && typeof err === 'object' && 'code' in err && (err as { code?: number }).code === 1
-            ? 'لوکیشن کی اجازت نہیں ملی — براہ کرم موبائل یا براؤزر سے لوکیشن آن کریں'
-            : 'لوکیشن حاصل نہیں ہو سکی — یقینی بنائیں کہ موبائل کا GPS / Location آن ہے';
-        onNotify(msg);
+        const reason: LocationFailureReason =
+          err instanceof LocationRequestError
+            ? err.reason
+            : err &&
+              typeof err === 'object' &&
+              'code' in err &&
+              (err as { code?: number }).code === 1
+            ? 'PERMISSION_DENIED'
+            : 'PERMISSION_DENIED';
+        setLocationFailureReason(reason);
+        setIsLocationPickerOpen(true);
       }
     } finally {
       setIsLocatingGps(false);
@@ -819,6 +841,10 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 : 'بنوں و مضافات'
             }
             lang={lang}
+            onLocationClick={() => {
+              setLocationFailureReason(null);
+              setIsLocationPickerOpen(true);
+            }}
           />
 
           {/* Interactive Location Auto-Detect & Official Bannu 12-Month Chart Action Row */}
@@ -1903,6 +1929,26 @@ export const SmartDashboardHome: React.FC<Props> = ({
           setIsBannuChartOpen(false);
         }}
         hijriDate={prayerData?.hijriDate}
+      />
+
+      {/* Smart Location Fallback & Worldwide City Selector */}
+      <LocationPickerModal
+        isOpen={isLocationPickerOpen}
+        onClose={() => setIsLocationPickerOpen(false)}
+        failureReason={locationFailureReason}
+        currentCityLabel={
+          userLocation.mode === 'auto'
+            ? prayerData?.locationLabel || userLocation.cityName || 'موجودہ لوکیشن'
+            : 'بنوں و مضافات'
+        }
+        onSelectCoordinates={async (lat, lng, cityName) => {
+          const resolvedName = await refreshCoordsPrayerTimes(lat, lng, cityName);
+          setLocationFailureReason(null);
+          onNotify(`📍 لوکیشن سیٹ ہو گئی: ${resolvedName}`);
+        }}
+        onRetryGps={() => handleDetectGpsLocation(true)}
+        onSelectBannuPermanent={handleUseBannuOnHome}
+        isDark={isDark}
       />
     </div>
   );

@@ -77,6 +77,8 @@ interface AndroidBridge {
   openPrivateDnsSettings?: (hostname: string) => void;
   hasLocationPermission?: () => boolean;
   requestNativeLocation?: () => void;
+  openAppLocationSettings?: () => void;
+  openDeviceLocationSettings?: () => void;
   saveBase64FileToDownloads?: (base64Data: string, fileName: string, mimeType: string) => boolean;
   shareBase64File?: (base64Data: string, fileName: string, mimeType: string, shareText: string) => boolean;
   openExternalUrl?: (url: string) => void;
@@ -386,6 +388,42 @@ export function syncAutoSilentFromAppBoot(
   return getNativeAutoSilentStatus();
 }
 
+export type LocationFailureReason =
+  | 'OLD_APK_NO_GPS'
+  | 'PERMISSION_DENIED'
+  | 'PERMISSION_PERMANENTLY_DENIED'
+  | 'LOCATION_DISABLED'
+  | 'TIMEOUT'
+  | 'UNSUPPORTED';
+
+export class LocationRequestError extends Error {
+  reason: LocationFailureReason;
+  constructor(reason: LocationFailureReason, message?: string) {
+    super(message || reason);
+    this.reason = reason;
+  }
+}
+
+export function hasNativeLocationBridge(): boolean {
+  const bridge = getAndroidBridge();
+  return Boolean(bridge && typeof bridge.requestNativeLocation === 'function');
+}
+
+function mapNativeErrorToReason(code?: string): LocationFailureReason {
+  switch (code) {
+    case 'PERMISSION_PERMANENTLY_DENIED':
+      return 'PERMISSION_PERMANENTLY_DENIED';
+    case 'PERMISSION_DENIED':
+      return 'PERMISSION_DENIED';
+    case 'LOCATION_DISABLED':
+      return 'LOCATION_DISABLED';
+    case 'TIMEOUT':
+      return 'TIMEOUT';
+    default:
+      return 'PERMISSION_DENIED';
+  }
+}
+
 export function requestCurrentCoordinates(): Promise<{ lat: number; lng: number }> {
   const bridge = getAndroidBridge();
 
@@ -396,16 +434,8 @@ export function requestCurrentCoordinates(): Promise<{ lat: number; lng: number 
         if (settled) return;
         settled = true;
         window.removeEventListener('kdf-native-location', handleNativeLoc as EventListener);
-        if (typeof navigator !== 'undefined' && navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-            (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-            (err) => reject(err),
-            { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
-          );
-        } else {
-          reject(new Error('TIMEOUT'));
-        }
-      }, 11000);
+        reject(new LocationRequestError('TIMEOUT'));
+      }, 10000);
 
       const handleNativeLoc = (ev: Event) => {
         if (settled) return;
@@ -417,7 +447,7 @@ export function requestCurrentCoordinates(): Promise<{ lat: number; lng: number 
           resolve({ lat: detail.lat, lng: detail.lng });
           return;
         }
-        reject(new Error(detail?.error || 'LOCATION_ERROR'));
+        reject(new LocationRequestError(mapNativeErrorToReason(detail?.error), detail?.error));
       };
 
       window.addEventListener('kdf-native-location', handleNativeLoc as EventListener);
@@ -428,21 +458,46 @@ export function requestCurrentCoordinates(): Promise<{ lat: number; lng: number 
           settled = true;
           window.clearTimeout(timer);
           window.removeEventListener('kdf-native-location', handleNativeLoc as EventListener);
-          reject(err);
+          reject(
+            new LocationRequestError(
+              'PERMISSION_DENIED',
+              err instanceof Error ? err.message : 'LOCATION_ERROR'
+            )
+          );
         }
       }
     });
   }
 
+  const runningNativeWithoutLocBridge = isRunningInNativeApk();
+
   return new Promise((resolve, reject) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      reject(new Error('GEOLOCATION_UNSUPPORTED'));
+      reject(
+        new LocationRequestError(
+          runningNativeWithoutLocBridge ? 'OLD_APK_NO_GPS' : 'UNSUPPORTED'
+        )
+      );
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      (err) => reject(err),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+      (err) => {
+        if (runningNativeWithoutLocBridge) {
+          reject(new LocationRequestError('OLD_APK_NO_GPS', err?.message));
+          return;
+        }
+        const reason: LocationFailureReason =
+          err?.code === 1
+            ? 'PERMISSION_DENIED'
+            : err?.code === 2
+            ? 'LOCATION_DISABLED'
+            : err?.code === 3
+            ? 'TIMEOUT'
+            : 'PERMISSION_DENIED';
+        reject(new LocationRequestError(reason, err?.message));
+      },
+      { enableHighAccuracy: false, timeout: runningNativeWithoutLocBridge ? 4000 : 9000, maximumAge: 600000 }
     );
   });
 }

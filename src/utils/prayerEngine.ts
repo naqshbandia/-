@@ -487,3 +487,174 @@ export async function fetchPrayerCacheForCoords(
     cityName,
   };
 }
+
+export interface CityLocationPreset {
+  id: string;
+  labelUrdu: string;
+  searchTerms: string;
+  lat: number;
+  lng: number;
+}
+
+export const PRESET_WORLD_CITIES: CityLocationPreset[] = [
+  { id: 'peshawar', labelUrdu: 'پشاور، پاکستان', searchTerms: 'peshawar peshawar پشاور', lat: 34.0151, lng: 71.5249 },
+  { id: 'kohat', labelUrdu: 'کوہاٹ، پاکستان', searchTerms: 'kohat کوہاٹ', lat: 33.5869, lng: 71.4414 },
+  { id: 'karak', labelUrdu: 'کرک، پاکستان', searchTerms: 'karak کرک', lat: 33.1167, lng: 71.0936 },
+  { id: 'lakki', labelUrdu: 'لکی مروت، پاکستان', searchTerms: 'lakki marwat لکی مروت', lat: 32.6079, lng: 70.9114 },
+  { id: 'dikhan', labelUrdu: 'ڈیرہ اسماعیل خان، پاکستان', searchTerms: 'dera ismail khan di khan ڈیرہ اسماعیل خان', lat: 31.8314, lng: 70.9017 },
+  { id: 'tank', labelUrdu: 'ٹانک، پاکستان', searchTerms: 'tank ٹانک', lat: 32.2167, lng: 70.3833 },
+  { id: 'islamabad', labelUrdu: 'اسلام آباد، پاکستان', searchTerms: 'islamabad اسلام آباد', lat: 33.6844, lng: 73.0479 },
+  { id: 'rawalpindi', labelUrdu: 'راولپنڈی، پاکستان', searchTerms: 'rawalpindi pindi راولپنڈی', lat: 33.5651, lng: 73.0169 },
+  { id: 'lahore', labelUrdu: 'لاہور، پاکستان', searchTerms: 'lahore لاہور', lat: 31.5204, lng: 74.3587 },
+  { id: 'karachi', labelUrdu: 'کراچی، پاکستان', searchTerms: 'karachi کراچی', lat: 24.8607, lng: 67.0011 },
+  { id: 'multan', labelUrdu: 'ملتان، پاکستان', searchTerms: 'multan ملتان', lat: 30.1575, lng: 71.5249 },
+  { id: 'faisalabad', labelUrdu: 'فیصل آباد، پاکستان', searchTerms: 'faisalabad فیصل آباد', lat: 31.4504, lng: 73.135 },
+  { id: 'quetta', labelUrdu: 'کوئٹہ، پاکستان', searchTerms: 'quetta کوئٹہ', lat: 30.1798, lng: 66.975 },
+  { id: 'abbottabad', labelUrdu: 'ایبٹ آباد، پاکستان', searchTerms: 'abbottabad ایبٹ آباد', lat: 34.1688, lng: 73.2215 },
+  { id: 'swat', labelUrdu: 'سوات (مینگورہ)، پاکستان', searchTerms: 'swat mingora سوات مینگورہ', lat: 34.7717, lng: 72.36 },
+  { id: 'mardan', labelUrdu: 'مردان، پاکستان', searchTerms: 'mardan مردان', lat: 34.1986, lng: 72.0404 },
+  { id: 'nowshera', labelUrdu: 'نوشہرہ، پاکستان', searchTerms: 'nowshera نوشہرہ', lat: 34.0153, lng: 71.9747 },
+  { id: 'muzaffarabad', labelUrdu: 'مظفرآباد، کشمیر', searchTerms: 'muzaffarabad kashmir مظفرآباد کشمیر', lat: 34.37, lng: 73.4711 },
+  { id: 'makkah', labelUrdu: 'مکہ مکرمہ، سعودی عرب', searchTerms: 'makkah mecca مکہ مکرمہ', lat: 21.4225, lng: 39.8262 },
+  { id: 'madinah', labelUrdu: 'مدینہ منورہ، سعودی عرب', searchTerms: 'madinah medina مدینہ منورہ', lat: 24.4672, lng: 39.6112 },
+  { id: 'riyadh', labelUrdu: 'ریاض، سعودی عرب', searchTerms: 'riyadh ریاض', lat: 24.7136, lng: 46.6753 },
+  { id: 'jeddah', labelUrdu: 'جدہ، سعودی عرب', searchTerms: 'jeddah جدہ', lat: 21.4858, lng: 39.1925 },
+  { id: 'dubai', labelUrdu: 'دبئی، متحدہ عرب امارات', searchTerms: 'dubai uae دبئی امارات', lat: 25.2048, lng: 55.2708 },
+  { id: 'abudhabi', labelUrdu: 'ابوظہبی، متحدہ عرب امارات', searchTerms: 'abu dhabi uae ابوظہبی', lat: 24.4539, lng: 54.3773 },
+  { id: 'doha', labelUrdu: 'دوحہ، قطر', searchTerms: 'doha qatar دوحہ قطر', lat: 25.2854, lng: 51.531 },
+  { id: 'kuwait', labelUrdu: 'کویت سٹی، کویت', searchTerms: 'kuwait کویت', lat: 29.3759, lng: 47.9774 },
+  { id: 'muscat', labelUrdu: 'مسقط، عمان', searchTerms: 'muscat oman مسقط عمان', lat: 23.588, lng: 58.3829 },
+  { id: 'london', labelUrdu: 'لندن، برطانیہ', searchTerms: 'london uk لندن برطانیہ', lat: 51.5072, lng: -0.1276 },
+  { id: 'birmingham', labelUrdu: 'برمنگھم، برطانیہ', searchTerms: 'birmingham uk برمنگھم', lat: 52.4862, lng: -1.8904 },
+  { id: 'manchester', labelUrdu: 'مانچسٹر، برطانیہ', searchTerms: 'manchester uk مانچسٹر', lat: 53.4808, lng: -2.2426 },
+  { id: 'istanbul', labelUrdu: 'استنبول، ترکیہ', searchTerms: 'istanbul turkey استنبول ترکیہ', lat: 41.0082, lng: 28.9784 },
+  { id: 'newyork', labelUrdu: 'نیویارک، امریکہ', searchTerms: 'new york usa نیویارک امریکہ', lat: 40.7128, lng: -74.006 },
+  { id: 'toronto', labelUrdu: 'ٹورنٹو، کینیڈا', searchTerms: 'toronto canada ٹورنٹو کینیڈا', lat: 43.6532, lng: -79.3832 },
+  { id: 'kualalumpur', labelUrdu: 'کوالالمپور، ملائیشیا', searchTerms: 'kuala lumpur malaysia کوالالمپور', lat: 3.139, lng: 101.6869 },
+];
+
+export async function resolveCoordsViaIp(): Promise<{
+  lat: number;
+  lng: number;
+  cityName: string;
+} | null> {
+  const fetchWithTimeout = async (url: string, ms = 4500) => {
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  };
+
+  try {
+    const geojs = await fetchWithTimeout('https://get.geojs.io/v1/ip/geo.json');
+    if (geojs) {
+      const lat = Number(geojs.latitude);
+      const lng = Number(geojs.longitude);
+      if (!isNaN(lat) && !isNaN(lng) && (lat !== 0 || lng !== 0)) {
+        const label =
+          [geojs.city, geojs.country].filter(Boolean).join('، ') ||
+          (await resolveCityNameFromCoords(lat, lng));
+        return { lat, lng, cityName: label };
+      }
+    }
+  } catch {
+    // Try secondary provider below
+  }
+
+  try {
+    const ipwho = await fetchWithTimeout('https://ipwho.is/');
+    if (ipwho && ipwho.success !== false) {
+      const lat = Number(ipwho.latitude);
+      const lng = Number(ipwho.longitude);
+      if (!isNaN(lat) && !isNaN(lng) && (lat !== 0 || lng !== 0)) {
+        const label =
+          [ipwho.city, ipwho.country].filter(Boolean).join('، ') ||
+          (await resolveCityNameFromCoords(lat, lng));
+        return { lat, lng, cityName: label };
+      }
+    }
+  } catch {
+    // Offline or blocked
+  }
+
+  return null;
+}
+
+export async function searchWorldCities(
+  query: string
+): Promise<CityLocationPreset[]> {
+  const q = query.trim().toLowerCase();
+  const localMatches = q
+    ? PRESET_WORLD_CITIES.filter(
+        (c) =>
+          c.labelUrdu.toLowerCase().includes(q) ||
+          c.searchTerms.toLowerCase().includes(q)
+      )
+    : PRESET_WORLD_CITIES.slice(0, 12);
+
+  if (q.length < 2) {
+    return localMatches;
+  }
+
+  try {
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 4500);
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(
+        query.trim()
+      )}&limit=6&accept-language=ur,en`,
+      { signal: ctrl.signal }
+    );
+    window.clearTimeout(timer);
+    if (!res.ok) return localMatches;
+    const rows = (await res.json()) as Array<{
+      place_id?: number | string;
+      display_name?: string;
+      lat?: string;
+      lon?: string;
+    }>;
+    if (!Array.isArray(rows) || rows.length === 0) return localMatches;
+
+    const remoteItems: CityLocationPreset[] = [];
+    for (const r of rows) {
+      const lat = Number(r.lat);
+      const lng = Number(r.lon);
+      if (isNaN(lat) || isNaN(lng)) continue;
+      const parts = (r.display_name || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const shortName =
+        parts.length >= 2
+          ? `${parts[0]}، ${parts[parts.length - 1]}`
+          : parts[0] || `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`;
+      remoteItems.push({
+        id: `osm-${r.place_id || `${lat}-${lng}`}`,
+        labelUrdu: shortName,
+        searchTerms: r.display_name || shortName,
+        lat,
+        lng,
+      });
+    }
+
+    const seen = new Set(localMatches.map((c) => c.labelUrdu));
+    const merged = [...localMatches];
+    for (const item of remoteItems) {
+      if (!seen.has(item.labelUrdu)) {
+        seen.add(item.labelUrdu);
+        merged.push(item);
+      }
+    }
+    return merged;
+  } catch {
+    return localMatches;
+  }
+}
+

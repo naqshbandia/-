@@ -73,6 +73,7 @@ public class MainActivity extends BridgeActivity {
     private static final String OTA_PREFS_NAME = "kdf_ota_prefs";
     private static final String KEY_LAST_OTA_FINGERPRINT = "last_ota_fingerprint";
     private static final String KEY_NOTIF_PERM_ASKED = "notif_perm_asked";
+    private static final String KEY_LOC_PERM_ASKED = "loc_perm_asked";
     private static final long OTA_CHECK_INTERVAL_MS = 60 * 1000L;
 
     private final ExecutorService otaExecutor = Executors.newSingleThreadExecutor();
@@ -360,7 +361,7 @@ public class MainActivity extends BridgeActivity {
                     }
                 }
 
-                if (best != null && (System.currentTimeMillis() - best.getTime()) < 2 * 60 * 60 * 1000L) {
+                if (best != null && (System.currentTimeMillis() - best.getTime()) < 30 * 60 * 1000L) {
                     emitJsEvent(
                         "kdf-native-location",
                         "{\"lat\":" + best.getLatitude() + ",\"lng\":" + best.getLongitude() + "}"
@@ -368,11 +369,10 @@ public class MainActivity extends BridgeActivity {
                     return;
                 }
 
-                String activeProvider = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
-                    ? LocationManager.NETWORK_PROVIDER
-                    : (lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ? LocationManager.GPS_PROVIDER : null);
+                boolean hasNet = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+                boolean hasGps = lm.isProviderEnabled(LocationManager.GPS_PROVIDER);
 
-                if (activeProvider == null) {
+                if (!hasNet && !hasGps) {
                     if (best != null) {
                         emitJsEvent(
                             "kdf-native-location",
@@ -415,7 +415,19 @@ public class MainActivity extends BridgeActivity {
                 };
                 listenerHolder[0] = listener;
 
-                lm.requestLocationUpdates(activeProvider, 0L, 0f, listener, Looper.getMainLooper());
+                if (hasNet) {
+                    try {
+                        lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0L, 0f, listener, Looper.getMainLooper());
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (hasGps) {
+                    try {
+                        lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0L, 0f, listener, Looper.getMainLooper());
+                    } catch (Exception ignored) {
+                    }
+                }
+
                 handler.postDelayed(() -> {
                     if (settled[0]) return;
                     settled[0] = true;
@@ -431,7 +443,7 @@ public class MainActivity extends BridgeActivity {
                     } else {
                         emitJsEvent("kdf-native-location", "{\"error\":\"TIMEOUT\"}");
                     }
-                }, 8500L);
+                }, 8000L);
             } catch (Exception e) {
                 emitJsEvent("kdf-native-location", "{\"error\":\"LOCATION_ERROR\"}");
             }
@@ -1550,15 +1562,66 @@ public class MainActivity extends BridgeActivity {
                 if (isLocationPermitted()) {
                     fetchNativeGpsLocation();
                 } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    requestPermissions(
-                        new String[]{
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        },
-                        REQ_CODE_LOCATION
-                    );
+                    SharedPreferences prefs = getSharedPreferences(OTA_PREFS_NAME, MODE_PRIVATE);
+                    boolean alreadyAsked = prefs.getBoolean(KEY_LOC_PERM_ASKED, false);
+                    boolean shouldShow =
+                        shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)
+                            || shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
+                    if (!alreadyAsked || shouldShow) {
+                        prefs.edit().putBoolean(KEY_LOC_PERM_ASKED, true).apply();
+                        requestPermissions(
+                            new String[]{
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            },
+                            REQ_CODE_LOCATION
+                        );
+                    } else {
+                        emitJsEvent("kdf-native-location", "{\"error\":\"PERMISSION_PERMANENTLY_DENIED\"}");
+                    }
                 } else {
                     fetchNativeGpsLocation();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openAppLocationSettings() {
+            runOnUiThread(() -> {
+                Toast.makeText(
+                    MainActivity.this,
+                    "موبائل سیٹنگ میں Permissions → Location کو Allow کر کے واپس آئیں",
+                    Toast.LENGTH_LONG
+                ).show();
+                try {
+                    Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    intent.setData(Uri.parse("package:" + getPackageName()));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Exception e) {
+                    try {
+                        launchSettingsIntent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openDeviceLocationSettings() {
+            runOnUiThread(() -> {
+                Toast.makeText(
+                    MainActivity.this,
+                    "براہِ کرم موبائل کا Location / GPS آن کر کے واپس آئیں",
+                    Toast.LENGTH_LONG
+                ).show();
+                try {
+                    launchSettingsIntent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+                } catch (Exception e) {
+                    try {
+                        launchSettingsIntent(Settings.ACTION_SETTINGS);
+                    } catch (Exception ignored) {
+                    }
                 }
             });
         }
