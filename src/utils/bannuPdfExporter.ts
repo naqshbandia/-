@@ -1,4 +1,7 @@
-import type { BannuMonthSchedule } from '../data/bannuPermanentCalendar';
+import {
+  BANNU_PERMANENT_CALENDAR,
+  type BannuMonthSchedule,
+} from '../data/bannuPermanentCalendar';
 import { getAndroidBridge } from './nativeAutoSilent';
 
 const A4_WIDTH = 1240;
@@ -21,10 +24,8 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function buildA4PdfFromJpeg(
-  jpegBytes: Uint8Array,
-  imgW: number,
-  imgH: number
+function buildMultiPageA4PdfFromJpegs(
+  pages: Array<{ jpegBytes: Uint8Array; imgW: number; imgH: number }>
 ): Blob {
   const encoder = new TextEncoder();
   const pageW = 595.28;
@@ -59,34 +60,50 @@ function buildA4PdfFromJpeg(
   offsets[1] = offset;
   pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
 
+  const kidRefs = pages.map((_, idx) => `${3 + idx * 3} 0 R`).join(' ');
   offsets[2] = offset;
-  pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kidRefs}] /Count ${pages.length} >>\nendobj\n`);
 
-  offsets[3] = offset;
-  pushStr(
-    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
-  );
+  pages.forEach((page, idx) => {
+    const pageObjNum = 3 + idx * 3;
+    const imgObjNum = 4 + idx * 3;
+    const contentObjNum = 5 + idx * 3;
 
-  offsets[4] = offset;
-  pushStr(
-    `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
-  );
-  pushBytes(jpegBytes);
-  pushStr('\nendstream\nendobj\n');
+    offsets[pageObjNum] = offset;
+    pushStr(
+      `${pageObjNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 ${imgObjNum} 0 R >> >> /Contents ${contentObjNum} 0 R >>\nendobj\n`
+    );
 
-  offsets[5] = offset;
-  pushStr(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
-  pushBytes(contentBytes);
-  pushStr('endstream\nendobj\n');
+    offsets[imgObjNum] = offset;
+    pushStr(
+      `${imgObjNum} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${page.imgW} /Height ${page.imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${page.jpegBytes.length} >>\nstream\n`
+    );
+    pushBytes(page.jpegBytes);
+    pushStr('\nendstream\nendobj\n');
 
+    offsets[contentObjNum] = offset;
+    pushStr(`${contentObjNum} 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+    pushBytes(contentBytes);
+    pushStr('endstream\nendobj\n');
+  });
+
+  const totalObjs = 3 + pages.length * 3;
   const xrefOffset = offset;
-  pushStr('xref\n0 6\n0000000000 65535 f \n');
-  for (let i = 1; i <= 5; i++) {
+  pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
+  for (let i = 1; i < totalObjs; i++) {
     pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
   }
-  pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+  pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
 
   return new Blob(chunks, { type: 'application/pdf' });
+}
+
+function buildA4PdfFromJpeg(
+  jpegBytes: Uint8Array,
+  imgW: number,
+  imgH: number
+): Blob {
+  return buildMultiPageA4PdfFromJpegs([{ jpegBytes, imgW, imgH }]);
 }
 
 function uint8ToBase64(bytes: Uint8Array): string {
@@ -396,3 +413,107 @@ export async function shareBannuMonthPdfOnWhatsApp(
   onNotify?.('PDF ڈاؤنلوڈ ہو گئی اور واٹس ایپ شیئر کھل گیا');
   return true;
 }
+
+export async function generateAllBannuMonthsPdfBlob(
+  onProgress?: (completed: number, total: number) => void
+): Promise<{ blob: Blob; fileName: string }> {
+  const total = BANNU_PERMANENT_CALENDAR.length;
+  const pages: Array<{ jpegBytes: Uint8Array; imgW: number; imgH: number }> = [];
+
+  for (let i = 0; i < total; i++) {
+    const monthSchedule = BANNU_PERMANENT_CALENDAR[i];
+    const canvas = await renderBannuMonthCanvas(monthSchedule);
+    const jpgBlob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error('JPG encode failed'))),
+        'image/jpeg',
+        0.87
+      );
+    });
+    const buf = await jpgBlob.arrayBuffer();
+    pages.push({
+      jpegBytes: new Uint8Array(buf),
+      imgW: canvas.width,
+      imgH: canvas.height,
+    });
+    onProgress?.(i + 1, total);
+  }
+
+  const pdfBlob = buildMultiPageA4PdfFromJpegs(pages);
+  return {
+    blob: pdfBlob,
+    fileName: 'Bannu-Namaz-Timetable-Complete-12-Months.pdf',
+  };
+}
+
+export async function downloadAllBannuMonthsPdf(
+  onNotify?: (msg: string) => void,
+  onProgress?: (completed: number, total: number) => void
+): Promise<boolean> {
+  const { blob, fileName } = await generateAllBannuMonthsPdfBlob(onProgress);
+  const bridge = getAndroidBridge();
+
+  if (bridge && typeof bridge.saveBase64FileToDownloads === 'function') {
+    const ab = await blob.arrayBuffer();
+    const base64 = uint8ToBase64(new Uint8Array(ab));
+    const ok = bridge.saveBase64FileToDownloads(base64, fileName, 'application/pdf');
+    if (ok) {
+      onNotify?.('مکمل 12 مہینوں کا دائمی نقشہ PDF ڈاؤنلوڈ فولڈر میں محفوظ ہو گیا');
+      return true;
+    }
+  }
+
+  triggerWebBlobDownload(blob, fileName);
+  onNotify?.('مکمل 12 مہینوں کی ایک PDF فائل ڈاؤنلوڈ ہو گئی');
+  return true;
+}
+
+export async function shareAllBannuMonthsPdfOnWhatsApp(
+  onNotify?: (msg: string) => void,
+  onProgress?: (completed: number, total: number) => void
+): Promise<boolean> {
+  const { blob, fileName } = await generateAllBannuMonthsPdfBlob(onProgress);
+  const shareText =
+    '🕌 *مکمل 12 مہینوں کا دائمی نقشہ اوقات نماز و روزہ — بنوں و مضافات (جنوری تا دسمبر)*\nمدرسہ عربیہ قاسم العلوم، بنوں\nگڑھی شیر احمد بنوں';
+
+  const bridge = getAndroidBridge();
+  if (bridge && typeof bridge.shareBase64File === 'function') {
+    const ab = await blob.arrayBuffer();
+    const base64 = uint8ToBase64(new Uint8Array(ab));
+    const ok = bridge.shareBase64File(base64, fileName, 'application/pdf', shareText);
+    if (ok) {
+      onNotify?.('12 مہینوں کی مکمل PDF شیئر مینو کھل گیا — WhatsApp منتخب کریں');
+      return true;
+    }
+  }
+
+  try {
+    const pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+    if (
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function' &&
+      (!navigator.canShare || navigator.canShare({ files: [pdfFile] }))
+    ) {
+      await navigator.share({
+        title: 'بنوں و مضافات اوقات نماز — مکمل 12 مہینے',
+        text: shareText,
+        files: [pdfFile],
+      });
+      onNotify?.('مکمل 12 مہینوں کی PDF شیئر کر دی گئی');
+      return true;
+    }
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return false;
+    }
+  }
+
+  triggerWebBlobDownload(blob, fileName);
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(
+    `${shareText}\n\n(مکمل 12 مہینوں کی ایک PDF فائل ابھی ڈاؤنلوڈ ہو گئی ہے — اسے یہاں اٹیچ کر کے بھیجیں)`
+  )}`;
+  window.open(waUrl, '_blank', 'noopener,noreferrer');
+  onNotify?.('12 مہینوں کی PDF ڈاؤنلوڈ ہو گئی اور واٹس ایپ شیئر کھل گیا');
+  return true;
+}
+

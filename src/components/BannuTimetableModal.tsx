@@ -16,6 +16,8 @@ import {
 import {
   downloadBannuMonthPdf,
   shareBannuMonthPdfOnWhatsApp,
+  downloadAllBannuMonthsPdf,
+  shareAllBannuMonthsPdfOnWhatsApp,
 } from '../utils/bannuPdfExporter';
 
 interface Props {
@@ -27,16 +29,16 @@ interface Props {
 }
 
 const CHART_COLUMNS = [
-  { key: 'day', label: 'تاریخ', wClass: 'w-[8%]', headerClass: 'bg-[#15803d] text-white' },
-  { key: 'seharEnd', label: 'انتہائے سحر', wClass: 'w-[10.5%]', headerClass: 'bg-[#312e81] text-white' },
-  { key: 'fajr', label: 'فجر', wClass: 'w-[10%]', headerClass: 'bg-[#0ea5e9] text-white' },
-  { key: 'sunrise', label: 'طلوع', wClass: 'w-[10.5%]', headerClass: 'bg-[#ea580c] text-white' },
-  { key: 'ishraq', label: 'اشراق', wClass: 'w-[10%]', headerClass: 'bg-[#facc15] text-[#1f2937]' },
-  { key: 'dhuhr', label: 'ظہر', wClass: 'w-[10.5%]', headerClass: 'bg-[#1e293b] text-white' },
-  { key: 'asrShafi', label: 'عصر شافعی', wClass: 'w-[10%]', headerClass: 'bg-[#7e22ce] text-white' },
-  { key: 'asrHanafi', label: 'عصر حنفی', wClass: 'w-[10.5%]', headerClass: 'bg-[#15803d] text-white' },
-  { key: 'maghrib', label: 'مغرب', wClass: 'w-[10%]', headerClass: 'bg-[#0284c7] text-white' },
-  { key: 'isha', label: 'عشاء', wClass: 'w-[10%]', headerClass: 'bg-[#be185d] text-white' },
+  { key: 'day', lines: ['تاریخ'], wClass: 'w-[7.5%]', headerClass: 'bg-[#15803d] text-white' },
+  { key: 'seharEnd', lines: ['انتہائے', 'سحر'], wClass: 'w-[10.5%]', headerClass: 'bg-[#312e81] text-white' },
+  { key: 'fajr', lines: ['فجر'], wClass: 'w-[9.5%]', headerClass: 'bg-[#0ea5e9] text-white' },
+  { key: 'sunrise', lines: ['طلوع'], wClass: 'w-[10%]', headerClass: 'bg-[#ea580c] text-white' },
+  { key: 'ishraq', lines: ['اشراق'], wClass: 'w-[9.5%]', headerClass: 'bg-[#facc15] text-[#1f2937]' },
+  { key: 'dhuhr', lines: ['ظہر'], wClass: 'w-[10.5%]', headerClass: 'bg-[#1e293b] text-white' },
+  { key: 'asrShafi', lines: ['عصر', 'شافعی'], wClass: 'w-[11%]', headerClass: 'bg-[#7e22ce] text-white' },
+  { key: 'asrHanafi', lines: ['عصر', 'حنفی'], wClass: 'w-[11%]', headerClass: 'bg-[#15803d] text-white' },
+  { key: 'maghrib', lines: ['مغرب'], wClass: 'w-[10%]', headerClass: 'bg-[#0284c7] text-white' },
+  { key: 'isha', lines: ['عشاء'], wClass: 'w-[10.5%]', headerClass: 'bg-[#be185d] text-white' },
 ] as const;
 
 export const BannuTimetableModal: React.FC<Props> = ({
@@ -51,7 +53,12 @@ export const BannuTimetableModal: React.FC<Props> = ({
   const todayDay = today.getDate();
 
   const [selectedMonth, setSelectedMonth] = useState<number>(todayMonth);
-  const [pdfActionLoading, setPdfActionLoading] = useState<'download' | 'share' | null>(null);
+  const [pdfActionLoading, setPdfActionLoading] = useState<
+    'download' | 'share' | 'all-download' | 'all-share' | null
+  >(null);
+  const [allPdfProgress, setAllPdfProgress] = useState<{ done: number; total: number } | null>(
+    null
+  );
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const todayRowRef = useRef<HTMLTableRowElement | null>(null);
 
@@ -128,6 +135,38 @@ export const BannuTimetableModal: React.FC<Props> = ({
       showModalNotice('PDF شیئر کرنے میں مسئلہ پیش آیا، دوبارہ کوشش کریں');
     } finally {
       setPdfActionLoading(null);
+    }
+  };
+
+  const handleDownloadAllMonthsPdf = async () => {
+    if (pdfActionLoading) return;
+    setPdfActionLoading('all-download');
+    setAllPdfProgress({ done: 0, total: 12 });
+    try {
+      await downloadAllBannuMonthsPdf(showModalNotice, (done, total) => {
+        setAllPdfProgress({ done, total });
+      });
+    } catch {
+      showModalNotice('12 مہینوں کی PDF بنانے میں مسئلہ پیش آیا، دوبارہ کوشش کریں');
+    } finally {
+      setPdfActionLoading(null);
+      setAllPdfProgress(null);
+    }
+  };
+
+  const handleShareAllMonthsWhatsApp = async () => {
+    if (pdfActionLoading) return;
+    setPdfActionLoading('all-share');
+    setAllPdfProgress({ done: 0, total: 12 });
+    try {
+      await shareAllBannuMonthsPdfOnWhatsApp(showModalNotice, (done, total) => {
+        setAllPdfProgress({ done, total });
+      });
+    } catch {
+      showModalNotice('12 مہینوں کی PDF شیئر کرنے میں مسئلہ پیش آیا، دوبارہ کوشش کریں');
+    } finally {
+      setPdfActionLoading(null);
+      setAllPdfProgress(null);
     }
   };
 
@@ -251,6 +290,45 @@ export const BannuTimetableModal: React.FC<Props> = ({
                 <span className="truncate">واٹس ایپ PDF شیئر</span>
               </button>
             </div>
+
+            {/* Complete 12-Month Single PDF Download & Share Bar */}
+            <div className="grid grid-cols-12 gap-1.5">
+              <button
+                type="button"
+                onClick={handleDownloadAllMonthsPdf}
+                disabled={pdfActionLoading !== null}
+                className="col-span-8 min-h-[38px] px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-[#312e81] via-[#3730a3] to-[#1e1b4b] hover:brightness-110 text-white border border-[#facc15] text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+              >
+                {pdfActionLoading === 'all-download' ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#facc15] shrink-0" />
+                ) : (
+                  <Download className="w-3.5 h-3.5 text-[#facc15] shrink-0" />
+                )}
+                <span className="truncate">
+                  {pdfActionLoading === 'all-download' && allPdfProgress
+                    ? `12 مہینوں کی PDF تیار ہو رہی ہے (${allPdfProgress.done}/${allPdfProgress.total})...`
+                    : 'مکمل 12 مہینوں کی ایک PDF ڈاؤنلوڈ'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleShareAllMonthsWhatsApp}
+                disabled={pdfActionLoading !== null}
+                className="col-span-4 min-h-[38px] px-2 py-1.5 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white border border-[#facc15]/60 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 shadow-xs transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+              >
+                {pdfActionLoading === 'all-share' ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#facc15] shrink-0" />
+                ) : (
+                  <Share2 className="w-3.5 h-3.5 text-[#fef08a] shrink-0" />
+                )}
+                <span className="truncate">
+                  {pdfActionLoading === 'all-share' && allPdfProgress
+                    ? `${allPdfProgress.done}/${allPdfProgress.total}`
+                    : '12 ماہ شیئر'}
+                </span>
+              </button>
+            </div>
           </div>
 
           {/* Exact Printed-Style Full Calendar Card (All 10 columns fit 100% inside mobile screen width!) */}
@@ -305,9 +383,13 @@ export const BannuTimetableModal: React.FC<Props> = ({
                     {CHART_COLUMNS.map((col) => (
                       <th
                         key={col.key}
-                        className={`${col.wClass} ${col.headerClass} px-[1px] sm:px-1 py-1 sm:py-1.5 text-[7.5px] sm:text-[11px] font-extrabold border border-slate-300/90 leading-tight break-words`}
+                        className={`${col.wClass} ${col.headerClass} px-[1px] sm:px-1 py-1 sm:py-1.5 text-[7.5px] sm:text-[11px] font-extrabold border border-slate-300/90 leading-tight`}
                       >
-                        {col.label}
+                        {col.lines.map((line, i) => (
+                          <span key={i} className="block whitespace-nowrap">
+                            {line}
+                          </span>
+                        ))}
                       </th>
                     ))}
                   </tr>
