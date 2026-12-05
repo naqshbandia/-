@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, MessageCircle, Youtube, Facebook, ExternalLink, Sparkles, ShieldCheck, FileText, HeartHandshake, Copy, Check, Globe, Upload, Send, ArrowRight, CheckCircle2, AlertCircle, FileImage, FileDown, Share2, Download } from 'lucide-react';
-import { OFFICIAL_WHATSAPP_LINKS, WHATSAPP_DIRECT_CHAT_URL, BLOGGER_HOME_URL, SHEIKH_GLASS_BANNER_URL, OFFICIAL_APK_URL, getAppGiftWhatsAppShareUrl } from '../data/appConfig';
+import { OFFICIAL_WHATSAPP_LINKS, WHATSAPP_DIRECT_CHAT_URL, BLOGGER_HOME_URL, SHEIKH_GLASS_BANNER_URL, OFFICIAL_APK_URL, SHARE_APP_FOOTER_TEXT, getAppGiftWhatsAppShareUrl } from '../data/appConfig';
 import khanqahLuxuryLogoImg from '../assets/images/khanqah_luxury_logo_1795501565146.jpg';
 import { CombinedInstallStats, recordApkDownloadClick } from '../utils/installStatsService';
 import { exportReceiptFile, shareOrDownloadReceiptFile } from '../utils/donationReceipt';
@@ -405,7 +405,7 @@ export const DonationModal: React.FC<{
       const outcome = await shareOrDownloadReceiptFile(
         file,
         'عطیات و صدقات فارم رسید — خانقاہ دارالفلاح',
-        `عطیات فارم رسید (${userName.trim()} — Rs ${amount.trim()})`
+        `عطیات فارم رسید (${userName.trim()} — Rs ${amount.trim()})\n\n${SHARE_APP_FOOTER_TEXT}`
       );
       if (outcome === 'downloaded') {
         const msg =

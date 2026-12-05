@@ -1,5 +1,19 @@
 import { BayanItem } from '../data/bayanatData';
 import type { BookItem, NewsPosterItem } from './archiveService';
+import { getAndroidBridge } from './nativeAutoSilent';
+
+export interface DownloadPopupEventDetail {
+  status: 'success' | 'error';
+  title: string;
+  fileName?: string;
+  category?: 'bayan' | 'book' | 'poster' | 'timetable' | 'file';
+  message?: string;
+}
+
+export function emitDownloadPopup(detail: DownloadPopupEventDetail): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('kdf-download-popup', { detail }));
+}
 
 // Track currently active downloads by Bayan ID so buttons can show spinners
 const activeDownloads = new Set<string>();
@@ -63,6 +77,22 @@ export async function downloadSingleBayan(
   }
 
   try {
+    const bridge = getAndroidBridge();
+    if (bridge && typeof bridge.downloadRemoteFileToDownloads === 'function') {
+      const queued = bridge.downloadRemoteFileToDownloads(
+        bayan.audioUrl,
+        filename,
+        'audio/mpeg',
+        rawTitle
+      );
+      if (queued) {
+        if (onNotify) {
+          onNotify(`ڈاؤنلوڈ شروع ہو گیا: ${rawTitle}`);
+        }
+        return true;
+      }
+    }
+
     // Direct fetch of MP3 binary blob using CORS with redirect follow
     const response = await fetch(bayan.audioUrl, {
       method: 'GET',
@@ -104,6 +134,12 @@ export async function downloadSingleBayan(
     if (onNotify) {
       onNotify(`ڈاؤنلوڈ مکمل! بیان موبائل میموری میں محفوظ ہو گیا: ${rawTitle}`);
     }
+    emitDownloadPopup({
+      status: 'success',
+      title: rawTitle,
+      fileName: filename,
+      category: 'bayan',
+    });
 
     return true;
   } catch (err) {
@@ -132,12 +168,25 @@ export async function downloadSingleBayan(
       if (onNotify) {
         onNotify(`ڈاؤنلوڈ شروع کر دیا گیا ہے: ${rawTitle}`);
       }
+      emitDownloadPopup({
+        status: 'success',
+        title: rawTitle,
+        fileName: filename,
+        category: 'bayan',
+        message: 'بیان کا ڈاؤنلوڈ شروع ہو گیا ہے — چند لمحوں بعد موبائل کی میموری / Downloads فولڈر میں چیک کریں۔',
+      });
       return true;
     } catch (fallbackErr) {
       console.error('Silent download failed:', fallbackErr);
       if (onNotify) {
         onNotify(`ڈاؤنلوڈ میں مسئلہ پیش آیا۔ براہِ کرم انٹرنیٹ کنکشن چیک کیجیے۔`);
       }
+      emitDownloadPopup({
+        status: 'error',
+        title: rawTitle,
+        fileName: filename,
+        category: 'bayan',
+      });
       return false;
     }
   } finally {
@@ -202,6 +251,22 @@ export async function downloadSingleBook(
   }
 
   try {
+    const bridge = getAndroidBridge();
+    if (bridge && typeof bridge.downloadRemoteFileToDownloads === 'function') {
+      const queued = bridge.downloadRemoteFileToDownloads(
+        book.pdfUrl,
+        filename,
+        'application/pdf',
+        rawTitle
+      );
+      if (queued) {
+        if (onNotify) {
+          onNotify(`کتاب ڈاؤنلوڈ شروع ہو گئی: ${rawTitle}`);
+        }
+        return true;
+      }
+    }
+
     const response = await fetch(book.pdfUrl, {
       method: 'GET',
       mode: 'cors',
@@ -237,6 +302,12 @@ export async function downloadSingleBook(
     if (onNotify) {
       onNotify(`ڈاؤنلوڈ مکمل! کتاب موبائل میں محفوظ ہو گئی: ${rawTitle}`);
     }
+    emitDownloadPopup({
+      status: 'success',
+      title: rawTitle,
+      fileName: filename,
+      category: 'book',
+    });
     return true;
   } catch (err) {
     console.warn('Direct PDF blob fetch failed, using silent hidden iframe download:', err);
@@ -259,11 +330,24 @@ export async function downloadSingleBook(
       if (onNotify) {
         onNotify(`کتاب ڈاؤنلوڈ شروع کر دی گئی ہے: ${rawTitle}`);
       }
+      emitDownloadPopup({
+        status: 'success',
+        title: rawTitle,
+        fileName: filename,
+        category: 'book',
+        message: 'کتاب کا ڈاؤنلوڈ شروع ہو گیا ہے — چند لمحوں بعد موبائل کی میموری / Downloads فولڈر میں چیک کریں۔',
+      });
       return true;
     } catch {
       if (onNotify) {
         onNotify('کتاب ڈاؤنلوڈ میں مسئلہ پیش آیا۔ براہِ کرم انٹرنیٹ کنکشن چیک کریں۔');
       }
+      emitDownloadPopup({
+        status: 'error',
+        title: rawTitle,
+        fileName: filename,
+        category: 'book',
+      });
       return false;
     }
   } finally {
@@ -297,6 +381,29 @@ export async function downloadSinglePoster(
   }
 
   try {
+    const bridge = getAndroidBridge();
+    if (bridge && typeof bridge.downloadRemoteFileToDownloads === 'function') {
+      const lowerName = filename.toLowerCase();
+      const mimeType =
+        lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')
+          ? 'image/jpeg'
+          : lowerName.endsWith('.webp')
+          ? 'image/webp'
+          : 'image/png';
+      const queued = bridge.downloadRemoteFileToDownloads(
+        poster.imageUrl,
+        filename,
+        mimeType,
+        rawTitle
+      );
+      if (queued) {
+        if (onNotify) {
+          onNotify(`اشتہار ڈاؤنلوڈ شروع ہو گیا: ${rawTitle}`);
+        }
+        return true;
+      }
+    }
+
     const response = await fetch(poster.imageUrl, {
       method: 'GET',
       mode: 'cors',
@@ -328,6 +435,12 @@ export async function downloadSinglePoster(
     if (onNotify) {
       onNotify(`اشتہار موبائل میں محفوظ ہو گیا: ${rawTitle}`);
     }
+    emitDownloadPopup({
+      status: 'success',
+      title: rawTitle,
+      fileName: filename,
+      category: 'poster',
+    });
     return true;
   } catch {
     try {
@@ -343,11 +456,24 @@ export async function downloadSinglePoster(
       if (onNotify) {
         onNotify(`اشتہار ڈاؤنلوڈ شروع ہو گیا: ${rawTitle}`);
       }
+      emitDownloadPopup({
+        status: 'success',
+        title: rawTitle,
+        fileName: filename,
+        category: 'poster',
+        message: 'اشتہار کا ڈاؤنلوڈ شروع ہو گیا ہے — براہِ کرم موبائل کی میموری / Downloads فولڈر میں چیک کریں۔',
+      });
       return true;
     } catch {
       if (onNotify) {
         onNotify('اشتہار ڈاؤنلوڈ میں مسئلہ پیش آیا۔ براہِ کرم انٹرنیٹ چیک کریں۔');
       }
+      emitDownloadPopup({
+        status: 'error',
+        title: rawTitle,
+        fileName: filename,
+        category: 'poster',
+      });
       return false;
     }
   } finally {

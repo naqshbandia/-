@@ -1,3 +1,5 @@
+import { OFFICIAL_APK_URL } from '../data/appConfig';
+
 export interface FolderHtmlPreset {
   slug: string;
   archiveId: string;
@@ -920,6 +922,7 @@ export function generateCategoryBoxBlockHtml(config: {
                         if (pageUrl) {
                             waText += \`\\n\\n🌐 ویب پیج:\\n\${pageUrl}\`;
                         }
+                        waText += \`\\n\\n📲 *خانقاہ دارالفلاح آفیشل ایپ ڈاؤنلوڈ لنک:*\\n${OFFICIAL_APK_URL}\`;
                         const waLink = \`https://api.whatsapp.com/send?text=\${encodeURIComponent(waText)}\`;
 
                         html += \`

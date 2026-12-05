@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -34,6 +35,7 @@ public class PrayerSilentScheduler {
     public static final String KEY_PENDING_END_VERIFY = "pending_end_verify";
     public static final String KEY_END_VERIFY_AT_MS = "end_verify_at_ms";
     public static final String KEY_SILENT_MODE = "silent_mode"; // "vibrate" | "silent"
+    public static final String KEY_BEEP_ENABLED = "prayer_beep_enabled";
 
     public static final String ACTION_SILENT_TRIGGER = "com.khanqahdarulfalah.app.ACTION_PRAYER_SILENT";
     public static final String ACTION_MANUAL_EXIT_SILENT = "com.khanqahdarulfalah.app.ACTION_MANUAL_EXIT_SILENT";
@@ -94,6 +96,31 @@ public class PrayerSilentScheduler {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String mode = prefs.getString(KEY_SILENT_MODE, "silent");
         return "vibrate".equalsIgnoreCase(mode) ? "vibrate" : "silent";
+    }
+
+    public static boolean isBeepEnabled(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getBoolean(KEY_BEEP_ENABLED, true);
+    }
+
+    public static void setBeepEnabled(Context context, boolean enabled) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putBoolean(KEY_BEEP_ENABLED, enabled).commit();
+    }
+
+    public static void playPrayerTimeBeep(Context context) {
+        if (!isBeepEnabled(context)) return;
+        try {
+            final ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 75);
+            tg.startTone(ToneGenerator.TONE_PROP_BEEP2, 320);
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                try {
+                    tg.release();
+                } catch (Exception ignored) {
+                }
+            }, 520L);
+        } catch (Throwable ignored) {
+        }
     }
 
     public static boolean isCurrentlySilent(Context context) {

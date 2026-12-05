@@ -1,3 +1,5 @@
+import { emitDownloadPopup } from './downloadHelper';
+
 export interface DonationReceiptPayload {
   userName: string;
   cityVillage: string;
@@ -391,5 +393,11 @@ export async function shareOrDownloadReceiptFile(
   }
 
   triggerFileDownload(file);
+  emitDownloadPopup({
+    status: 'success',
+    title: 'عطیات و صدقات فارم رسید',
+    fileName: file.name,
+    category: 'file',
+  });
   return 'downloaded';
 }

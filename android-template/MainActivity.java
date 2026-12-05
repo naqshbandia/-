@@ -2,15 +2,18 @@ package com.khanqahdarulfalah.app;
 
 import android.Manifest;
 import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -57,6 +60,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
@@ -93,11 +97,14 @@ public class MainActivity extends BridgeActivity {
 
     private static final int REQ_CODE_POST_NOTIFICATIONS = 7001;
     private static final int REQ_CODE_LOCATION = 7002;
+    private final ConcurrentHashMap<Long, String[]> pendingDownloadMeta = new ConcurrentHashMap<>();
+    private BroadcastReceiver downloadCompleteReceiver = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        registerDownloadCompleteReceiver();
         KhanqahNotificationHelper.ensureChannels(this);
         requestNotificationPermissionIfNeeded();
         KhanqahNotificationHelper.schedulePeriodicChecks(this);
@@ -188,7 +195,8 @@ public class MainActivity extends BridgeActivity {
                             DownloadManager dm =
                                 (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
                             if (dm != null) {
-                                dm.enqueue(request);
+                                long dlId = dm.enqueue(request);
+                                pendingDownloadMeta.put(dlId, new String[]{fileName, fileName});
                                 Toast.makeText(
                                     MainActivity.this,
                                     "ڈاؤنلوڈ شروع ہو گیا: " + fileName,
@@ -470,9 +478,68 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onDestroy() {
+        try {
+            if (downloadCompleteReceiver != null) {
+                unregisterReceiver(downloadCompleteReceiver);
+                downloadCompleteReceiver = null;
+            }
+        } catch (Exception ignored) {
+        }
         otaExecutor.shutdownNow();
         apkUpdateExecutor.shutdownNow();
         super.onDestroy();
+    }
+
+    private void registerDownloadCompleteReceiver() {
+        if (downloadCompleteReceiver != null) return;
+        downloadCompleteReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (intent == null || !DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction())) {
+                    return;
+                }
+                long downloadId = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+                if (downloadId < 0L) return;
+                String[] meta = pendingDownloadMeta.remove(downloadId);
+                if (meta == null) return;
+
+                boolean succeeded = true;
+                try {
+                    DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                    if (dm != null) {
+                        DownloadManager.Query query = new DownloadManager.Query().setFilterById(downloadId);
+                        try (Cursor cursor = dm.query(query)) {
+                            if (cursor != null && cursor.moveToFirst()) {
+                                int statusIdx = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS);
+                                if (statusIdx >= 0) {
+                                    int status = cursor.getInt(statusIdx);
+                                    succeeded = (status == DownloadManager.STATUS_SUCCESSFUL);
+                                }
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+
+                try {
+                    JSONObject detail = new JSONObject();
+                    detail.put("status", succeeded ? "success" : "error");
+                    detail.put("title", meta[0]);
+                    detail.put("fileName", meta[1]);
+                    emitJsEvent("kdf-download-popup", detail.toString());
+                } catch (Exception ignored) {
+                }
+            }
+        };
+        IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                registerReceiver(downloadCompleteReceiver, filter, Context.RECEIVER_EXPORTED);
+            } else {
+                registerReceiver(downloadCompleteReceiver, filter);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private String getLiveWebUrl() {
@@ -1731,6 +1798,72 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) {
             }
             return false;
+        }
+
+        @JavascriptInterface
+        public boolean isPrayerBeepEnabled() {
+            return PrayerSilentScheduler.isBeepEnabled(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setPrayerBeepEnabled(boolean enabled) {
+            PrayerSilentScheduler.setBeepEnabled(MainActivity.this, enabled);
+        }
+
+        @JavascriptInterface
+        public void testPrayerBeep() {
+            PrayerSilentScheduler.playPrayerTimeBeep(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean downloadRemoteFileToDownloads(
+            String url,
+            String fileName,
+            String mimeType,
+            String displayTitle
+        ) {
+            if (url == null || (!url.startsWith("http://") && !url.startsWith("https://"))) {
+                return false;
+            }
+            try {
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                    ? fileName.replaceAll("[\\\\/:*?\"<>|]", "_").replaceAll("\\s+", " ").trim()
+                    : URLUtil.guessFileName(url, null, mimeType);
+                if (safeName.isEmpty()) {
+                    safeName = "khanqah-file";
+                }
+                String safeTitle = (displayTitle != null && !displayTitle.trim().isEmpty())
+                    ? displayTitle.trim()
+                    : safeName;
+
+                DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+                if (mimeType != null && !mimeType.trim().isEmpty()) {
+                    request.setMimeType(mimeType.trim());
+                }
+                request.setTitle(safeTitle);
+                request.setDescription("خانقاہ دارالفلاح — موبائل میموری ڈاؤنلوڈ");
+                request.setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                );
+                try {
+                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName);
+                } catch (Exception e) {
+                    request.setDestinationInExternalFilesDir(MainActivity.this, Environment.DIRECTORY_DOWNLOADS, safeName);
+                }
+
+                DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                if (dm == null) return false;
+                long dlId = dm.enqueue(request);
+                pendingDownloadMeta.put(dlId, new String[]{safeTitle, safeName});
+                runOnUiThread(() -> Toast.makeText(
+                    MainActivity.this,
+                    "ڈاؤنلوڈ شروع ہو گیا: " + safeTitle,
+                    Toast.LENGTH_SHORT
+                ).show());
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         @JavascriptInterface

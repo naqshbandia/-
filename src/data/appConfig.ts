@@ -5,6 +5,11 @@ export const ANDROID_APP_NAME_URDU = "خانقاہ دارالفلاح";
 // Official Verified Android APK Download Link on Archive.org
 export const OFFICIAL_APK_URL = "https://archive.org/download/khanqah-darul-falah/Khanqah-Darul-Falah.apk";
 
+export const SHARE_APP_FOOTER_TEXT = [
+  '📲 *خانقاہ دارالفلاح آفیشل ایپ ڈاؤنلوڈ لنک:*',
+  OFFICIAL_APK_URL,
+].join('\n');
+
 // Official WhatsApp Gift Share Link (shares the official Archive.org Android APK file link only)
 export function getAppGiftWhatsAppShareUrl(): string {
   return `https://wa.me/?text=${encodeURIComponent(

@@ -57,10 +57,26 @@ public class PrayerSilentReceiver extends BroadcastReceiver {
                         }
                         editor.putBoolean(PrayerSilentScheduler.KEY_PENDING_END_VERIFY, false);
                         editor.commit();
-                        PrayerSilentScheduler.applySilentState(appCtx, true);
-                        PrayerSilentScheduler.startSilentMonitorService(appCtx, endMillis, slotKey, slotLabel);
+
+                        // Play prayer-time beep BEFORE entering DND so NotificationManager does not mute it
+                        PrayerSilentScheduler.playPrayerTimeBeep(appCtx);
+                        needsDelayedFinish = true;
+                        final long slotEndMs = endMillis;
+                        final String sKey = slotKey;
+                        final String sLabel = slotLabel;
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                            try {
+                                if (PrayerSilentScheduler.isMasterEnabled(appCtx)) {
+                                    PrayerSilentScheduler.applySilentState(appCtx, true);
+                                    PrayerSilentScheduler.startSilentMonitorService(appCtx, slotEndMs, sKey, sLabel);
+                                }
+                                PrayerSilentScheduler.scheduleAll(appCtx);
+                            } catch (Exception ignored) {
+                            }
+                        }, 480L);
+                    } else {
+                        PrayerSilentScheduler.scheduleAll(appCtx);
                     }
-                    PrayerSilentScheduler.scheduleAll(appCtx);
                 } else if ("END".equals(eventType) || "SAFETY_END".equals(eventType)) {
                     long now = System.currentTimeMillis();
                     // Only stay silent if a DIFFERENT prayer slot (e.g. Friday Jummah past Dhuhr) extends >60s beyond this end time

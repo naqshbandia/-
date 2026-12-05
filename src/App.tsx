@@ -50,7 +50,14 @@ import {
 import { useBloggerTabs } from './utils/bloggerService';
 import { useArchiveBayanat, useArchiveBooks, useArchiveNewsPosters } from './utils/archiveService';
 import { PWAInstallBanner } from './components/PWAInstallBanner';
-import { DownloadCloud } from 'lucide-react';
+import {
+  DownloadCloud,
+  CheckCircle2,
+  AlertCircle,
+  FolderOpen,
+  X,
+} from 'lucide-react';
+import type { DownloadPopupEventDetail } from './utils/downloadHelper';
 import {
   AppLanguage,
   DEFAULT_LANGUAGE,
@@ -270,6 +277,19 @@ function AppContent() {
     savedInDownloads?: boolean;
   }>({ progress: 0, status: 'idle' });
   const [isApkReplaceGuideOpen, setIsApkReplaceGuideOpen] = useState(false);
+  const [downloadPopup, setDownloadPopup] = useState<DownloadPopupEventDetail | null>(null);
+
+  useEffect(() => {
+    const handleDownloadPopup = (ev: Event) => {
+      const detail = (ev as CustomEvent<DownloadPopupEventDetail>).detail;
+      if (!detail || !detail.title) return;
+      setDownloadPopup(detail);
+    };
+    window.addEventListener('kdf-download-popup', handleDownloadPopup as EventListener);
+    return () => {
+      window.removeEventListener('kdf-download-popup', handleDownloadPopup as EventListener);
+    };
+  }, []);
 
   const cachedPrayerData = React.useMemo<PrayerCache | null>(() => {
     try {
@@ -579,7 +599,8 @@ function AppContent() {
     isPrivacyOpen ||
     isDonationOpen ||
     isAutoSilentOpen ||
-    isSafeMobileOpen;
+    isSafeMobileOpen ||
+    downloadPopup !== null;
 
   backNavStateRef.current = {
     activeView,
@@ -655,6 +676,7 @@ function AppContent() {
       setIsDonationOpen(false);
       setIsAutoSilentOpen(false);
       setIsSafeMobileOpen(false);
+      setDownloadPopup(null);
       armBackGuard();
       return;
     }
@@ -1267,6 +1289,104 @@ function AppContent() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Global Download Complete / Error Pop-up Modal */}
+      {downloadPopup && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
+          dir={getDir(lang)}
+          onClick={() => setDownloadPopup(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`relative w-full max-w-sm rounded-3xl border-2 p-5 text-center space-y-3.5 shadow-2xl animate-in zoom-in-95 duration-200 ${
+              downloadPopup.status === 'success'
+                ? isDark
+                  ? 'bg-gradient-to-b from-[#072616] to-[#04150c] border-[#d4af37] text-emerald-50'
+                  : 'bg-white border-[#064326] text-[#11261b]'
+                : isDark
+                ? 'bg-gradient-to-b from-[#2b1014] to-[#17080a] border-rose-400 text-rose-50'
+                : 'bg-white border-rose-500 text-[#11261b]'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setDownloadPopup(null)}
+              aria-label="بند کریں"
+              className="absolute top-3 left-3 w-8 h-8 rounded-full bg-black/15 hover:bg-black/25 flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div
+              className={`w-14 h-14 mx-auto rounded-full border-2 flex items-center justify-center ${
+                downloadPopup.status === 'success'
+                  ? 'bg-[#00c853]/20 border-[#00c853] text-[#00c853]'
+                  : 'bg-rose-500/20 border-rose-400 text-rose-400'
+              }`}
+            >
+              {downloadPopup.status === 'success' ? (
+                <CheckCircle2 className="w-8 h-8" />
+              ) : (
+                <AlertCircle className="w-8 h-8" />
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <h3
+                className={`text-base sm:text-lg font-extrabold ${
+                  downloadPopup.status === 'success'
+                    ? 'text-[#064326] dark:text-[#00ff99]'
+                    : 'text-rose-600 dark:text-rose-300'
+                }`}
+              >
+                {downloadPopup.status === 'success'
+                  ? 'آپ کا ڈاؤنلوڈ کامیاب ہو گیا ✓'
+                  : 'ڈاؤنلوڈ مکمل نہیں ہو سکا'}
+              </h3>
+
+              <div
+                className={`px-3 py-2 rounded-xl border text-xs font-bold leading-snug ${
+                  isDark
+                    ? 'bg-black/25 border-[#d4af37]/35 text-[#fef08a]'
+                    : 'bg-emerald-50 border-emerald-800/20 text-[#064326]'
+                }`}
+              >
+                {downloadPopup.title}
+                {downloadPopup.fileName && downloadPopup.fileName !== downloadPopup.title && (
+                  <div className="text-[10.5px] opacity-75 font-mono mt-0.5 truncate" dir="ltr">
+                    {downloadPopup.fileName}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <p className="text-xs leading-relaxed opacity-90 flex items-start justify-center gap-1.5">
+              {downloadPopup.status === 'success' && (
+                <FolderOpen className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />
+              )}
+              <span>
+                {downloadPopup.message ||
+                  (downloadPopup.status === 'success'
+                    ? 'فائل آپ کے موبائل کی میموری (Downloads فولڈر) میں محفوظ کر دی گئی ہے، براہِ کرم میموری میں چیک کریں۔'
+                    : 'ڈاؤنلوڈ مکمل نہیں ہو سکا — براہِ کرم انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔')}
+              </span>
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setDownloadPopup(null)}
+              className={`w-full py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm border shadow-md active:scale-95 transition-all cursor-pointer ${
+                downloadPopup.status === 'success'
+                  ? 'bg-[#064326] hover:bg-[#095c34] text-white border-[#d4af37]'
+                  : 'bg-rose-700 hover:bg-rose-600 text-white border-rose-300'
+              }`}
+            >
+              ٹھیک ہے ✓
+            </button>
           </div>
         </div>
       )}

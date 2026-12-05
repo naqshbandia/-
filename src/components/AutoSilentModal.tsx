@@ -4,8 +4,16 @@ import {
   ExternalLink,
   ShieldCheck,
   VolumeX,
+  Bell,
+  BellOff,
+  CheckCircle2,
 } from 'lucide-react';
 import { OFFICIAL_APK_URL } from '../data/appConfig';
+import {
+  isPrayerBeepEnabled,
+  setPrayerBeepEnabled,
+  playPrayerBeep,
+} from '../utils/prayerBeep';
 import { BaseModal } from './Modals';
 import {
   AppLanguage,
@@ -57,6 +65,11 @@ export const AutoSilentModal: React.FC<Props> = ({
   const [nativeStatus, setNativeStatus] = useState<NativeAutoSilentStatus>(() =>
     getNativeAutoSilentStatus()
   );
+  const [beepEnabled, setBeepEnabled] = useState<boolean>(() =>
+    isPrayerBeepEnabled()
+  );
+  const [beepTestedBadge, setBeepTestedBadge] = useState(false);
+  const [savedConfirmOpen, setSavedConfirmOpen] = useState(false);
 
   const maybePromptBatteryExemptionOnce = useCallback((status: NativeAutoSilentStatus) => {
     if (!status.isNative || !status.dndGranted || status.batteryOptIgnored) return;
@@ -88,11 +101,13 @@ export const AutoSilentModal: React.FC<Props> = ({
     const latest = loadAutoSilentConfig(officialSchedule, prayerData);
     setConfig(latest);
     saveAndSyncAutoSilentConfig(latest);
+    setBeepEnabled(isPrayerBeepEnabled());
     const updated = getNativeAutoSilentStatus();
     setNativeStatus(updated);
     maybePromptBatteryExemptionOnce(updated);
 
     const handleResume = () => {
+      setBeepEnabled(isPrayerBeepEnabled());
       refreshNativeAndSync();
     };
     const handleVisibility = () => {
@@ -185,8 +200,28 @@ export const AutoSilentModal: React.FC<Props> = ({
       getAndroidBridge()?.requestDndPermission?.();
     } else {
       maybePromptBatteryExemptionOnce(updated);
-      onNotify?.('تمام نمازوں کا خودکار ڈونٹ ڈسٹرب شیڈول محفوظ و فعال ہو گیا!');
+      setSavedConfirmOpen(true);
+      onNotify?.('آپ کے سائلنٹ موڈ کے اوقات آٹومیٹکلی سیٹ ہو گئے، آپ بے فکر رہیں ✓');
     }
+  };
+
+  const handleToggleBeep = () => {
+    const next = !beepEnabled;
+    setBeepEnabled(next);
+    setPrayerBeepEnabled(next);
+    if (next) {
+      playPrayerBeep(true);
+      onNotify?.('نماز کا وقت شروع ہونے پر بیپ آواز آن کر دی گئی 🔔');
+    } else {
+      onNotify?.('نماز کی بیپ آواز بند کر دی گئی');
+    }
+  };
+
+  const handleTestBeep = () => {
+    playPrayerBeep(true);
+    setBeepTestedBadge(true);
+    window.setTimeout(() => setBeepTestedBadge(false), 2600);
+    onNotify?.('نماز بیپ آواز چلائی گئی 🔔');
   };
 
   const handleAllowDndPermission = () => {
@@ -407,6 +442,59 @@ export const AutoSilentModal: React.FC<Props> = ({
           </button>
         </div>
 
+        {/* PRAYER TIME BEEP CONTROL CARD */}
+        <div
+          className={`p-3 rounded-2xl border-2 border-[#d4af37]/60 space-y-2 shadow-sm ${
+            isDark
+              ? 'bg-[#092014] text-emerald-50'
+              : 'bg-[#f4faf6] text-[#11261b]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              {beepEnabled ? (
+                <Bell className="w-4 h-4 text-[#00c853] shrink-0" />
+              ) : (
+                <BellOff className="w-4 h-4 text-slate-400 shrink-0" />
+              )}
+              <span className="font-extrabold text-xs sm:text-[13px] truncate">
+                نماز کے وقت بیپ آواز و نشان
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleTestBeep}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-all ${
+                  beepTestedBadge
+                    ? 'bg-[#d4af37] text-[#051a0f] border-[#d4af37]'
+                    : isDark
+                    ? 'bg-white/10 text-amber-100 border-[#d4af37]/45 hover:bg-white/15'
+                    : 'bg-white text-[#064326] border-[#064326]/25 hover:bg-emerald-50'
+                }`}
+              >
+                {beepTestedBadge ? '✓ بیپ بج گئی' : '🔊 ٹیسٹ بیپ'}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleBeep}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer transition-all ${
+                  beepEnabled
+                    ? 'bg-[#00c853] text-[#042110] border-white/60'
+                    : 'bg-slate-600 text-white border-slate-400'
+                }`}
+              >
+                {beepEnabled ? 'آن (ON)' : 'آف (OFF)'}
+              </button>
+            </div>
+          </div>
+          <p className="text-[11px] leading-relaxed opacity-85">
+            جب بھی کسی نماز کا وقت شروع ہوگا تو سائلنٹ موڈ سے پہلے ہلکی بیپ آواز اور اسکرین پر بیپ کا نشان ظاہر ہوگا۔
+          </p>
+        </div>
+
         {/* IMPORTANT IMAM NAMAZ TIME NOTE */}
         <div
           className={`p-3 rounded-2xl border-2 text-center space-y-1.5 ${
@@ -442,6 +530,49 @@ export const AutoSilentModal: React.FC<Props> = ({
           </button>
         </div>
       </div>
+
+      {/* REASSURING AUTO-SILENT CONFIRMATION POPUP */}
+      {savedConfirmOpen && (
+        <div
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
+          dir={dir}
+          onClick={() => setSavedConfirmOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-sm rounded-3xl border-2 border-[#d4af37] p-5 text-center space-y-3.5 shadow-2xl ${
+              isDark
+                ? 'bg-gradient-to-b from-[#072616] to-[#04150c] text-emerald-50'
+                : 'bg-white text-[#11261b]'
+            }`}
+          >
+            <div className="w-14 h-14 mx-auto rounded-full bg-[#00c853]/20 border-2 border-[#00c853] flex items-center justify-center">
+              <CheckCircle2 className="w-8 h-8 text-[#00c853]" />
+            </div>
+
+            <div className="space-y-1.5">
+              <h3 className="text-base sm:text-lg font-extrabold text-[#064326] dark:text-[#00ff99]">
+                شیڈول محفوظ ہو گیا ✓
+              </h3>
+              <p className="text-xs sm:text-sm font-bold leading-relaxed text-[#064326] dark:text-amber-100">
+                ماشاءاللہ! آپ کے سائلنٹ موڈ کے اوقات آٹومیٹکلی سیٹ ہو گئے، آپ بے فکر رہیں ✓
+              </p>
+            </div>
+
+            <p className="text-[11px] leading-relaxed opacity-85">
+              ان شاء اللہ تمام مقررہ نمازوں کے وقت آپ کا موبائل خودکار خاموش (Do Not Disturb) ہو کر وقت پورا ہونے پر خود نارمل موڈ پر واپس آ جائے گا۔
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setSavedConfirmOpen(false)}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white font-extrabold text-xs sm:text-sm border border-[#d4af37] shadow-md active:scale-95 transition-all cursor-pointer"
+            >
+              جزاک اللہ — ٹھیک ہے ✓
+            </button>
+          </div>
+        </div>
+      )}
     </BaseModal>
   );
 };

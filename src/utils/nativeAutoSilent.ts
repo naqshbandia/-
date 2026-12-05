@@ -79,6 +79,15 @@ interface AndroidBridge {
   requestNativeLocation?: () => void;
   openAppLocationSettings?: () => void;
   openDeviceLocationSettings?: () => void;
+  isPrayerBeepEnabled?: () => boolean;
+  setPrayerBeepEnabled?: (enabled: boolean) => void;
+  testPrayerBeep?: () => void;
+  downloadRemoteFileToDownloads?: (
+    url: string,
+    fileName: string,
+    mimeType: string,
+    displayTitle: string
+  ) => boolean;
   saveBase64FileToDownloads?: (base64Data: string, fileName: string, mimeType: string) => boolean;
   shareBase64File?: (base64Data: string, fileName: string, mimeType: string, shareText: string) => boolean;
   openExternalUrl?: (url: string) => void;

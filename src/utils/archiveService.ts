@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { BAYANAT_DATABASE, BayanItem } from '../data/bayanatData';
+import { SHARE_APP_FOOTER_TEXT } from '../data/appConfig';
 
 const ARCHIVE_CACHE_KEY = 'khanqah_archive_live_bayanat_v2';
 const ARCHIVE_FOLDERS_CACHE_KEY = 'khanqah_archive_folders_v2';
@@ -187,6 +188,8 @@ export function shareBayanOnWhatsApp(bayan: BayanItem) {
     ``,
     `🎧 براہِ راست سننے یا ڈاؤنلوڈ کرنے کا لنک:`,
     bayan.audioUrl,
+    ``,
+    SHARE_APP_FOOTER_TEXT,
   ].join('\n');
 
   const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -215,6 +218,8 @@ export function shareBookOnWhatsApp(book: BookItem) {
     ``,
     `📥 براہِ راست PDF کتاب پڑھنے یا ڈاؤنلوڈ کرنے کا لنک:`,
     book.pdfUrl,
+    ``,
+    SHARE_APP_FOOTER_TEXT,
   ].join('\n');
 
   const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -930,6 +935,8 @@ export function sharePosterOnWhatsApp(poster: NewsPosterItem) {
     ``,
     `🖼️ اشتہار / پوسٹر دیکھیں یا ڈاؤنلوڈ کریں:`,
     poster.imageUrl,
+    ``,
+    SHARE_APP_FOOTER_TEXT,
   ].join('\n');
 
   const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;

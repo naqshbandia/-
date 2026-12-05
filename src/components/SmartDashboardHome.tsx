@@ -22,9 +22,18 @@ import {
   MapPin,
   LocateFixed,
   CalendarDays,
+  BellOff,
+  Volume2,
+  X,
 } from 'lucide-react';
 import { BannuTimetableModal } from './BannuTimetableModal';
 import { LocationPickerModal } from './LocationPickerModal';
+import {
+  initPrayerBeepAudioUnlock,
+  isPrayerBeepEnabled,
+  setPrayerBeepEnabled,
+  playPrayerBeep,
+} from '../utils/prayerBeep';
 import {
   PcFolderIcon,
   ColorfulBooksLibraryIcon,
@@ -349,10 +358,102 @@ export const SmartDashboardHome: React.FC<Props> = ({
   // Download tracking
   const [activeDownloadIds, setActiveDownloadIds] = useState<Set<string>>(new Set());
 
+  // Prayer-Time Beep + Visual Beep Indicator
+  const [prayerBeepOn, setPrayerBeepOn] = useState<boolean>(() =>
+    isPrayerBeepEnabled()
+  );
+  const [activeBeepAlert, setActiveBeepAlert] = useState<{
+    key: string;
+    label: string;
+    time12: string;
+  } | null>(null);
+
   useEffect(() => {
     const unsub = subscribeToDownloads((ids) => setActiveDownloadIds(ids));
     return unsub;
   }, []);
+
+  useEffect(() => {
+    const cleanupUnlock = initPrayerBeepAudioUnlock();
+    const syncBeep = () => setPrayerBeepOn(isPrayerBeepEnabled());
+    window.addEventListener('kdf-prayer-beep-changed', syncBeep);
+    window.addEventListener('kdf-native-resume', syncBeep);
+    return () => {
+      cleanupUnlock();
+      window.removeEventListener('kdf-prayer-beep-changed', syncBeep);
+      window.removeEventListener('kdf-native-resume', syncBeep);
+    };
+  }, []);
+
+  // Watch 5 Farz start times: play gentle beep & show prominent visual beep indicator
+  useEffect(() => {
+    if (!prayerData?.prayers || prayerData.prayers.length === 0) return;
+    let dismissTimer: number | undefined;
+
+    const checkPrayerStartBeep = () => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const nowHHMM = `${hh}:${mm}`;
+      const todayKey = now.toDateString();
+
+      for (const p of prayerData.prayers) {
+        if (p.start24 === nowHHMM) {
+          const storageKey = `kdf_beeped_${todayKey}_${p.key}_${p.start24}`;
+          let already = false;
+          try {
+            already = sessionStorage.getItem(storageKey) === '1';
+          } catch {}
+          if (!already) {
+            try {
+              sessionStorage.setItem(storageKey, '1');
+            } catch {}
+            const label = getFarzLabel(lang, p.key);
+            if (isPrayerBeepEnabled()) {
+              playPrayerBeep();
+            }
+            setActiveBeepAlert({ key: p.key, label, time12: p.start12 });
+            if (dismissTimer) window.clearTimeout(dismissTimer);
+            dismissTimer = window.setTimeout(() => {
+              setActiveBeepAlert(null);
+            }, 90000);
+          }
+          break;
+        }
+      }
+    };
+
+    checkPrayerStartBeep();
+    const interval = window.setInterval(checkPrayerStartBeep, 15000);
+    return () => {
+      window.clearInterval(interval);
+      if (dismissTimer) window.clearTimeout(dismissTimer);
+    };
+  }, [prayerData, lang]);
+
+  const handleTogglePrayerBeep = () => {
+    const next = !prayerBeepOn;
+    setPrayerBeepOn(next);
+    setPrayerBeepEnabled(next);
+    if (next) {
+      playPrayerBeep(true);
+      onNotify('نماز کا وقت شروع ہونے پر بیپ آواز آن کر دی گئی 🔔');
+    } else {
+      onNotify('نماز کی بیپ آواز بند کر دی گئی');
+    }
+  };
+
+  const handleTriggerBeepTest = () => {
+    playPrayerBeep(true);
+    setActiveBeepAlert({
+      key: 'TEST',
+      label: nextPrayerKey ? getFarzLabel(lang, nextPrayerKey) : 'نماز',
+      time12: 'ٹیسٹ بیپ 🔔',
+    });
+    window.setTimeout(() => {
+      setActiveBeepAlert((prev) => (prev?.key === 'TEST' ? null : prev));
+    }, 5000);
+  };
 
   const syncKhanqahScheduleFromHtml = async (notify = false) => {
     setIsRefreshingKhanqah(true);
@@ -886,6 +987,61 @@ export const SmartDashboardHome: React.FC<Props> = ({
               <span className="truncate">بنوں و مضافات</span>
             </button>
           </div>
+
+          {/* Prayer-Time Beep Control Strip + Visual Beep Indicator */}
+          <div className="flex items-center justify-between gap-2 px-1">
+            <button
+              type="button"
+              onClick={handleTogglePrayerBeep}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10.5px] font-bold transition-all cursor-pointer ${
+                prayerBeepOn
+                  ? 'bg-[#00ff99]/15 border-[#00ff99]/55 text-[#00ff99]'
+                  : 'bg-white/[0.06] border-white/20 text-emerald-100/75'
+              }`}
+            >
+              {prayerBeepOn ? (
+                <Bell className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <BellOff className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>{prayerBeepOn ? 'نماز بیپ آواز: آن 🔔' : 'نماز بیپ: بند'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleTriggerBeepTest}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#d4af37]/50 bg-white/[0.07] hover:bg-white/[0.15] text-[#fef08a] text-[10.5px] font-bold cursor-pointer transition-all"
+            >
+              <Volume2 className="w-3.5 h-3.5 text-[#d4af37] shrink-0" />
+              <span>بیپ چیک کریں</span>
+            </button>
+          </div>
+
+          {activeBeepAlert && (
+            <div className="rounded-2xl border-2 border-[#facc15] bg-gradient-to-r from-[#d4af37]/25 via-[#00ff99]/20 to-[#d4af37]/25 px-3 py-2 flex items-center justify-between gap-2 shadow-[0_0_16px_rgba(250,204,21,0.35)] animate-pulse">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-7 h-7 rounded-full bg-[#facc15] text-[#051a0f] flex items-center justify-center shrink-0">
+                  <Bell className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold text-[#fef08a] truncate">
+                    🔔 {activeBeepAlert.label} کا وقت شروع ہو گیا!
+                  </div>
+                  <div className="text-[10.5px] text-emerald-50 font-bold" dir="ltr">
+                    {activeBeepAlert.time12}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveBeepAlert(null)}
+                aria-label="بند کریں"
+                className="w-6 h-6 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
 
           {/* 3 Tab Buttons Right Above Prayer Cards */}
           <div className="pt-2.5 border-t border-[#d4af37]/20 space-y-3">
