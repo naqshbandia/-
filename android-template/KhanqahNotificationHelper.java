@@ -39,6 +39,8 @@ public class KhanqahNotificationHelper {
     public static final String CHANNEL_UPDATES_NAME = "نئے بیانات، کتب اور خانقاہ پیغامات";
     public static final String CHANNEL_SILENT_ID = "kdf_prayer_silent_min";
     public static final String CHANNEL_SILENT_NAME = "نماز آٹو سائلنٹ (پسِ پردہ)";
+    public static final String CHANNEL_SILENT_STATUS_ID = "kdf_prayer_silent_status_v2";
+    public static final String CHANNEL_SILENT_STATUS_NAME = "نماز آٹو سائلنٹ اسٹیٹس و بیپ";
 
     private static final String PREFS_NAME = "kdf_notif_state_prefs";
     private static final String KEY_LAST_MSG_SIG = "last_msg_sig";
@@ -96,6 +98,20 @@ public class KhanqahNotificationHelper {
                 silentChannel.enableVibration(false);
                 silentChannel.setShowBadge(false);
                 nm.createNotificationChannel(silentChannel);
+            }
+
+            if (nm.getNotificationChannel(CHANNEL_SILENT_STATUS_ID) == null) {
+                NotificationChannel silentStatusChannel = new NotificationChannel(
+                    CHANNEL_SILENT_STATUS_ID,
+                    CHANNEL_SILENT_STATUS_NAME,
+                    NotificationManager.IMPORTANCE_DEFAULT
+                );
+                silentStatusChannel.setDescription("نماز کا وقت شروع ہونے پر بیپ اور سائلنٹ موڈ سے نکلنے کے وقت کی اطلاع");
+                silentStatusChannel.setSound(null, null);
+                silentStatusChannel.enableVibration(false);
+                silentStatusChannel.setShowBadge(true);
+                silentStatusChannel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(silentStatusChannel);
             }
         }
     }

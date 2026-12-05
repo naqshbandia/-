@@ -22,16 +22,12 @@ import {
   MapPin,
   LocateFixed,
   CalendarDays,
-  BellOff,
-  Volume2,
   X,
 } from 'lucide-react';
 import { BannuTimetableModal } from './BannuTimetableModal';
 import { LocationPickerModal } from './LocationPickerModal';
 import {
   initPrayerBeepAudioUnlock,
-  isPrayerBeepEnabled,
-  setPrayerBeepEnabled,
   playPrayerBeep,
 } from '../utils/prayerBeep';
 import {
@@ -97,7 +93,10 @@ import {
   formatTo12Hour,
 } from '../utils/prayerEngine';
 import {
+  AutoSilentSlot,
   getAndroidBridge,
+  getNativeAutoSilentStatus,
+  loadAutoSilentConfig,
   LocationFailureReason,
   LocationRequestError,
   requestCurrentCoordinates,
@@ -358,15 +357,14 @@ export const SmartDashboardHome: React.FC<Props> = ({
   // Download tracking
   const [activeDownloadIds, setActiveDownloadIds] = useState<Set<string>>(new Set());
 
-  // Prayer-Time Beep + Visual Beep Indicator
-  const [prayerBeepOn, setPrayerBeepOn] = useState<boolean>(() =>
-    isPrayerBeepEnabled()
-  );
-  const [activeBeepAlert, setActiveBeepAlert] = useState<{
-    key: string;
-    label: string;
-    time12: string;
+  // Hidden Automatic Auto-Silent Beep + Active Silent Mode Status Banner
+  const [autoSilentTick, setAutoSilentTick] = useState(0);
+  const [activeSilentBanner, setActiveSilentBanner] = useState<{
+    windowId: string;
+    labelUrdu: string;
+    end12: string;
   } | null>(null);
+  const [dismissedSilentWindowId, setDismissedSilentWindowId] = useState<string | null>(null);
 
   useEffect(() => {
     const unsub = subscribeToDownloads((ids) => setActiveDownloadIds(ids));
@@ -375,85 +373,121 @@ export const SmartDashboardHome: React.FC<Props> = ({
 
   useEffect(() => {
     const cleanupUnlock = initPrayerBeepAudioUnlock();
-    const syncBeep = () => setPrayerBeepOn(isPrayerBeepEnabled());
-    window.addEventListener('kdf-prayer-beep-changed', syncBeep);
-    window.addEventListener('kdf-native-resume', syncBeep);
+    const bumpAutoSilent = () => setAutoSilentTick((v) => v + 1);
+    window.addEventListener('kdf-autosilent-updated', bumpAutoSilent);
+    window.addEventListener('kdf-native-resume', bumpAutoSilent);
+    window.addEventListener('kdf-prayers-updated', bumpAutoSilent);
+    window.addEventListener('focus', bumpAutoSilent);
     return () => {
       cleanupUnlock();
-      window.removeEventListener('kdf-prayer-beep-changed', syncBeep);
-      window.removeEventListener('kdf-native-resume', syncBeep);
+      window.removeEventListener('kdf-autosilent-updated', bumpAutoSilent);
+      window.removeEventListener('kdf-native-resume', bumpAutoSilent);
+      window.removeEventListener('kdf-prayers-updated', bumpAutoSilent);
+      window.removeEventListener('focus', bumpAutoSilent);
     };
   }, []);
 
-  // Watch 5 Farz start times: play gentle beep & show prominent visual beep indicator
+  // Automatically monitor Auto-Silent windows: play hidden gentle beep when a prayer window begins & display active silent banner
   useEffect(() => {
-    if (!prayerData?.prayers || prayerData.prayers.length === 0) return;
-    let dismissTimer: number | undefined;
+    const parseHHMM = (val: string): number | null => {
+      if (!val || !val.includes(':')) return null;
+      const [hStr, mStr] = val.split(':');
+      const h = parseInt(hStr, 10);
+      const m = parseInt(mStr, 10);
+      if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+      return h * 60 + m;
+    };
 
-    const checkPrayerStartBeep = () => {
+    const findActiveSlot = (slots: AutoSilentSlot[], now: Date) => {
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const dayOfWeek = now.getDay(); // 5 = Friday
+      let best: { slot: AutoSilentSlot; endScore: number; windowId: string } | null = null;
+      const todayKey = now.toDateString();
+
+      for (const slot of slots) {
+        if (!slot.enabled) continue;
+        const startMins = parseHHMM(slot.start);
+        const endMins = parseHHMM(slot.end);
+        if (startMins === null || endMins === null || startMins === endMins) continue;
+        const isFridayOnly = slot.key === 'Jummah';
+
+        let inWindow = false;
+        let endScore = endMins;
+        let windowDateKey = todayKey;
+
+        if (endMins > startMins) {
+          if (!isFridayOnly || dayOfWeek === 5) {
+            inWindow = nowMins >= startMins && nowMins < endMins;
+          }
+        } else {
+          // Midnight-spanning window (started today vs started yesterday)
+          const yesterday = new Date(now.getTime() - 86400000);
+          if (nowMins >= startMins && (!isFridayOnly || dayOfWeek === 5)) {
+            inWindow = true;
+            endScore = endMins + 1440;
+          } else if (nowMins < endMins && (!isFridayOnly || yesterday.getDay() === 5)) {
+            inWindow = true;
+            windowDateKey = yesterday.toDateString();
+          }
+        }
+
+        if (inWindow && (!best || endScore > best.endScore)) {
+          best = {
+            slot,
+            endScore,
+            windowId: `${windowDateKey}_${slot.key}_${slot.start}_${slot.end}`,
+          };
+        }
+      }
+      return best;
+    };
+
+    const checkAutoSilentWindow = () => {
+      const cfg = loadAutoSilentConfig(khanqahOfficialSchedule, prayerData);
+      if (!cfg.masterEnabled) {
+        setActiveSilentBanner(null);
+        return;
+      }
+
       const now = new Date();
+      const active = findActiveSlot(cfg.slots, now);
+      if (!active) {
+        setActiveSilentBanner(null);
+        return;
+      }
+
+      const end12 = formatTo12Hour(active.slot.end);
+      setActiveSilentBanner({
+        windowId: active.windowId,
+        labelUrdu: active.slot.labelUrdu,
+        end12,
+      });
+
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const nowHHMM = `${hh}:${mm}`;
-      const todayKey = now.toDateString();
+      const beepSessionKey = `kdf_autosilent_beeped_${active.windowId}`;
+      let alreadyBeeped = false;
+      try {
+        alreadyBeeped = sessionStorage.getItem(beepSessionKey) === '1';
+      } catch {}
 
-      for (const p of prayerData.prayers) {
-        if (p.start24 === nowHHMM) {
-          const storageKey = `kdf_beeped_${todayKey}_${p.key}_${p.start24}`;
-          let already = false;
-          try {
-            already = sessionStorage.getItem(storageKey) === '1';
-          } catch {}
-          if (!already) {
-            try {
-              sessionStorage.setItem(storageKey, '1');
-            } catch {}
-            const label = getFarzLabel(lang, p.key);
-            if (isPrayerBeepEnabled()) {
-              playPrayerBeep();
-            }
-            setActiveBeepAlert({ key: p.key, label, time12: p.start12 });
-            if (dismissTimer) window.clearTimeout(dismissTimer);
-            dismissTimer = window.setTimeout(() => {
-              setActiveBeepAlert(null);
-            }, 90000);
-          }
-          break;
+      if (!alreadyBeeped && active.slot.start === nowHHMM) {
+        try {
+          sessionStorage.setItem(beepSessionKey, '1');
+        } catch {}
+        // Avoid double-beep if native PrayerSilentService already entered DND with native tone
+        const nativeAlreadySilenced = getNativeAutoSilentStatus().currentlySilent;
+        if (!nativeAlreadySilenced) {
+          playPrayerBeep();
         }
       }
     };
 
-    checkPrayerStartBeep();
-    const interval = window.setInterval(checkPrayerStartBeep, 15000);
-    return () => {
-      window.clearInterval(interval);
-      if (dismissTimer) window.clearTimeout(dismissTimer);
-    };
-  }, [prayerData, lang]);
-
-  const handleTogglePrayerBeep = () => {
-    const next = !prayerBeepOn;
-    setPrayerBeepOn(next);
-    setPrayerBeepEnabled(next);
-    if (next) {
-      playPrayerBeep(true);
-      onNotify('نماز کا وقت شروع ہونے پر بیپ آواز آن کر دی گئی 🔔');
-    } else {
-      onNotify('نماز کی بیپ آواز بند کر دی گئی');
-    }
-  };
-
-  const handleTriggerBeepTest = () => {
-    playPrayerBeep(true);
-    setActiveBeepAlert({
-      key: 'TEST',
-      label: nextPrayerKey ? getFarzLabel(lang, nextPrayerKey) : 'نماز',
-      time12: 'ٹیسٹ بیپ 🔔',
-    });
-    window.setTimeout(() => {
-      setActiveBeepAlert((prev) => (prev?.key === 'TEST' ? null : prev));
-    }, 5000);
-  };
+    checkAutoSilentWindow();
+    const interval = window.setInterval(checkAutoSilentWindow, 15000);
+    return () => window.clearInterval(interval);
+  }, [khanqahOfficialSchedule, prayerData, autoSilentTick]);
 
   const syncKhanqahScheduleFromHtml = async (notify = false) => {
     setIsRefreshingKhanqah(true);
@@ -988,53 +1022,25 @@ export const SmartDashboardHome: React.FC<Props> = ({
             </button>
           </div>
 
-          {/* Prayer-Time Beep Control Strip + Visual Beep Indicator */}
-          <div className="flex items-center justify-between gap-2 px-1">
-            <button
-              type="button"
-              onClick={handleTogglePrayerBeep}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10.5px] font-bold transition-all cursor-pointer ${
-                prayerBeepOn
-                  ? 'bg-[#00ff99]/15 border-[#00ff99]/55 text-[#00ff99]'
-                  : 'bg-white/[0.06] border-white/20 text-emerald-100/75'
-              }`}
-            >
-              {prayerBeepOn ? (
-                <Bell className="w-3.5 h-3.5 shrink-0" />
-              ) : (
-                <BellOff className="w-3.5 h-3.5 shrink-0" />
-              )}
-              <span>{prayerBeepOn ? 'نماز بیپ آواز: آن 🔔' : 'نماز بیپ: بند'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleTriggerBeepTest}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#d4af37]/50 bg-white/[0.07] hover:bg-white/[0.15] text-[#fef08a] text-[10.5px] font-bold cursor-pointer transition-all"
-            >
-              <Volume2 className="w-3.5 h-3.5 text-[#d4af37] shrink-0" />
-              <span>بیپ چیک کریں</span>
-            </button>
-          </div>
-
-          {activeBeepAlert && (
-            <div className="rounded-2xl border-2 border-[#facc15] bg-gradient-to-r from-[#d4af37]/25 via-[#00ff99]/20 to-[#d4af37]/25 px-3 py-2 flex items-center justify-between gap-2 shadow-[0_0_16px_rgba(250,204,21,0.35)] animate-pulse">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="w-7 h-7 rounded-full bg-[#facc15] text-[#051a0f] flex items-center justify-center shrink-0">
+          {activeSilentBanner && dismissedSilentWindowId !== activeSilentBanner.windowId && (
+            <div className="rounded-2xl border-2 border-[#facc15] bg-gradient-to-r from-[#d4af37]/25 via-[#00ff99]/20 to-[#d4af37]/25 px-3 py-2.5 flex items-center justify-between gap-2 shadow-[0_0_16px_rgba(250,204,21,0.35)] animate-pulse">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-8 h-8 rounded-full bg-[#facc15] text-[#051a0f] flex items-center justify-center shrink-0 shadow-xs">
                   <Bell className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-[#fef08a] truncate">
-                    🔔 {activeBeepAlert.label} کا وقت شروع ہو گیا!
+                  <div className="text-xs font-extrabold text-[#fef08a] leading-snug">
+                    🔔 {activeSilentBanner.labelUrdu} — اب موبائل سائلنٹ موڈ پر ہے
                   </div>
-                  <div className="text-[10.5px] text-emerald-50 font-bold" dir="ltr">
-                    {activeBeepAlert.time12}
+                  <div className="text-[10.5px] text-emerald-50 font-bold mt-0.5">
+                    <span dir="ltr" className="tabular-nums text-[#00ff99]">{activeSilentBanner.end12}</span>{' '}
+                    پر خودکار سائلنٹ سے نکل جائے گا ✓
                   </div>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setActiveBeepAlert(null)}
+                onClick={() => setDismissedSilentWindowId(activeSilentBanner.windowId)}
                 aria-label="بند کریں"
                 className="w-6 h-6 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center shrink-0 cursor-pointer"
               >

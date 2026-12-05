@@ -47,6 +47,7 @@ public class PrayerSilentScheduler {
 
     private static final int BASE_REQUEST_CODE = 2000;
     private static final int END_FGS_REQUEST_CODE_BASE = 2500;
+    private static final int START_FGS_REQUEST_CODE_BASE = 2600;
     private static final int SAFETY_END_REQUEST_CODE = 2999;
     private static final int SAFETY_END_2_REQUEST_CODE = 2998;
     private static final int SAFETY_END_3_REQUEST_CODE = 2997;
@@ -233,6 +234,7 @@ public class PrayerSilentScheduler {
         for (int i = 0; i < MAX_SLOTS; i++) {
             cancelAlarm(context, am, BASE_REQUEST_CODE + (i * 2), "START", i);
             cancelAlarm(context, am, BASE_REQUEST_CODE + (i * 2) + 1, "END", i);
+            cancelStartFgsAlarm(context, am, i);
             cancelEndFgsAlarm(context, am, i);
         }
         cancelAlarm(context, am, SAFETY_END_REQUEST_CODE, "SAFETY_END", 99);
@@ -283,7 +285,6 @@ public class PrayerSilentScheduler {
             JSONArray arr = new JSONArray(raw);
             int limit = Math.min(arr.length(), MAX_SLOTS);
 
-            long soonestStartMillis = Long.MAX_VALUE;
             long soonestEndMillis = Long.MAX_VALUE;
             for (int i = 0; i < limit; i++) {
                 JSONObject slot = arr.optJSONObject(i);
@@ -293,10 +294,6 @@ public class PrayerSilentScheduler {
                 int[] startParts = parseTimeParts(slot.optString("start", ""));
                 int[] endParts = parseTimeParts(slot.optString("end", ""));
                 if (startParts == null || endParts == null) continue;
-                long candidateStart = computeNextTriggerMillis(startParts, isFridayOnly, now);
-                if (candidateStart > now && candidateStart < soonestStartMillis) {
-                    soonestStartMillis = candidateStart;
-                }
                 long activeEnd = findActiveSlotEndMillis(startParts, endParts, isFridayOnly, now);
                 long candidateEnd = activeEnd > 0
                     ? activeEnd
@@ -331,7 +328,6 @@ public class PrayerSilentScheduler {
                     : computeNextEndMillis(startParts, endParts, isFridayOnly, now);
 
                 if (nextStartMillis > now) {
-                    boolean isSoonestStart = (nextStartMillis == soonestStartMillis);
                     armAlarm(
                         context,
                         am,
@@ -342,13 +338,21 @@ public class PrayerSilentScheduler {
                         label,
                         i,
                         nextEndMillis,
-                        isSoonestStart
+                        true
+                    );
+                    armStartFgsBackupAlarm(
+                        context,
+                        am,
+                        i,
+                        nextStartMillis + 1_500L,
+                        key,
+                        label,
+                        nextEndMillis
                     );
                 }
 
                 if (nextEndMillis > now) {
-                    // Always use highest-priority AlarmClock for active slot END or soonest upcoming END
-                    boolean isPriorityEnd = (activeSlotEnd > 0) || currentlyMarkedSilenced || (nextEndMillis == soonestEndMillis);
+                    // Always use highest-priority AlarmClock + ForegroundService backup for every prayer END so phone never stays silent late
                     armAlarm(
                         context,
                         am,
@@ -359,11 +363,9 @@ public class PrayerSilentScheduler {
                         label,
                         i,
                         nextEndMillis,
-                        isPriorityEnd
+                        true
                     );
-                    if (isPriorityEnd) {
-                        armEndFgsBackupAlarm(context, am, i, nextEndMillis + 3_000L, key, label, nextEndMillis);
-                    }
+                    armEndFgsBackupAlarm(context, am, i, nextEndMillis + 3_000L, key, label, nextEndMillis);
                 }
             }
 
@@ -771,6 +773,69 @@ public class PrayerSilentScheduler {
         }
     }
 
+    private static void armStartFgsBackupAlarm(
+        Context context,
+        AlarmManager am,
+        int slotIndex,
+        long triggerAtMillis,
+        String slotKey,
+        String slotLabel,
+        long endMillis
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        try {
+            int reqCode = START_FGS_REQUEST_CODE_BASE + slotIndex;
+            Intent svcIntent = new Intent(context, PrayerSilentService.class);
+            svcIntent.setAction(PrayerSilentService.ACTION_ALARM_START_TRIGGER);
+            svcIntent.setData(buildAlarmDataUri("START_FGS", slotIndex, reqCode));
+            svcIntent.putExtra(PrayerSilentService.EXTRA_END_MILLIS, endMillis);
+            svcIntent.putExtra(PrayerSilentService.EXTRA_SLOT_KEY, slotKey);
+            svcIntent.putExtra(PrayerSilentService.EXTRA_SLOT_LABEL, slotLabel);
+            svcIntent.putExtra(PrayerSilentService.EXTRA_WINDOW_ID, slotKey + "_" + endMillis);
+
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent fgsPi = PendingIntent.getForegroundService(context, reqCode, svcIntent, flags);
+
+            Intent showIntent = new Intent(context, MainActivity.class);
+            showIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent showPi = PendingIntent.getActivity(context, 9001, showIntent, flags);
+            AlarmManager.AlarmClockInfo info = new AlarmManager.AlarmClockInfo(triggerAtMillis, showPi);
+            am.setAlarmClock(info, fgsPi);
+        } catch (Throwable t) {
+            try {
+                int reqCode = START_FGS_REQUEST_CODE_BASE + slotIndex;
+                Intent svcIntent = new Intent(context, PrayerSilentService.class);
+                svcIntent.setAction(PrayerSilentService.ACTION_ALARM_START_TRIGGER);
+                svcIntent.setData(buildAlarmDataUri("START_FGS", slotIndex, reqCode));
+                svcIntent.putExtra(PrayerSilentService.EXTRA_END_MILLIS, endMillis);
+                svcIntent.putExtra(PrayerSilentService.EXTRA_SLOT_KEY, slotKey);
+                svcIntent.putExtra(PrayerSilentService.EXTRA_SLOT_LABEL, slotLabel);
+                svcIntent.putExtra(PrayerSilentService.EXTRA_WINDOW_ID, slotKey + "_" + endMillis);
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+                PendingIntent fgsPi = PendingIntent.getForegroundService(context, reqCode, svcIntent, flags);
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, fgsPi);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private static void cancelStartFgsAlarm(Context context, AlarmManager am, int slotIndex) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        try {
+            int reqCode = START_FGS_REQUEST_CODE_BASE + slotIndex;
+            Intent svcIntent = new Intent(context, PrayerSilentService.class);
+            svcIntent.setAction(PrayerSilentService.ACTION_ALARM_START_TRIGGER);
+            svcIntent.setData(buildAlarmDataUri("START_FGS", slotIndex, reqCode));
+            int flags = PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent existing = PendingIntent.getForegroundService(context, reqCode, svcIntent, flags);
+            if (existing != null) {
+                am.cancel(existing);
+                existing.cancel();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void scheduleEndBackupJob(Context context, long triggerAtMillis) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return;
         try {
@@ -806,8 +871,39 @@ public class PrayerSilentScheduler {
         String slotKey,
         String slotLabel
     ) {
+        startSilentMonitorServiceInternal(context, null, endMillis, slotKey, slotLabel, null);
+    }
+
+    public static void startSilentMonitorServiceWithStartAction(
+        Context context,
+        long endMillis,
+        String slotKey,
+        String slotLabel,
+        String windowId
+    ) {
+        startSilentMonitorServiceInternal(
+            context,
+            PrayerSilentService.ACTION_ALARM_START_TRIGGER,
+            endMillis,
+            slotKey,
+            slotLabel,
+            windowId
+        );
+    }
+
+    private static void startSilentMonitorServiceInternal(
+        Context context,
+        String action,
+        long endMillis,
+        String slotKey,
+        String slotLabel,
+        String windowId
+    ) {
         try {
             Intent svc = new Intent(context, PrayerSilentService.class);
+            if (action != null) {
+                svc.setAction(action);
+            }
             if (endMillis > 0L) {
                 svc.putExtra(PrayerSilentService.EXTRA_END_MILLIS, endMillis);
             }
@@ -816,6 +912,9 @@ public class PrayerSilentScheduler {
             }
             if (slotLabel != null) {
                 svc.putExtra(PrayerSilentService.EXTRA_SLOT_LABEL, slotLabel);
+            }
+            if (windowId != null) {
+                svc.putExtra(PrayerSilentService.EXTRA_WINDOW_ID, windowId);
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(svc);

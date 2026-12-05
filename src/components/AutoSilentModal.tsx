@@ -4,16 +4,10 @@ import {
   ExternalLink,
   ShieldCheck,
   VolumeX,
-  Bell,
-  BellOff,
   CheckCircle2,
 } from 'lucide-react';
 import { OFFICIAL_APK_URL } from '../data/appConfig';
-import {
-  isPrayerBeepEnabled,
-  setPrayerBeepEnabled,
-  playPrayerBeep,
-} from '../utils/prayerBeep';
+import { setPrayerBeepEnabled } from '../utils/prayerBeep';
 import { BaseModal } from './Modals';
 import {
   AppLanguage,
@@ -65,10 +59,6 @@ export const AutoSilentModal: React.FC<Props> = ({
   const [nativeStatus, setNativeStatus] = useState<NativeAutoSilentStatus>(() =>
     getNativeAutoSilentStatus()
   );
-  const [beepEnabled, setBeepEnabled] = useState<boolean>(() =>
-    isPrayerBeepEnabled()
-  );
-  const [beepTestedBadge, setBeepTestedBadge] = useState(false);
   const [savedConfirmOpen, setSavedConfirmOpen] = useState(false);
 
   const maybePromptBatteryExemptionOnce = useCallback((status: NativeAutoSilentStatus) => {
@@ -101,13 +91,12 @@ export const AutoSilentModal: React.FC<Props> = ({
     const latest = loadAutoSilentConfig(officialSchedule, prayerData);
     setConfig(latest);
     saveAndSyncAutoSilentConfig(latest);
-    setBeepEnabled(isPrayerBeepEnabled());
+    setPrayerBeepEnabled(true);
     const updated = getNativeAutoSilentStatus();
     setNativeStatus(updated);
     maybePromptBatteryExemptionOnce(updated);
 
     const handleResume = () => {
-      setBeepEnabled(isPrayerBeepEnabled());
       refreshNativeAndSync();
     };
     const handleVisibility = () => {
@@ -135,6 +124,8 @@ export const AutoSilentModal: React.FC<Props> = ({
     };
     setConfig(next);
     const { nativeResult } = saveAndSyncAutoSilentConfig(next);
+    setPrayerBeepEnabled(true);
+    window.dispatchEvent(new CustomEvent('kdf-autosilent-updated'));
     const updated = getNativeAutoSilentStatus();
     setNativeStatus(updated);
     if (next.masterEnabled) {
@@ -161,6 +152,7 @@ export const AutoSilentModal: React.FC<Props> = ({
     };
     setConfig(next);
     saveAndSyncAutoSilentConfig(next);
+    window.dispatchEvent(new CustomEvent('kdf-autosilent-updated'));
     setNativeStatus(getNativeAutoSilentStatus());
   };
 
@@ -181,6 +173,7 @@ export const AutoSilentModal: React.FC<Props> = ({
     };
     setConfig(next);
     saveAndSyncAutoSilentConfig(next);
+    window.dispatchEvent(new CustomEvent('kdf-autosilent-updated'));
     setNativeStatus(getNativeAutoSilentStatus());
   };
 
@@ -192,7 +185,9 @@ export const AutoSilentModal: React.FC<Props> = ({
       customized: true,
     };
     setConfig(next);
+    setPrayerBeepEnabled(true);
     const { nativeResult } = saveAndSyncAutoSilentConfig(next);
+    window.dispatchEvent(new CustomEvent('kdf-autosilent-updated'));
     const updated = getNativeAutoSilentStatus();
     setNativeStatus(updated);
     if (nativeStatus.isNative && nativeResult === 'NO_PERMISSION') {
@@ -203,25 +198,6 @@ export const AutoSilentModal: React.FC<Props> = ({
       setSavedConfirmOpen(true);
       onNotify?.('آپ کے سائلنٹ موڈ کے اوقات آٹومیٹکلی سیٹ ہو گئے، آپ بے فکر رہیں ✓');
     }
-  };
-
-  const handleToggleBeep = () => {
-    const next = !beepEnabled;
-    setBeepEnabled(next);
-    setPrayerBeepEnabled(next);
-    if (next) {
-      playPrayerBeep(true);
-      onNotify?.('نماز کا وقت شروع ہونے پر بیپ آواز آن کر دی گئی 🔔');
-    } else {
-      onNotify?.('نماز کی بیپ آواز بند کر دی گئی');
-    }
-  };
-
-  const handleTestBeep = () => {
-    playPrayerBeep(true);
-    setBeepTestedBadge(true);
-    window.setTimeout(() => setBeepTestedBadge(false), 2600);
-    onNotify?.('نماز بیپ آواز چلائی گئی 🔔');
   };
 
   const handleAllowDndPermission = () => {
@@ -340,7 +316,7 @@ export const AutoSilentModal: React.FC<Props> = ({
               ) : (
                 <div className="space-y-2">
                   <p className="text-[11.5px] leading-relaxed opacity-90">
-                    ہر نماز کے وقت موبائل خودکار طور پر <strong>🔕 Do Not Disturb</strong> پر چلا جائے گا اور نماز کے بعد خودکار واپس <strong>🔊 نارمل موڈ</strong> پر آ جائے گا (آف لائن بھی کام کرتا ہے)۔
+                    ہر نماز کا وقت شروع ہوتے ہی ہلکی بیپ اور پیغام (کہ اب موبائل سائلنٹ پر ہے اور مقررہ وقت پر خودکار سائلنٹ سے نکل جائے گا) کے ساتھ موبائل آف لائن بھی خودکار <strong>🔕 Do Not Disturb</strong> ہو کر وقت پر واپس <strong>🔊 نارمل موڈ</strong> پر آ جائے گا۔
                   </p>
 
                   {!nativeStatus.exactAlarmGranted && (
@@ -442,59 +418,6 @@ export const AutoSilentModal: React.FC<Props> = ({
           </button>
         </div>
 
-        {/* PRAYER TIME BEEP CONTROL CARD */}
-        <div
-          className={`p-3 rounded-2xl border-2 border-[#d4af37]/60 space-y-2 shadow-sm ${
-            isDark
-              ? 'bg-[#092014] text-emerald-50'
-              : 'bg-[#f4faf6] text-[#11261b]'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              {beepEnabled ? (
-                <Bell className="w-4 h-4 text-[#00c853] shrink-0" />
-              ) : (
-                <BellOff className="w-4 h-4 text-slate-400 shrink-0" />
-              )}
-              <span className="font-extrabold text-xs sm:text-[13px] truncate">
-                نماز کے وقت بیپ آواز و نشان
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={handleTestBeep}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition-all ${
-                  beepTestedBadge
-                    ? 'bg-[#d4af37] text-[#051a0f] border-[#d4af37]'
-                    : isDark
-                    ? 'bg-white/10 text-amber-100 border-[#d4af37]/45 hover:bg-white/15'
-                    : 'bg-white text-[#064326] border-[#064326]/25 hover:bg-emerald-50'
-                }`}
-              >
-                {beepTestedBadge ? '✓ بیپ بج گئی' : '🔊 ٹیسٹ بیپ'}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleToggleBeep}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer transition-all ${
-                  beepEnabled
-                    ? 'bg-[#00c853] text-[#042110] border-white/60'
-                    : 'bg-slate-600 text-white border-slate-400'
-                }`}
-              >
-                {beepEnabled ? 'آن (ON)' : 'آف (OFF)'}
-              </button>
-            </div>
-          </div>
-          <p className="text-[11px] leading-relaxed opacity-85">
-            جب بھی کسی نماز کا وقت شروع ہوگا تو سائلنٹ موڈ سے پہلے ہلکی بیپ آواز اور اسکرین پر بیپ کا نشان ظاہر ہوگا۔
-          </p>
-        </div>
-
         {/* IMPORTANT IMAM NAMAZ TIME NOTE */}
         <div
           className={`p-3 rounded-2xl border-2 text-center space-y-1.5 ${
@@ -560,7 +483,7 @@ export const AutoSilentModal: React.FC<Props> = ({
             </div>
 
             <p className="text-[11px] leading-relaxed opacity-85">
-              ان شاء اللہ تمام مقررہ نمازوں کے وقت آپ کا موبائل خودکار خاموش (Do Not Disturb) ہو کر وقت پورا ہونے پر خود نارمل موڈ پر واپس آ جائے گا۔
+              ان شاء اللہ مقررہ نماز کا وقت شروع ہوتے ہی ہلکی بیپ اور سائلنٹ پیغام ظاہر ہو کر موبائل خودکار خاموش (Do Not Disturb) ہو جائے گا اور وقت پورا ہونے پر خود نارمل موڈ پر واپس آ جائے گا۔
             </p>
 
             <button

@@ -43,37 +43,44 @@ public class PrayerSilentReceiver extends BroadcastReceiver {
                 long endMillis = intent.getLongExtra(PrayerSilentScheduler.EXTRA_END_MILLIS, 0L);
 
                 if ("START".equals(eventType)) {
-                    SharedPreferences prefs = appCtx.getSharedPreferences(
-                        PrayerSilentScheduler.PREFS_NAME,
-                        Context.MODE_PRIVATE
-                    );
-                    if (PrayerSilentScheduler.isMasterEnabled(appCtx)) {
-                        SharedPreferences.Editor editor = prefs.edit();
-                        if (windowId != null && !windowId.isEmpty()) {
-                            editor.putString(PrayerSilentScheduler.KEY_LAST_ENTERED_WINDOW_ID, windowId);
-                        }
-                        if (endMillis > System.currentTimeMillis()) {
-                            editor.putLong(PrayerSilentScheduler.KEY_SILENCED_UNTIL_MS, endMillis);
-                        }
-                        editor.putBoolean(PrayerSilentScheduler.KEY_PENDING_END_VERIFY, false);
-                        editor.commit();
-
-                        // Play prayer-time beep BEFORE entering DND so NotificationManager does not mute it
-                        PrayerSilentScheduler.playPrayerTimeBeep(appCtx);
+                    if (PrayerSilentScheduler.isMasterEnabled(appCtx)
+                        && PrayerSilentScheduler.hasDndPermission(appCtx)) {
+                        // Start Foreground Service SYNCHRONOUSLY while BroadcastReceiver exemption is active
+                        PrayerSilentScheduler.startSilentMonitorServiceWithStartAction(
+                            appCtx,
+                            endMillis,
+                            slotKey,
+                            slotLabel,
+                            windowId
+                        );
+                        PrayerSilentScheduler.scheduleAll(appCtx);
                         needsDelayedFinish = true;
                         final long slotEndMs = endMillis;
                         final String sKey = slotKey;
                         final String sLabel = slotLabel;
+                        final String sWindowId = windowId;
+                        // Fallback verification pass in case OEM delayed FGS transition
                         new Handler(Looper.getMainLooper()).postDelayed(() -> {
                             try {
-                                if (PrayerSilentScheduler.isMasterEnabled(appCtx)) {
+                                if (PrayerSilentScheduler.isMasterEnabled(appCtx)
+                                    && !PrayerSilentScheduler.isCurrentlySilent(appCtx)) {
+                                    SharedPreferences prefs = appCtx.getSharedPreferences(
+                                        PrayerSilentScheduler.PREFS_NAME,
+                                        Context.MODE_PRIVATE
+                                    );
+                                    if (sWindowId != null && !sWindowId.isEmpty()) {
+                                        prefs.edit()
+                                            .putString(PrayerSilentScheduler.KEY_LAST_ENTERED_WINDOW_ID, sWindowId)
+                                            .putLong(PrayerSilentScheduler.KEY_SILENCED_UNTIL_MS, slotEndMs)
+                                            .putBoolean(PrayerSilentScheduler.KEY_PENDING_END_VERIFY, false)
+                                            .commit();
+                                    }
                                     PrayerSilentScheduler.applySilentState(appCtx, true);
                                     PrayerSilentScheduler.startSilentMonitorService(appCtx, slotEndMs, sKey, sLabel);
                                 }
-                                PrayerSilentScheduler.scheduleAll(appCtx);
                             } catch (Exception ignored) {
                             }
-                        }, 480L);
+                        }, 700L);
                     } else {
                         PrayerSilentScheduler.scheduleAll(appCtx);
                     }

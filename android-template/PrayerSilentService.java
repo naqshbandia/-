@@ -18,6 +18,9 @@ public class PrayerSilentService extends Service {
     public static final String EXTRA_END_MILLIS = "end_millis";
     public static final String EXTRA_SLOT_LABEL = "slot_label";
     public static final String EXTRA_SLOT_KEY = "slot_key";
+    public static final String EXTRA_WINDOW_ID = "window_id";
+    public static final String ACTION_ALARM_START_TRIGGER =
+        "com.khanqahdarulfalah.app.ACTION_ALARM_START_TRIGGER";
     public static final String ACTION_ALARM_END_TRIGGER =
         "com.khanqahdarulfalah.app.ACTION_ALARM_END_TRIGGER";
     public static final int FOREGROUND_NOTIF_ID = 4488;
@@ -77,6 +80,7 @@ public class PrayerSilentService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
+        String windowId = intent != null ? intent.getStringExtra(EXTRA_WINDOW_ID) : null;
         if (intent != null) {
             long endFromIntent = intent.getLongExtra(EXTRA_END_MILLIS, 0L);
             if (endFromIntent > 0L) {
@@ -98,6 +102,9 @@ public class PrayerSilentService extends Service {
             if (info.active) {
                 targetEndMillis = info.endMillis;
                 activeSlotKey = info.slotKey;
+                if (info.slotLabel != null && !info.slotLabel.trim().isEmpty()) {
+                    activeSlotLabel = info.slotLabel.trim();
+                }
             }
         }
 
@@ -109,6 +116,50 @@ public class PrayerSilentService extends Service {
         if (PrayerSilentScheduler.ACTION_MANUAL_EXIT_SILENT.equals(action)) {
             restoreAndStop();
             return START_NOT_STICKY;
+        }
+
+        if (ACTION_ALARM_START_TRIGGER.equals(action)) {
+            if (!PrayerSilentScheduler.isMasterEnabled(this)
+                || !PrayerSilentScheduler.hasDndPermission(this)) {
+                restoreAndStop();
+                return START_NOT_STICKY;
+            }
+            android.content.SharedPreferences prefs = getSharedPreferences(
+                PrayerSilentScheduler.PREFS_NAME,
+                Context.MODE_PRIVATE
+            );
+            String lastWindow = prefs.getString(PrayerSilentScheduler.KEY_LAST_ENTERED_WINDOW_ID, "");
+            boolean alreadyEntered = (windowId != null && !windowId.isEmpty() && windowId.equals(lastWindow));
+            if (!alreadyEntered) {
+                android.content.SharedPreferences.Editor ed = prefs.edit();
+                if (windowId != null && !windowId.isEmpty()) {
+                    ed.putString(PrayerSilentScheduler.KEY_LAST_ENTERED_WINDOW_ID, windowId);
+                }
+                if (targetEndMillis > System.currentTimeMillis()) {
+                    ed.putLong(PrayerSilentScheduler.KEY_SILENCED_UNTIL_MS, targetEndMillis);
+                }
+                ed.putBoolean(PrayerSilentScheduler.KEY_PENDING_END_VERIFY, false);
+                ed.commit();
+
+                // Play prayer beep right BEFORE entering DND so it is audible
+                PrayerSilentScheduler.playPrayerTimeBeep(getApplicationContext());
+                handler.postDelayed(() -> {
+                    try {
+                        if (PrayerSilentScheduler.isMasterEnabled(getApplicationContext())) {
+                            PrayerSilentScheduler.applySilentState(getApplicationContext(), true);
+                            PrayerSilentScheduler.scheduleAll(getApplicationContext());
+                            updateForegroundNotification();
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }, 420L);
+            } else if (!PrayerSilentScheduler.isCurrentlySilent(this)) {
+                PrayerSilentScheduler.applySilentState(getApplicationContext(), true);
+                PrayerSilentScheduler.scheduleAll(getApplicationContext());
+            }
+            updateForegroundNotification();
+            scheduleNextCheck(System.currentTimeMillis());
+            return START_STICKY;
         }
 
         if (ACTION_ALARM_END_TRIGGER.equals(action)) {
@@ -208,29 +259,30 @@ public class PrayerSilentService extends Service {
         }
 
         String endStr = formatEndTimeUrdu(targetEndMillis);
-        String title = "🔕 نماز آٹو سائلنٹ موڈ (" + activeSlotLabel + ")";
+        String title = "🔔 " + activeSlotLabel + " کا وقت — موبائل اب سائلنٹ پر ہے";
         String body = endStr.isEmpty()
-            ? "نماز کے بعد فون خودکار نارمل ہو جائے گا"
-            : endStr + " پر خودکار نارمل موڈ بحال ہو جائے گا";
+            ? "نماز کے بعد خودکار سائلنٹ سے نکل جائے گا ✓"
+            : endStr + " پر خودکار سائلنٹ سے نکل کر نارمل ہو جائے گا ✓";
 
         Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-            ? new Notification.Builder(this, KhanqahNotificationHelper.CHANNEL_SILENT_ID)
+            ? new Notification.Builder(this, KhanqahNotificationHelper.CHANNEL_SILENT_STATUS_ID)
             : new Notification.Builder(this);
 
         builder.setSmallIcon(iconRes)
             .setContentTitle(title)
             .setContentText(body)
+            .setSubText("آٹو سائلنٹ موڈ فعال")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(contentPi);
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            builder.setPriority(Notification.PRIORITY_MIN);
+            builder.setPriority(Notification.PRIORITY_DEFAULT);
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             builder.setColor(0xFF064326);
-            builder.setVisibility(Notification.VISIBILITY_SECRET);
+            builder.setVisibility(Notification.VISIBILITY_PUBLIC);
         }
         return builder.build();
     }

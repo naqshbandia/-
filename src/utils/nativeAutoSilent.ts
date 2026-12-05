@@ -382,6 +382,9 @@ export function saveAndSyncAutoSilentConfig(
       slots: normalized.slots,
     });
     const res = bridge.saveAutoSilentSchedule(payload) || 'OK';
+    if (normalized.masterEnabled && typeof bridge.setPrayerBeepEnabled === 'function') {
+      bridge.setPrayerBeepEnabled(true);
+    }
     return { saved: true, nativeResult: res };
   } catch {
     return { saved: true, nativeResult: 'ERROR' };
