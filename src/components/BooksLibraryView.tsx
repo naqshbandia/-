@@ -269,7 +269,7 @@ export const BooksLibraryView: React.FC<Props> = ({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5 pb-6">
+          <div className="grid grid-cols-1 gap-3 pb-6">
             {filteredBooks.map((book) => {
               const isDownloading = activeDownloadIds.has(book.id);
               const isNew = isBookNew(book);
@@ -280,17 +280,17 @@ export const BooksLibraryView: React.FC<Props> = ({
               return (
                 <article
                   key={book.id}
-                  className={`rounded-2xl border-2 overflow-hidden flex flex-col justify-between transition-all shadow-sm hover:shadow-md ${
+                  className={`rounded-2xl border-2 overflow-hidden p-2.5 sm:p-3 flex flex-col gap-2.5 transition-all shadow-sm hover:shadow-md ${
                     isDark
                       ? 'bg-[#0c2216] border-[#d4af37]/40 hover:border-[#d4af37] text-emerald-50'
                       : 'bg-gradient-to-b from-[#fffdf8] to-[#f7efdc] border-[#d4c4a8] hover:border-[#d4af37] text-[#11261b]'
                   }`}
                 >
-                  {/* Full-Size Portrait Book Cover + Title */}
-                  <div className="p-2 sm:p-2.5 space-y-2">
+                  <div className="flex items-start gap-3">
+                    {/* Book Cover Thumbnail */}
                     <div
                       onClick={() => handleOpenReader(book)}
-                      className="relative aspect-[3/4] w-full rounded-xl overflow-hidden border border-[#d4af37]/50 cursor-pointer group bg-gradient-to-br from-[#064326] via-[#042917] to-[#081b11] shadow-inner"
+                      className="relative w-24 sm:w-28 aspect-[3/4] shrink-0 rounded-xl overflow-hidden border border-[#d4af37]/50 cursor-pointer group bg-gradient-to-br from-[#064326] via-[#042917] to-[#081b11] shadow-inner"
                     >
                       {showImage ? (
                         <img
@@ -302,28 +302,25 @@ export const BooksLibraryView: React.FC<Props> = ({
                           decoding="async"
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center islamic-panel-pattern">
-                          <div className="w-11 h-11 rounded-2xl bg-[#d4af37]/15 border border-[#d4af37] text-[#d4af37] flex items-center justify-center mb-2 shadow-sm">
-                            <BookOpen className="w-5 h-5" />
+                        <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center islamic-panel-pattern">
+                          <div className="w-9 h-9 rounded-xl bg-[#d4af37]/15 border border-[#d4af37] text-[#d4af37] flex items-center justify-center mb-1.5 shadow-sm">
+                            <BookOpen className="w-4 h-4" />
                           </div>
-                          <p className="text-xs sm:text-sm font-bold text-[#fde68a] line-clamp-3 leading-snug">
+                          <p className="text-[10px] font-bold text-[#fde68a] line-clamp-3 leading-snug">
                             {book.urduTitle}
                           </p>
-                          <span className="mt-1.5 text-[9.5px] text-emerald-100/80">
-                            PDF اسلامی کتاب
-                          </span>
                         </div>
                       )}
 
                       {isNew && (
-                        <span className="khanqah-new-neon-badge absolute top-1.5 start-1.5 z-20 px-1.5 py-0.5 rounded-md text-[9.5px] font-extrabold tracking-wide">
+                        <span className="khanqah-new-neon-badge absolute top-1 start-1 z-20 px-1.5 py-0.5 rounded text-[9px] font-extrabold tracking-wide">
                           {t.newBadge}
                         </span>
                       )}
 
                       {sizeLabel && (
                         <span
-                          className="absolute bottom-1.5 end-1.5 z-20 px-1.5 py-0.5 rounded-md bg-black/80 text-[#00ff99] border border-[#d4af37]/50 text-[9.5px] font-bold tabular-nums"
+                          className="absolute bottom-1 end-1 z-20 px-1.5 py-0.5 rounded bg-black/80 text-[#00ff99] border border-[#d4af37]/50 text-[9px] font-bold tabular-nums"
                           dir="ltr"
                         >
                           {sizeLabel}
@@ -331,80 +328,85 @@ export const BooksLibraryView: React.FC<Props> = ({
                       )}
                     </div>
 
-                    <div className="space-y-1">
-                      <h2 className="text-xs sm:text-sm font-bold leading-snug line-clamp-2 text-[#064326] dark:text-[#d4af37] min-h-[2.25rem]">
-                        {book.urduTitle}
-                      </h2>
-                      <div className="flex flex-wrap items-center gap-1 text-[9.5px] sm:text-[10.5px] opacity-75">
-                        <span className="inline-flex items-center gap-0.5 truncate max-w-full">
-                          <FileText className="w-3 h-3 text-[#d4af37] shrink-0" />
-                          <span className="truncate">{book.collectionUrdu}</span>
-                        </span>
-                        {dateLabel && (
-                          <span className="inline-flex items-center gap-0.5 tabular-nums shrink-0">
-                            <Calendar className="w-2.5 h-2.5" />
-                            {dateLabel}
+                    {/* Title, Metadata & Action Buttons */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-2.5">
+                      <div className="space-y-1">
+                        <h2
+                          onClick={() => handleOpenReader(book)}
+                          className="text-sm sm:text-base font-bold leading-snug text-[#064326] dark:text-[#d4af37] cursor-pointer"
+                        >
+                          {book.urduTitle}
+                        </h2>
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] opacity-80">
+                          <span className="inline-flex items-center gap-1">
+                            <FileText className="w-3.5 h-3.5 text-[#d4af37] shrink-0" />
+                            <span>{book.collectionUrdu}</span>
                           </span>
-                        )}
+                          {dateLabel && (
+                            <span className="inline-flex items-center gap-1 tabular-nums shrink-0">
+                              <Calendar className="w-3 h-3" />
+                              {dateLabel}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="grid grid-cols-3 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenReader(book)}
+                            className="h-9 px-2 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white dark:bg-[#d4af37] dark:text-[#051a0f] flex items-center justify-center gap-1 text-[11px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer"
+                            title="کتاب پڑھیں"
+                          >
+                            <Eye className="w-3.5 h-3.5 shrink-0" />
+                            <span>پڑھیں</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => downloadSingleBook(book, onNotify)}
+                            disabled={isDownloading}
+                            className={`h-9 px-2 rounded-xl flex items-center justify-center gap-1 text-[11px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer disabled:opacity-60 ${
+                              isDark
+                                ? 'bg-white/10 hover:bg-emerald-600 text-white'
+                                : 'bg-emerald-900/10 hover:bg-[#064326] text-[#064326] hover:text-white'
+                            }`}
+                            title={t.downloadLabel}
+                          >
+                            {isDownloading ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                            ) : (
+                              <Download className="w-3.5 h-3.5 shrink-0" />
+                            )}
+                            <span>{isDownloading ? t.loadingLabel : t.downloadLabel}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => shareBookOnWhatsApp(book)}
+                            className="h-9 px-2 rounded-xl bg-[#25D366] hover:bg-[#1faa4e] text-white flex items-center justify-center gap-1 text-[11px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer"
+                            title={t.shareLabel}
+                          >
+                            <Share2 className="w-3.5 h-3.5 shrink-0" />
+                            <span>{t.shareLabel}</span>
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setCommentingBook(book)}
+                          className={`w-full h-8 px-2 rounded-xl border flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
+                            isDark
+                              ? 'bg-[#081a10] border-[#d4af37]/45 text-[#d4af37] hover:bg-[#d4af37]/15'
+                              : 'bg-[#fdfaf2] border-[#d4af37]/70 text-[#064326] hover:bg-amber-50'
+                          }`}
+                        >
+                          <MessageSquare className="w-3.5 h-3.5 text-[#d4af37] shrink-0" />
+                          <span>کمنٹ</span>
+                        </button>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Clean 2-Row Action Buttons for 2-Column Mobile Grid: Read (full) + Download & WhatsApp Share */}
-                  <div className="px-2 sm:px-2.5 pb-2.5 pt-2 border-t border-emerald-900/10 dark:border-[#d4af37]/20 space-y-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenReader(book)}
-                      className="w-full h-8 px-2 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white dark:bg-[#d4af37] dark:text-[#051a0f] flex items-center justify-center gap-1.5 text-[11px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer"
-                      title="کتاب پڑھیں"
-                    >
-                      <Eye className="w-3.5 h-3.5 shrink-0" />
-                      <span>پڑھیں</span>
-                    </button>
-
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => downloadSingleBook(book, onNotify)}
-                        disabled={isDownloading}
-                        className={`h-8 px-1.5 rounded-xl flex items-center justify-center gap-1 text-[10.5px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer disabled:opacity-60 ${
-                          isDark
-                            ? 'bg-white/10 hover:bg-emerald-600 text-white'
-                            : 'bg-emerald-900/10 hover:bg-[#064326] text-[#064326] hover:text-white'
-                        }`}
-                        title={t.downloadLabel}
-                      >
-                        {isDownloading ? (
-                          <Loader2 className="w-3 h-3 animate-spin shrink-0" />
-                        ) : (
-                          <Download className="w-3 h-3 shrink-0" />
-                        )}
-                        <span>{isDownloading ? t.loadingLabel : t.downloadLabel}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => shareBookOnWhatsApp(book)}
-                        className="h-8 px-1.5 rounded-xl bg-[#25D366] hover:bg-[#1faa4e] text-white flex items-center justify-center gap-1 text-[10.5px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer"
-                        title={t.shareLabel}
-                      >
-                        <Share2 className="w-3 h-3 shrink-0" />
-                        <span>{t.shareLabel}</span>
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setCommentingBook(book)}
-                      className={`w-full h-7 px-2 rounded-xl border flex items-center justify-center gap-1 text-[10px] font-bold transition-all active:scale-95 cursor-pointer ${
-                        isDark
-                          ? 'bg-[#081a10] border-[#d4af37]/45 text-[#d4af37] hover:bg-[#d4af37]/15'
-                          : 'bg-[#fdfaf2] border-[#d4af37]/70 text-[#064326] hover:bg-amber-50'
-                      }`}
-                    >
-                      <MessageSquare className="w-3 h-3 text-[#d4af37] shrink-0" />
-                      <span>کمنٹ</span>
-                    </button>
                   </div>
                 </article>
               );

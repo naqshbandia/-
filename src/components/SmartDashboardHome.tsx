@@ -17,7 +17,6 @@ import {
   Smartphone,
   RotateCw,
   Megaphone,
-  Users,
   Eye,
   MapPin,
   LocateFixed,
@@ -302,8 +301,8 @@ export const SmartDashboardHome: React.FC<Props> = ({
   const [glassBannerError, setGlassBannerError] = useState(false);
   const [tickerMessage, setTickerMessage] = useState<string>(() => loadCachedTickerMessage());
 
-  // Active Prayer Section Tab: Farz | Nawafil | Jama'at
-  const [prayerTab, setPrayerTab] = useState<'farz' | 'nawafil' | 'jamaat'>('farz');
+  // Active Prayer Section Tab: Farz | Nawafil
+  const [prayerTab, setPrayerTab] = useState<'farz' | 'nawafil'>('farz');
   const [userLocation, setUserLocation] = useState<UserPrayerLocation>(() =>
     loadUserPrayerLocation()
   );
@@ -1058,9 +1057,9 @@ export const SmartDashboardHome: React.FC<Props> = ({
             </div>
           )}
 
-          {/* 3 Tab Buttons Right Above Prayer Cards */}
+          {/* 2 Tab Buttons Right Above Prayer Cards */}
           <div className="pt-2.5 border-t border-[#d4af37]/20 space-y-3">
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
               <button
                 onClick={() => setPrayerTab('farz')}
                 className={`py-2 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold border transition-all cursor-pointer whitespace-nowrap ${
@@ -1080,16 +1079,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 }`}
               >
                 {t.tabNawafil}
-              </button>
-              <button
-                onClick={() => setPrayerTab('jamaat')}
-                className={`py-2 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold border transition-all cursor-pointer whitespace-nowrap ${
-                  prayerTab === 'jamaat'
-                    ? 'bg-[#d4af37] text-[#051a0f] border-[#d4af37] shadow-md'
-                    : 'bg-white/[0.06] text-emerald-100 border-[#d4af37]/30 hover:bg-white/10'
-                }`}
-              >
-                {t.tabJamaat}
               </button>
             </div>
 
@@ -1185,112 +1174,57 @@ export const SmartDashboardHome: React.FC<Props> = ({
               )
             )}
 
-            {/* TAB 3: Official Khanqah Darul Falah Jamaat Times */}
-            {prayerTab === 'jamaat' && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2 px-0.5">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <Landmark className="w-3.5 h-3.5 text-[#d4af37] shrink-0" />
-                    <span className="text-xs font-bold text-[#d4af37] truncate">
-                      {t.khanqahScheduleTitle}
+            {/* Official Khanqah Darul Falah Jama'at Schedule — Single Row */}
+            <div className="pt-2.5 border-t border-[#d4af37]/25 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Landmark className="w-3.5 h-3.5 text-[#d4af37] shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-bold text-[#d4af37] truncate">
+                    {t.khanqahScheduleTitle}
+                  </span>
+                  {isKhanqahSyncedHtml && (
+                    <span className="px-1.5 py-0.5 rounded bg-[#00ff99]/15 border border-[#00ff99]/35 text-[#00ff99] text-[9px] font-bold shrink-0">
+                      {t.officialBadge}
                     </span>
-                    {isKhanqahSyncedHtml && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#00ff99]/15 border border-[#00ff99]/35 text-[#00ff99] text-[9px] font-bold shrink-0">
-                        {t.officialBadge}
-                      </span>
-                    )}
-                  </div>
-
-                  <button
-                    onClick={() => syncKhanqahScheduleFromHtml(true)}
-                    disabled={isRefreshingKhanqah}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] border border-[#d4af37]/30 text-[10px] text-amber-100 cursor-pointer disabled:opacity-50 shrink-0"
-                    title={t.refreshBtn}
-                  >
-                    <RotateCw className={`w-3 h-3 text-[#d4af37] ${isRefreshingKhanqah ? 'animate-spin' : ''}`} />
-                    <span>{t.refreshBtn}</span>
-                  </button>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-6 gap-0.5 sm:gap-1.5">
-                  {khanqahCards.map((item) => (
-                    <div
-                      key={`jamaat-tab-${item.key}`}
-                      className="rounded-lg sm:rounded-xl py-2 px-0.5 sm:px-1 text-center border bg-[#d4af37]/[0.10] border-[#d4af37]/35 text-emerald-50 overflow-hidden"
-                    >
-                      <div className="text-[9.5px] sm:text-xs font-bold text-[#d4af37] whitespace-nowrap">
-                        {getJamaatLabel(lang, item.key)}
-                      </div>
-                      <div
-                        className="text-[8px] sm:text-xs font-bold text-[#00ff99] tabular-nums mt-0.5 sm:mt-1 whitespace-nowrap tracking-tighter sm:tracking-normal"
-                        dir="ltr"
-                      >
-                        {item.resolved12}
-                      </div>
-                      <div className="text-[7.5px] sm:text-[9px] text-emerald-100/75 mt-0.5 whitespace-nowrap">
-                        {item.mode === 'custom' || item.key === 'Jummah'
-                          ? t.fixedBadge
-                          : `+${item.offsetMinutes} ${t.minuteUnit}`}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <button
+                  onClick={() => syncKhanqahScheduleFromHtml(true)}
+                  disabled={isRefreshingKhanqah}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] border border-[#d4af37]/30 text-[10px] text-amber-100 cursor-pointer disabled:opacity-50 shrink-0"
+                  title={t.refreshBtn}
+                >
+                  <RotateCw className={`w-3 h-3 text-[#d4af37] ${isRefreshingKhanqah ? 'animate-spin' : ''}`} />
+                  <span>{t.refreshBtn}</span>
+                </button>
               </div>
-            )}
 
-            {/* Official Khanqah Darul Falah Jama'at Schedule — Single Row (shown below Farz & Nawafil tabs) */}
-            {prayerTab !== 'jamaat' && (
-              <div className="pt-2.5 border-t border-[#d4af37]/25 space-y-1.5">
-                <div className="flex items-center justify-between gap-2 px-0.5">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <Landmark className="w-3.5 h-3.5 text-[#d4af37] shrink-0" />
-                    <span className="text-[11px] sm:text-xs font-bold text-[#d4af37] truncate">
-                      {t.khanqahScheduleTitle}
-                    </span>
-                    {isKhanqahSyncedHtml && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#00ff99]/15 border border-[#00ff99]/35 text-[#00ff99] text-[9px] font-bold shrink-0">
-                        {t.officialBadge}
-                      </span>
-                    )}
-                  </div>
-
-                  <button
-                    onClick={() => syncKhanqahScheduleFromHtml(true)}
-                    disabled={isRefreshingKhanqah}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] border border-[#d4af37]/30 text-[10px] text-amber-100 cursor-pointer disabled:opacity-50 shrink-0"
-                    title={t.refreshBtn}
+              {/* Single-line 6-card horizontal strip */}
+              <div className="grid grid-cols-6 gap-0.5 sm:gap-1.5">
+                {khanqahCards.map((item) => (
+                  <div
+                    key={`khanqah-row-${item.key}`}
+                    className="rounded-lg py-1.5 px-0.5 sm:px-1 text-center border bg-[#042414]/90 border-[#d4af37]/35 text-emerald-50 overflow-hidden"
                   >
-                    <RotateCw className={`w-3 h-3 text-[#d4af37] ${isRefreshingKhanqah ? 'animate-spin' : ''}`} />
-                    <span>{t.refreshBtn}</span>
-                  </button>
-                </div>
-
-                {/* Single-line 6-card horizontal strip */}
-                <div className="grid grid-cols-6 gap-0.5 sm:gap-1.5">
-                  {khanqahCards.map((item) => (
-                    <div
-                      key={`khanqah-row-${item.key}`}
-                      className="rounded-lg py-1.5 px-0.5 sm:px-1 text-center border bg-[#042414]/90 border-[#d4af37]/35 text-emerald-50 overflow-hidden"
-                    >
-                      <div className="text-[9.5px] sm:text-xs font-bold text-[#d4af37] whitespace-nowrap">
-                        {getJamaatLabel(lang, item.key)}
-                      </div>
-                      <div
-                        className="text-[8px] sm:text-xs font-bold text-[#00ff99] tabular-nums mt-0.5 whitespace-nowrap tracking-tighter sm:tracking-normal"
-                        dir="ltr"
-                      >
-                        {item.resolved12}
-                      </div>
-                      <div className="text-[7.5px] sm:text-[9px] text-emerald-100/70 whitespace-nowrap">
-                        {item.mode === 'custom' || item.key === 'Jummah'
-                          ? t.fixedBadge
-                          : `+${item.offsetMinutes} ${t.minuteUnit}`}
-                      </div>
+                    <div className="text-[9.5px] sm:text-xs font-bold text-[#d4af37] whitespace-nowrap">
+                      {getJamaatLabel(lang, item.key)}
                     </div>
-                  ))}
-                </div>
+                    <div
+                      className="text-[8px] sm:text-xs font-bold text-[#00ff99] tabular-nums mt-0.5 whitespace-nowrap tracking-tighter sm:tracking-normal"
+                      dir="ltr"
+                    >
+                      {item.resolved12}
+                    </div>
+                    <div className="text-[7.5px] sm:text-[9px] text-emerald-100/70 whitespace-nowrap">
+                      {item.mode === 'custom' || item.key === 'Jummah'
+                        ? t.fixedBadge
+                        : `+${item.offsetMinutes} ${t.minuteUnit}`}
+                    </div>
+                  </div>
+                ))}
               </div>
-            )}
+            </div>
           </div>
 
           <CommentsBox
@@ -1445,7 +1379,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2.5">
             {latestUploadedItems.map((entry) => {
               if (entry.kind === 'poster') {
                 const poster = entry.item;
@@ -1844,38 +1778,30 @@ export const SmartDashboardHome: React.FC<Props> = ({
             )}
           </div>
 
-          <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
-            {coreFolders.map((item, idx) => {
-              const total = coreFolders.length;
-              const rem = total % 3;
-              const spanClass =
-                rem === 1 && idx === total - 1
-                  ? 'col-span-6 px-4'
-                  : rem === 2 && idx >= total - 2
-                  ? 'col-span-3 px-2.5'
-                  : 'col-span-2 px-1.5';
-              return (
-                <button
-                  key={item.id}
-                  onClick={item.onClick}
-                  className={`khanqah-folder-card group ${spanClass} min-h-[104px] sm:min-h-[116px] py-2 rounded-2xl border flex flex-col items-center justify-center text-center gap-1 cursor-pointer transition-all active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${
-                    isDark
-                      ? 'bg-[#0e2217] border-[#d4af37]/30 hover:bg-[#122e1f] hover:border-[#d4af37]/70 text-emerald-50 shadow-sm'
-                      : 'bg-white border-emerald-950/10 hover:bg-[#f9fbfa] hover:border-[#d4af37]/60 text-[#11261b] shadow-xs'
-                  }`}
-                >
-                  <div className="khanqah-folder-icon flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                    {item.renderIcon()}
-                  </div>
-                  <span className="text-[10.5px] sm:text-[11.5px] font-extrabold leading-tight line-clamp-2 mt-0.5">
+          <div className="grid grid-cols-1 gap-2">
+            {coreFolders.map((item) => (
+              <button
+                key={item.id}
+                onClick={item.onClick}
+                className={`khanqah-folder-card group w-full px-4 py-2.5 min-h-[78px] rounded-2xl border flex flex-col items-center justify-center text-center gap-1 cursor-pointer transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${
+                  isDark
+                    ? 'bg-[#0e2217] border-[#d4af37]/35 hover:bg-[#122e1f] hover:border-[#d4af37]/80 text-emerald-50 shadow-sm'
+                    : 'bg-white border-emerald-950/12 hover:bg-[#f9fbfa] hover:border-[#d4af37]/70 text-[#11261b] shadow-xs'
+                }`}
+              >
+                <div className="khanqah-folder-icon shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                  {item.renderIcon()}
+                </div>
+                <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                  <span className="text-[13.5px] sm:text-[15px] font-extrabold text-[#064326] dark:text-[#f8f1e3]">
                     {item.label}
                   </span>
-                  <span className="text-[8.5px] sm:text-[9px] opacity-70 font-medium leading-tight line-clamp-1">
-                    {item.subLabel}
+                  <span className="text-[10.5px] sm:text-[11.5px] opacity-75 font-medium">
+                    ({item.subLabel})
                   </span>
-                </button>
-              );
-            })}
+                </div>
+              </button>
+            ))}
           </div>
 
           {/* All Archive.org Audio Library Folders (HD PC File-Manager Folders with Mic Emblem) */}
@@ -1894,41 +1820,33 @@ export const SmartDashboardHome: React.FC<Props> = ({
                   سب ایک ساتھ کھولیں ←
                 </button>
               </div>
-              <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
-                {audioArchiveFolders.map((folder, idx) => {
-                  const total = audioArchiveFolders.length;
-                  const rem = total % 3;
-                  const spanClass =
-                    rem === 1 && idx === total - 1
-                      ? 'col-span-6 px-4'
-                      : rem === 2 && idx >= total - 2
-                      ? 'col-span-3 px-2.5'
-                      : 'col-span-2 px-1.5';
-                  return (
-                    <button
-                      key={`dash-arch-${folder.id}`}
-                      type="button"
-                      onClick={() =>
-                        onOpenLibraryFolder ? onOpenLibraryFolder(folder.id) : onOpenLibrary()
-                      }
-                      className={`khanqah-folder-card group ${spanClass} rounded-2xl border py-2 flex flex-col items-center justify-center text-center gap-0.5 cursor-pointer min-h-[100px] sm:min-h-[108px] transition-all active:scale-[0.97] ${
-                        isDark
-                          ? 'bg-[#081c11] border-[#d4af37]/35 hover:border-[#d4af37] text-emerald-50'
-                          : 'bg-gradient-to-b from-[#fffdf8] to-[#f4f8f5] border-[#064326]/20 hover:border-[#d4af37] text-[#11261b] shadow-2xs'
-                      }`}
-                    >
-                      <div className="flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                        <PcFolderIcon variant="archive" className="w-12 h-12 sm:w-14 sm:h-14" />
-                      </div>
-                      <span className="text-[10px] sm:text-[11px] font-extrabold leading-tight line-clamp-2 text-[#064326] dark:text-[#d4af37] mt-0.5">
+              <div className="grid grid-cols-1 gap-2">
+                {audioArchiveFolders.map((folder) => (
+                  <button
+                    key={`dash-arch-${folder.id}`}
+                    type="button"
+                    onClick={() =>
+                      onOpenLibraryFolder ? onOpenLibraryFolder(folder.id) : onOpenLibrary()
+                    }
+                    className={`khanqah-folder-card group w-full rounded-2xl border px-4 py-2.5 min-h-[78px] flex flex-col items-center justify-center text-center gap-1 cursor-pointer transition-all active:scale-[0.99] ${
+                      isDark
+                        ? 'bg-[#081c11] border-[#d4af37]/35 hover:border-[#d4af37] hover:bg-[#0d2719] text-emerald-50'
+                        : 'bg-gradient-to-b from-[#fffdf8] to-[#f4f8f5] border-[#064326]/20 hover:border-[#d4af37] text-[#11261b] shadow-2xs'
+                    }`}
+                  >
+                    <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                      <PcFolderIcon variant="archive" className="w-12 h-12 sm:w-14 sm:h-14" />
+                    </div>
+                    <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                      <span className="text-[13px] sm:text-sm font-extrabold text-[#064326] dark:text-[#d4af37]">
                         {folder.urdu}
                       </span>
-                      <span className="text-[8px] sm:text-[8.5px] opacity-70 tabular-nums leading-tight">
-                        {folder.itemCount > 0 ? `${folder.itemCount} بیانات` : 'آرکائیو فولڈر'}
+                      <span className="text-[10.5px] sm:text-[11px] opacity-75 tabular-nums font-medium">
+                        ({folder.itemCount > 0 ? `${folder.itemCount} بیانات` : 'آرکائیو فولڈر'})
                       </span>
-                    </button>
-                  );
-                })}
+                    </div>
+                  </button>
+                ))}
               </div>
 
               <CommentsBox
@@ -1951,54 +1869,60 @@ export const SmartDashboardHome: React.FC<Props> = ({
               : 'bg-white text-[#11261b] shadow-xs'
           }`}
         >
-          {/* Compact Emerald-Green Box Folders */}
-          <div className="grid grid-cols-3 gap-2">
+          {/* Emerald-Green Box Folders (Centered, 1 per row) */}
+          <div className="grid grid-cols-1 gap-2">
             <button
               type="button"
               onClick={onOpenTerms}
-              className="khanqah-folder-card group rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 p-2 flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer min-h-[88px]"
+              className="khanqah-folder-card group w-full rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
             >
               <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <ColorfulTermsIcon className="w-10 h-10" />
               </div>
-              <span className="text-[10.5px] sm:text-[11px] font-bold leading-tight">
-                {t.footerFolderTerms}
-              </span>
-              <span className="text-[8.5px] text-emerald-100/75 leading-none">
-                {t.footerFolderTermsSub}
-              </span>
+              <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                <span className="text-[13px] sm:text-sm font-bold">
+                  {t.footerFolderTerms}
+                </span>
+                <span className="text-[10.5px] text-emerald-100/75 font-medium">
+                  ({t.footerFolderTermsSub})
+                </span>
+              </div>
             </button>
 
             <button
               type="button"
               onClick={onOpenPrivacy}
-              className="khanqah-folder-card group rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 p-2 flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer min-h-[88px]"
+              className="khanqah-folder-card group w-full rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
             >
               <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <ColorfulPrivacyIcon className="w-10 h-10" />
               </div>
-              <span className="text-[10.5px] sm:text-[11px] font-bold leading-tight">
-                {t.footerFolderPrivacy}
-              </span>
-              <span className="text-[8.5px] text-emerald-100/75 leading-none">
-                {t.footerFolderPrivacySub}
-              </span>
+              <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                <span className="text-[13px] sm:text-sm font-bold">
+                  {t.footerFolderPrivacy}
+                </span>
+                <span className="text-[10.5px] text-emerald-100/75 font-medium">
+                  ({t.footerFolderPrivacySub})
+                </span>
+              </div>
             </button>
 
             <button
               type="button"
               onClick={onOpenContact}
-              className="khanqah-folder-card group rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 p-2 flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer min-h-[88px]"
+              className="khanqah-folder-card group w-full rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
             >
               <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                 <ColorfulContactIcon className="w-10 h-10" />
               </div>
-              <span className="text-[10.5px] sm:text-[11px] font-bold leading-tight">
-                {t.footerFolderContact}
-              </span>
-              <span className="text-[8.5px] text-emerald-100/75 leading-none">
-                {t.footerFolderContactSub}
-              </span>
+              <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                <span className="text-[13px] sm:text-sm font-bold">
+                  {t.footerFolderContact}
+                </span>
+                <span className="text-[10.5px] text-emerald-100/75 font-medium">
+                  ({t.footerFolderContactSub})
+                </span>
+              </div>
             </button>
           </div>
 
@@ -2042,39 +1966,27 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-1.5 text-center">
+              <div className="grid grid-cols-2 gap-2 text-center">
                 <div
-                  className={`rounded-xl p-2 border ${
+                  className={`rounded-xl p-2.5 border ${
                     isDark ? 'bg-[#0e2318] border-[#d4af37]/20' : 'bg-white border-emerald-900/10'
                   }`}
                 >
-                  <div className="text-base sm:text-lg font-extrabold tabular-nums text-[#064326] dark:text-[#00ff99]">
+                  <div className="text-lg sm:text-xl font-extrabold tabular-nums text-[#064326] dark:text-[#00ff99]">
                     {installStats.totalInstalledDevices}
                   </div>
-                  <div className="text-[10px] font-bold opacity-80">انسٹال شدہ موبائلز</div>
+                  <div className="text-[11px] font-bold opacity-85 mt-0.5">انسٹال شدہ ڈیوائسز</div>
                 </div>
 
                 <div
-                  className={`rounded-xl p-2 border ${
+                  className={`rounded-xl p-2.5 border ${
                     isDark ? 'bg-[#0e2318] border-[#d4af37]/20' : 'bg-white border-emerald-900/10'
                   }`}
                 >
-                  <div className="text-base sm:text-lg font-extrabold tabular-nums text-[#8c6514] dark:text-[#d4af37]">
+                  <div className="text-lg sm:text-xl font-extrabold tabular-nums text-[#8c6514] dark:text-[#d4af37]">
                     {installStats.allTimeDownloads ?? '—'}
                   </div>
-                  <div className="text-[10px] font-bold opacity-80">کل APK ڈاؤنلوڈز</div>
-                </div>
-
-                <div
-                  className={`rounded-xl p-2 border ${
-                    isDark ? 'bg-[#0e2318] border-[#d4af37]/20' : 'bg-white border-emerald-900/10'
-                  }`}
-                >
-                  <div className="text-base sm:text-lg font-extrabold tabular-nums text-[#064326] dark:text-emerald-200 flex items-center justify-center gap-1">
-                    <Users className="w-3.5 h-3.5 opacity-75" />
-                    <span>{installStats.totalWebUsers}</span>
-                  </div>
-                  <div className="text-[10px] font-bold opacity-80">مجموعی ڈیوائسز</div>
+                  <div className="text-[11px] font-bold opacity-85 mt-0.5">ڈاؤنلوڈ شدہ ڈیوائسز</div>
                 </div>
               </div>
 

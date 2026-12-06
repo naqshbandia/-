@@ -502,7 +502,7 @@ export const UI_STRINGS: Record<AppLanguage, UIStrings> = {
     tickerBadge: 'پیغام',
     hijriLoading: 'ہجری تاریخ لوڈ ہو رہی ہے...',
     tabFarz: 'فرض نمازیں',
-    tabNawafil: 'دیگر نمازیں',
+    tabNawafil: 'نوافل نماز',
     tabJamaat: 'جماعت اوقات',
     nextPrayer: 'اگلی نماز',
     untilPrefix: 'تا',

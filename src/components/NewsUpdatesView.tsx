@@ -405,8 +405,7 @@ export const NewsUpdatesView: React.FC<Props> = ({
                 <p className="font-bold text-sm">کوئی اشتہار نہیں ملا</p>
               </div>
             ) : (
-              /* Strictly 2 Posters Per Row (ایک لائن میں دو اشتہارات) */
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+              <div className="grid grid-cols-1 gap-3">
                 {filteredPosters.map((poster, idx) => {
                   const isDownloading = activeDownloadIds.has(poster.id);
                   const isNew = isPosterNew(poster);
@@ -428,26 +427,26 @@ export const NewsUpdatesView: React.FC<Props> = ({
                           : 'bg-gradient-to-b from-[#fffdf8] to-[#f7efdc] text-[#11261b]'
                       }`}
                     >
-                      <div className="p-2 space-y-1.5">
+                      <div className="p-2.5 sm:p-3 space-y-2">
                         <div
                           onClick={() => setFullscreenPoster(poster)}
-                          className="relative aspect-[3/4] w-full rounded-xl overflow-hidden border border-[#d4af37]/50 cursor-zoom-in bg-[#042414]/90"
+                          className="relative h-72 sm:h-96 w-full rounded-xl overflow-hidden border border-[#d4af37]/50 cursor-zoom-in bg-[#042414]/90"
                         >
                           <img
                             src={poster.imageUrl}
                             alt={poster.title}
-                            className="w-full h-full object-contain p-1 hover:scale-[1.03] transition-transform duration-300"
+                            className="w-full h-full object-contain p-1.5 hover:scale-[1.02] transition-transform duration-300"
                             loading="lazy"
                             decoding="async"
                           />
                           {isNew && (
-                            <span className="khanqah-new-neon-badge absolute top-1.5 start-1.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold">
+                            <span className="khanqah-new-neon-badge absolute top-2 start-2 px-2 py-0.5 rounded text-[9.5px] font-extrabold">
                               {t.newBadge}
                             </span>
                           )}
                           {sizeLabel && (
                             <span
-                              className="absolute bottom-1.5 end-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[#00ff99] border border-[#d4af37]/50 text-[9px] font-bold tabular-nums"
+                              className="absolute bottom-2 end-2 px-2 py-0.5 rounded bg-black/75 text-[#00ff99] border border-[#d4af37]/50 text-[9.5px] font-bold tabular-nums"
                               dir="ltr"
                             >
                               {sizeLabel}
@@ -455,13 +454,13 @@ export const NewsUpdatesView: React.FC<Props> = ({
                           )}
                         </div>
 
-                        <div className="space-y-0.5">
-                          <h2 className="text-xs sm:text-sm font-bold leading-snug line-clamp-2 text-[#004d00] dark:text-[#d4af37] min-h-[2.1rem]">
+                        <div className="space-y-0.5 px-0.5">
+                          <h2 className="text-sm sm:text-base font-bold leading-snug text-[#004d00] dark:text-[#d4af37]">
                             {poster.title}
                           </h2>
                           {dateLabel && (
-                            <div className="flex items-center gap-1 text-[10px] opacity-75 tabular-nums">
-                              <Calendar className="w-2.5 h-2.5" />
+                            <div className="flex items-center gap-1 text-[11px] opacity-75 tabular-nums">
+                              <Calendar className="w-3 h-3" />
                               <span>{dateLabel}</span>
                             </div>
                           )}
