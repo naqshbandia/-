@@ -2,12 +2,22 @@ import { useEffect, useState, useCallback } from 'react';
 import {
   doc,
   getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
   onSnapshot,
   writeBatch,
   increment,
   serverTimestamp,
+  collection,
+  query,
+  orderBy,
+  limit,
+  getDocs,
+  Timestamp,
 } from 'firebase/firestore';
-import { db, OperationType, handleFirestoreError } from '../firebase';
+import { auth, db, OperationType, handleFirestoreError } from '../firebase';
+import { verifyUserIsAdmin } from './khanqahScheduleService';
 import {
   ARCHIVE_APK_IDENTIFIER,
   ARCHIVE_APK_VIEWS_API,
@@ -17,7 +27,57 @@ import {
 const DEVICE_ID_STORAGE_KEY = 'khanqah_device_uuid_v1';
 const STATS_CACHE_KEY = 'khanqah_app_stats_cache_v1';
 const ARCHIVE_STATS_CACHE_KEY = 'khanqah_archive_apk_stats_v1';
+const HEARTBEAT_MS_KEY = 'kdf_last_heartbeat_ms_v1';
+const REGISTRATION_STORAGE_KEY = 'kdf_user_registration_v1';
+const HEARTBEAT_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const APP_VERSION = '1.0.0';
+
+export interface UserRegistrationLocal {
+  deviceId: string;
+  fullName: string;
+  phoneNumber: string;
+  registeredAt: number;
+  updatedAt: number;
+}
+
+export interface AdminRegistrationRecord {
+  deviceId: string;
+  fullName: string;
+  phoneNumber: string;
+  platform: DevicePlatform;
+  installMode: InstallMode;
+  installed: boolean;
+  appVersion: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+  lastActiveAtMs: number;
+}
+
+export interface AdminDeviceRecord {
+  deviceId: string;
+  platform: DevicePlatform;
+  installMode: InstallMode;
+  installed: boolean;
+  apkDownloaded: boolean;
+  appVersion: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+  lastActiveAtMs: number;
+}
+
+export interface AdminRegistrySnapshot {
+  registrations: AdminRegistrationRecord[];
+  devices: AdminDeviceRecord[];
+  counts: {
+    registeredCount: number;
+    devicesCount: number;
+    installedCount: number;
+    apkCount: number;
+    pwaCount: number;
+    active7dCount: number;
+    inactive30dCount: number;
+  };
+}
 
 export type DevicePlatform = 'android' | 'ios' | 'desktop';
 export type InstallMode = 'pwa_standalone' | 'apk_webview' | 'web_browser';
@@ -276,6 +336,7 @@ export async function syncDeviceInstallState(options?: {
         appVersion: APP_VERSION,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
+        lastActiveAt: serverTimestamp(),
       });
 
       if (!summarySnap.exists()) {
@@ -300,6 +361,9 @@ export async function syncDeviceInstallState(options?: {
 
       try {
         await batch.commit();
+        try {
+          localStorage.setItem(HEARTBEAT_MS_KEY, String(Date.now()));
+        } catch {}
       } catch (error) {
         try {
           handleFirestoreError(error, OperationType.WRITE, `appDevices/${deviceId}`);
@@ -316,12 +380,49 @@ export async function syncDeviceInstallState(options?: {
     const needApkFlip = prev.apkDownloaded === false && isApkClickNow;
 
     if (!needInstallFlip && !needApkFlip) {
+      let shouldBeat = false;
+      try {
+        const lastRaw = localStorage.getItem(HEARTBEAT_MS_KEY);
+        const lastMs = lastRaw ? Number(lastRaw) : 0;
+        if (!lastMs || Number.isNaN(lastMs) || Date.now() - lastMs >= HEARTBEAT_INTERVAL_MS) {
+          shouldBeat = true;
+        }
+      } catch {
+        shouldBeat = false;
+      }
+
+      if (!shouldBeat) return;
+
+      try {
+        await updateDoc(deviceRef, {
+          appVersion: APP_VERSION,
+          updatedAt: serverTimestamp(),
+          lastActiveAt: serverTimestamp(),
+        });
+        try {
+          localStorage.setItem(HEARTBEAT_MS_KEY, String(Date.now()));
+        } catch {}
+
+        const savedReg = loadSavedUserRegistration();
+        if (savedReg && savedReg.deviceId === deviceId) {
+          await updateDoc(doc(db, 'registrations', deviceId), {
+            installed: prev.installed === true || isInstalledNow,
+            installMode,
+            appVersion: APP_VERSION,
+            updatedAt: serverTimestamp(),
+            lastActiveAt: serverTimestamp(),
+          }).catch(() => {});
+        }
+      } catch {
+        // Silent best-effort heartbeat
+      }
       return;
     }
 
     const deviceUpdate: Record<string, unknown> = {
       appVersion: APP_VERSION,
       updatedAt: serverTimestamp(),
+      lastActiveAt: serverTimestamp(),
     };
     if (needInstallFlip) {
       deviceUpdate.installed = true;
@@ -356,6 +457,9 @@ export async function syncDeviceInstallState(options?: {
 
     try {
       await batch.commit();
+      try {
+        localStorage.setItem(HEARTBEAT_MS_KEY, String(Date.now()));
+      } catch {}
     } catch (error) {
       try {
         handleFirestoreError(error, OperationType.UPDATE, `appDevices/${deviceId}`);
@@ -375,6 +479,245 @@ export async function recordApkDownloadClick(): Promise<void> {
 
 export async function recordPwaInstalledEvent(): Promise<void> {
   await syncDeviceInstallState({ forceInstalled: true });
+}
+
+function normalizePhoneDigits(raw: string): string {
+  const urduDigits = '۰۱۲۳۴۵۶۷۸۹';
+  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+  return raw
+    .replace(/[۰-۹]/g, (d) => String(urduDigits.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function loadSavedUserRegistration(): UserRegistrationLocal | null {
+  try {
+    const raw = localStorage.getItem(REGISTRATION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<UserRegistrationLocal>;
+    const storedDeviceId = typeof parsed?.deviceId === 'string' ? parsed.deviceId : null;
+    if (
+      parsed &&
+      typeof parsed.fullName === 'string' &&
+      parsed.fullName.trim().length >= 2 &&
+      typeof parsed.phoneNumber === 'string' &&
+      parsed.phoneNumber.trim().length >= 7 &&
+      isValidStoredDeviceId(storedDeviceId)
+    ) {
+      return {
+        deviceId: storedDeviceId,
+        fullName: parsed.fullName.trim(),
+        phoneNumber: parsed.phoneNumber.trim(),
+        registeredAt: Number(parsed.registeredAt) || Date.now(),
+        updatedAt: Number(parsed.updatedAt) || Date.now(),
+      };
+    }
+  } catch {}
+  return null;
+}
+
+export async function submitUserRegistration(input: {
+  fullName: string;
+  phoneNumber: string;
+}): Promise<UserRegistrationLocal> {
+  const cleanName = input.fullName.replace(/\s+/g, ' ').trim();
+  const cleanPhone = normalizePhoneDigits(input.phoneNumber);
+
+  if (cleanName.length < 2 || cleanName.length > 60) {
+    throw new Error('براہ کرم اپنا صحیح نام (کم از کم 2 حروف) درج کریں۔');
+  }
+  if (!/^[+0-9\-\s()]{7,20}$/.test(cleanPhone)) {
+    throw new Error('براہ کرم درست موبائل نمبر درج کریں (مثلاً 03001234567)۔');
+  }
+
+  const deviceId = getOrCreateDeviceId();
+  const ctx = detectDeviceContext();
+  const existingLocal = loadSavedUserRegistration();
+  const regRef = doc(db, 'registrations', deviceId);
+
+  const basePayload = {
+    deviceId,
+    fullName: cleanName,
+    phoneNumber: cleanPhone,
+    platform: ctx.platform,
+    installMode: ctx.installMode,
+    installed: ctx.installed,
+    appVersion: APP_VERSION,
+  };
+
+  try {
+    if (existingLocal && existingLocal.deviceId === deviceId) {
+      try {
+        await updateDoc(regRef, {
+          ...basePayload,
+          updatedAt: serverTimestamp(),
+          lastActiveAt: serverTimestamp(),
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        const code = (err as { code?: string })?.code;
+        if (code === 'not-found' || msg.includes('No document to update')) {
+          await setDoc(regRef, {
+            ...basePayload,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+            lastActiveAt: serverTimestamp(),
+          });
+        } else {
+          throw err;
+        }
+      }
+    } else {
+      try {
+        await setDoc(regRef, {
+          ...basePayload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          lastActiveAt: serverTimestamp(),
+        });
+      } catch (err) {
+        const code = (err as { code?: string })?.code;
+        if (code === 'permission-denied') {
+          await updateDoc(regRef, {
+            ...basePayload,
+            updatedAt: serverTimestamp(),
+            lastActiveAt: serverTimestamp(),
+          });
+        } else {
+          throw err;
+        }
+      }
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `registrations/${deviceId}`);
+  }
+
+  // Ensure device record is also synced without blocking user feedback
+  syncDeviceInstallState().catch(() => {});
+
+  const now = Date.now();
+  const saved: UserRegistrationLocal = {
+    deviceId,
+    fullName: cleanName,
+    phoneNumber: cleanPhone,
+    registeredAt: existingLocal?.registeredAt || now,
+    updatedAt: now,
+  };
+  try {
+    localStorage.setItem(REGISTRATION_STORAGE_KEY, JSON.stringify(saved));
+    localStorage.setItem(HEARTBEAT_MS_KEY, String(now));
+  } catch {}
+
+  return saved;
+}
+
+function tsToMs(val: unknown): number {
+  if (val instanceof Timestamp) return val.toMillis();
+  if (
+    val &&
+    typeof val === 'object' &&
+    'toMillis' in val &&
+    typeof (val as { toMillis?: unknown }).toMillis === 'function'
+  ) {
+    return (val as { toMillis: () => number }).toMillis();
+  }
+  return 0;
+}
+
+export async function fetchAdminRegistrySnapshot(): Promise<AdminRegistrySnapshot> {
+  const isAdmin = await verifyUserIsAdmin(auth.currentUser);
+  if (!isAdmin) {
+    throw new Error('صرف تصدیق شدہ ایڈمن ہی صارفین اور ڈیوائسز کی فہرست دیکھ سکتا ہے۔');
+  }
+
+  let regSnap;
+  let devSnap;
+  try {
+    const regQ = query(collection(db, 'registrations'), orderBy('updatedAt', 'desc'), limit(300));
+    const devQ = query(collection(db, 'appDevices'), orderBy('updatedAt', 'desc'), limit(300));
+    [regSnap, devSnap] = await Promise.all([getDocs(regQ), getDocs(devQ)]);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'registrations|appDevices');
+  }
+
+  const registrations: AdminRegistrationRecord[] = regSnap.docs.map((d) => {
+    const data = d.data() as Record<string, unknown>;
+    return {
+      deviceId: String(data.deviceId || d.id),
+      fullName: String(data.fullName || ''),
+      phoneNumber: String(data.phoneNumber || ''),
+      platform: (data.platform as DevicePlatform) || 'android',
+      installMode: (data.installMode as InstallMode) || 'web_browser',
+      installed: Boolean(data.installed),
+      appVersion: String(data.appVersion || APP_VERSION),
+      createdAtMs: tsToMs(data.createdAt),
+      updatedAtMs: tsToMs(data.updatedAt),
+      lastActiveAtMs: tsToMs(data.lastActiveAt) || tsToMs(data.updatedAt),
+    };
+  });
+
+  const devices: AdminDeviceRecord[] = devSnap.docs.map((d) => {
+    const data = d.data() as Record<string, unknown>;
+    return {
+      deviceId: String(data.deviceId || d.id),
+      platform: (data.platform as DevicePlatform) || 'android',
+      installMode: (data.installMode as InstallMode) || 'web_browser',
+      installed: Boolean(data.installed),
+      apkDownloaded: Boolean(data.apkDownloaded),
+      appVersion: String(data.appVersion || APP_VERSION),
+      createdAtMs: tsToMs(data.createdAt),
+      updatedAtMs: tsToMs(data.updatedAt),
+      lastActiveAtMs: tsToMs(data.lastActiveAt) || tsToMs(data.updatedAt),
+    };
+  });
+
+  const now = Date.now();
+  const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+  const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+
+  let installedCount = 0;
+  let apkCount = 0;
+  let pwaCount = 0;
+  let active7dCount = 0;
+  let inactive30dCount = 0;
+
+  for (const dev of devices) {
+    if (dev.installed) installedCount += 1;
+    if (dev.installMode === 'apk_webview') apkCount += 1;
+    if (dev.installMode === 'pwa_standalone') pwaCount += 1;
+    if (dev.lastActiveAtMs > 0) {
+      const age = now - dev.lastActiveAtMs;
+      if (age <= SEVEN_DAYS) active7dCount += 1;
+      if (age > THIRTY_DAYS) inactive30dCount += 1;
+    }
+  }
+
+  return {
+    registrations,
+    devices,
+    counts: {
+      registeredCount: registrations.length,
+      devicesCount: devices.length,
+      installedCount,
+      apkCount,
+      pwaCount,
+      active7dCount,
+      inactive30dCount,
+    },
+  };
+}
+
+export async function deleteAdminRegistration(deviceId: string): Promise<void> {
+  const isAdmin = await verifyUserIsAdmin(auth.currentUser);
+  if (!isAdmin) {
+    throw new Error('صرف تصدیق شدہ ایڈمن ہی ریکارڈ حذف کر سکتا ہے۔');
+  }
+  try {
+    await deleteDoc(doc(db, 'registrations', deviceId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `registrations/${deviceId}`);
+  }
 }
 
 export function useAppInstallStats(): CombinedInstallStats & { refreshStats: () => void } {

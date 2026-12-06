@@ -227,6 +227,11 @@
           "type": "string",
           "format": "date-time",
           "description": "Server timestamp of latest install state transition."
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest app open heartbeat for active-usage tracking."
         }
       },
       "required": [
@@ -311,6 +316,82 @@
         "isAdminReply",
         "createdAt"
       ]
+    },
+    "UserRegistration": {
+      "title": "User Registration",
+      "description": "PII-isolated devotee registration linking display name and mobile number to deviceId, readable exclusively by verified Khanqah administrators.",
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 16,
+          "maxLength": 64,
+          "description": "Device identifier matching document ID."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "User full name entered in the sign-in / sign-up bar."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "pattern": "^[+0-9\\-\\s()]{7,20}$",
+          "minLength": 7,
+          "maxLength": 20,
+          "description": "Mobile phone number entered by the user (admin-only PII)."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "ios", "desktop"],
+          "maxLength": 16,
+          "description": "Device platform category."
+        },
+        "installMode": {
+          "type": "string",
+          "enum": ["pwa_standalone", "apk_webview", "web_browser"],
+          "maxLength": 24,
+          "description": "Detected installation mode (APK, PWA, or Browser)."
+        },
+        "installed": {
+          "type": "boolean",
+          "description": "Whether the user submitted from an installed app instance."
+        },
+        "appVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "maxLength": 20,
+          "description": "App semantic version string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when registration was last updated."
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest recorded activity."
+        }
+      },
+      "required": [
+        "deviceId",
+        "fullName",
+        "phoneNumber",
+        "platform",
+        "installMode",
+        "installed",
+        "appVersion",
+        "createdAt",
+        "updatedAt",
+        "lastActiveAt"
+      ]
     }
   },
   "firestore": {
@@ -320,7 +401,7 @@
     },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminUser" },
-      "description": "Stores verified administrator UIDs for RBAC authorization."
+      "description": "Legacy admin marker path (disabled in favor of single-owner email rule)."
     },
     "/appStats/{statId}": {
       "schema": { "$ref": "#/entities/AppInstallSummary" },
@@ -333,6 +414,10 @@
     "/comments/{commentId}": {
       "schema": { "$ref": "#/entities/PublicComment" },
       "description": "Stores shared public comments across devices for audio folders, bayanat, books, posters, prayer timings, and auto-silent mode."
+    },
+    "/registrations/{deviceId}": {
+      "schema": { "$ref": "#/entities/UserRegistration" },
+      "description": "PII-isolated collection storing user-submitted name, mobile number, and device ID; readable only by verified Admins."
     }
   }
 }

@@ -35,10 +35,8 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isVerifiedUser() && (
-        request.auth.token.email in ['mirakhel2023@gmail.com', 'khanqahdarulfalah@gmail.com'] ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isVerifiedUser() &&
+        request.auth.token.email == 'mirakhel2023@gmail.com';
     }
 
     function isValidMode(m) {
@@ -128,7 +126,7 @@ service cloud.firestore {
           'deviceId', 'platform', 'installMode', 'installed', 'apkDownloaded', 'appVersion', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'deviceId', 'platform', 'installMode', 'installed', 'apkDownloaded', 'appVersion', 'createdAt', 'updatedAt'
+          'deviceId', 'platform', 'installMode', 'installed', 'apkDownloaded', 'appVersion', 'createdAt', 'updatedAt', 'lastActiveAt'
         ])
         && isValidDeviceId(data.deviceId)
         && data.platform is string && data.platform.size() > 0 && data.platform.size() <= 16
@@ -138,7 +136,8 @@ service cloud.firestore {
         && data.installed is bool
         && data.apkDownloaded is bool
         && data.appVersion is string && data.appVersion.size() > 0 && data.appVersion.size() <= 20
-        && data.appVersion.matches('^[0-9]+\\.[0-9]+\\.[0-9]+$');
+        && data.appVersion.matches('^[0-9]+\\.[0-9]+\\.[0-9]+$')
+        && (!('lastActiveAt' in data) || data.lastActiveAt is timestamp);
     }
 
     function isValidCommentType(ct) {
@@ -165,12 +164,32 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+          'deviceId', 'fullName', 'phoneNumber', 'platform', 'installMode', 'installed', 'appVersion', 'createdAt', 'updatedAt', 'lastActiveAt'
+        ])
+        && data.keys().hasOnly([
+          'deviceId', 'fullName', 'phoneNumber', 'platform', 'installMode', 'installed', 'appVersion', 'createdAt', 'updatedAt', 'lastActiveAt'
+        ])
+        && isValidDeviceId(data.deviceId)
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 60
+        && data.phoneNumber is string && data.phoneNumber.size() >= 7 && data.phoneNumber.size() <= 20
+        && data.phoneNumber.matches('^[+0-9\\-\\s()]{7,20}$')
+        && data.platform is string && data.platform.size() > 0 && data.platform.size() <= 16
+        && data.platform in ['android', 'ios', 'desktop']
+        && data.installMode is string && data.installMode.size() > 0 && data.installMode.size() <= 24
+        && data.installMode in ['pwa_standalone', 'apk_webview', 'web_browser']
+        && data.installed is bool
+        && data.appVersion is string && data.appVersion.size() > 0 && data.appVersion.size() <= 20
+        && data.appVersion.matches('^[0-9]+\\.[0-9]+\\.[0-9]+$');
+    }
+
     match /khanqahSchedule/{scheduleId} {
       // Single public official schedule document can be viewed by devotees; list scraping disabled
       allow get: if isValidId(scheduleId) && scheduleId == 'official';
       allow list: if false;
 
-      // Only verified Admins can create or update the official Khanqah Darul Falah Jama'at timings
+      // Only the verified single-owner Admin can create or update the official Khanqah Darul Falah Jama'at timings
       allow create: if isValidId(scheduleId)
         && scheduleId == 'official'
         && isAdmin()
@@ -193,9 +212,8 @@ service cloud.firestore {
     }
 
     match /admins/{adminUid} {
-      // A signed-in user may check only their own admin status; no client writes allowed
-      allow get: if isValidId(adminUid) && isVerifiedUser() && request.auth.uid == adminUid;
-      allow list, create, update, delete: if false;
+      // Single-owner email lock enforced in isAdmin(); disable client reads/writes here
+      allow get, list, create, update, delete: if false;
     }
 
     match /appStats/{statId} {
@@ -219,15 +237,16 @@ service cloud.firestore {
     }
 
     match /appDevices/{deviceId} {
-      // Individual device record contains zero PII and checks its own deduplicated registration state
+      // Individual non-PII device record checks its own deduplicated registration state; only single-owner Admin may list all devices
       allow get: if isValidDeviceId(deviceId);
-      allow list: if false;
+      allow list: if isAdmin();
 
       allow create: if isValidDeviceId(deviceId)
         && isValidAppDevice(incoming())
         && incoming().deviceId == deviceId
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
+        && (!('lastActiveAt' in incoming()) || incoming().lastActiveAt == request.time)
         && existsAfter(/databases/$(database)/documents/appStats/summary);
 
       allow update: if isValidDeviceId(deviceId)
@@ -235,18 +254,20 @@ service cloud.firestore {
         && incoming().deviceId == existing().deviceId
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
+        && (!('lastActiveAt' in incoming()) || incoming().lastActiveAt == request.time)
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'installMode', 'installed', 'apkDownloaded', 'appVersion', 'updatedAt'
+          'installMode', 'installed', 'apkDownloaded', 'appVersion', 'updatedAt', 'lastActiveAt'
         ])
         && (
           isAdmin() || (
             (existing().installed == false || incoming().installed == true)
             && (existing().apkDownloaded == false || incoming().apkDownloaded == true)
             && (
-              (existing().installed == false && incoming().installed == true) ||
-              (existing().apkDownloaded == false && incoming().apkDownloaded == true)
+              ((existing().installed == false && incoming().installed == true) ||
+               (existing().apkDownloaded == false && incoming().apkDownloaded == true))
+                ? existsAfter(/databases/$(database)/documents/appStats/summary)
+                : ('lastActiveAt' in incoming() && incoming().lastActiveAt == request.time)
             )
-            && existsAfter(/databases/$(database)/documents/appStats/summary)
           )
         );
 
@@ -266,9 +287,38 @@ service cloud.firestore {
       allow create: if isValidId(commentId)
         && isValidComment(incoming());
 
-      // Immutable once posted; only verified Admins may delete comments
+      // Immutable once posted; only single-owner Admin may delete comments
       allow update: if false;
       allow delete: if isValidId(commentId) && isAdmin();
+    }
+
+    match /registrations/{deviceId} {
+      // Strict PII isolation: only single-owner Admin may read, list, or delete user names and phone numbers
+      allow get: if isValidDeviceId(deviceId) && isAdmin();
+      allow list: if isAdmin();
+
+      // Any device may submit its own registration keyed strictly by its deviceId
+      allow create: if isValidDeviceId(deviceId)
+        && isValidRegistration(incoming())
+        && incoming().deviceId == deviceId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().lastActiveAt == request.time;
+
+      // Same device may update its name/phone/installMode without altering deviceId or createdAt
+      allow update: if isValidDeviceId(deviceId)
+        && isValidRegistration(incoming())
+        && incoming().deviceId == existing().deviceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().lastActiveAt == request.time
+        && (
+          isAdmin() || incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'phoneNumber', 'platform', 'installMode', 'installed', 'appVersion', 'updatedAt', 'lastActiveAt'
+          ])
+        );
+
+      allow delete: if isValidDeviceId(deviceId) && isAdmin();
     }
   }
 }

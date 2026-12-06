@@ -6,11 +6,10 @@ import {
   serverTimestamp,
   Unsubscribe,
 } from 'firebase/firestore';
-import { User, signInWithPopup, signOut } from 'firebase/auth';
+import { GoogleAuthProvider, User, signInWithPopup, signOut } from 'firebase/auth';
 import {
   auth,
   db,
-  googleProvider,
   ADMIN_EMAILS,
   OperationType,
   handleFirestoreError,
@@ -407,21 +406,32 @@ export function subscribeKhanqahSchedule(
   );
 }
 
+export function isAuthorizedAdminEmailCandidate(rawEmail: string): boolean {
+  const email = rawEmail.trim().toLowerCase();
+  return email.length > 0 && ADMIN_EMAILS.has(email);
+}
+
 export async function verifyUserIsAdmin(user: User | null): Promise<boolean> {
   if (!user || !user.emailVerified) return false;
   const email = (user.email || '').trim().toLowerCase();
-  if (ADMIN_EMAILS.has(email)) return true;
-
-  try {
-    const adminSnap = await getDoc(doc(db, 'admins', user.uid));
-    return adminSnap.exists();
-  } catch {
-    return false;
-  }
+  return ADMIN_EMAILS.has(email);
 }
 
-export async function signInKhanqahAdmin(): Promise<{ user: User | null; isAdmin: boolean }> {
-  const cred = await signInWithPopup(auth, googleProvider);
+export async function signInKhanqahAdmin(
+  expectedEmail?: string
+): Promise<{ user: User | null; isAdmin: boolean }> {
+  const cleanExpected = expectedEmail?.trim().toLowerCase();
+  if (typeof expectedEmail === 'string' && !isAuthorizedAdminEmailCandidate(cleanExpected || '')) {
+    if (auth.currentUser) {
+      await signOut(auth).catch(() => {});
+    }
+    return { user: null, isAdmin: false };
+  }
+
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  const cred = await signInWithPopup(auth, provider);
   const user = cred.user;
   const isAdmin = await verifyUserIsAdmin(user);
   if (!isAdmin) {

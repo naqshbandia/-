@@ -23,10 +23,12 @@ import {
   CalendarDays,
   X,
   MessageSquare,
+  ShieldCheck,
 } from 'lucide-react';
 import { BannuTimetableModal } from './BannuTimetableModal';
 import { LocationPickerModal } from './LocationPickerModal';
 import { CommentsBox, CommentsModal, AllCommentsModal } from './CommentsBox';
+import { CompactSignInBar, AdminRegistryModal } from './UserAuthAndAdminList';
 import { CommentTargetType, makeCommentTargetId } from '../utils/commentsService';
 import {
   initPrayerBeepAudioUnlock,
@@ -317,6 +319,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
     targetTitle: string;
   } | null>(null);
   const [isAllCommentsOpen, setIsAllCommentsOpen] = useState(false);
+  const [isAdminRegistryOpen, setIsAdminRegistryOpen] = useState(false);
 
   // Prayer Cache State (uses cached GPS timings OR exact today's Bannu Permanent Calendar)
   const [prayerData, setPrayerData] = useState<PrayerCache | null>(() => {
@@ -971,6 +974,9 @@ export const SmartDashboardHome: React.FC<Props> = ({
             </span>
           </div>
         </section>
+
+        {/* 2B. Compact Single-Line Sign-In / Registration Strip (Name + Mobile + Device ID) */}
+        <CompactSignInBar isDark={isDark} onNotify={onNotify} />
 
         {/* 3. Standalone Smart Clock & Prayer Timings Display Box */}
         <section className="islamic-panel-pattern border-2 border-[#d4af37] rounded-3xl p-4 sm:p-5 text-white shadow-xl space-y-3.5">
@@ -1955,6 +1961,15 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
+                    onClick={() => setIsAdminRegistryOpen(true)}
+                    className="px-2 py-1 rounded-lg border border-[#d4af37]/50 bg-[#064326]/10 dark:bg-[#d4af37]/15 hover:bg-[#d4af37]/25 text-[10px] font-extrabold text-[#064326] dark:text-[#d4af37] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    title="ایڈمن لسٹ (صارفین و ڈیوائسز)"
+                  >
+                    <ShieldCheck className="w-3 h-3 shrink-0" />
+                    <span>ایڈمن لسٹ</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={installStats.refreshStats}
                     className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
                     title="تازہ کریں"
@@ -2136,6 +2151,13 @@ export const SmartDashboardHome: React.FC<Props> = ({
         onClose={() => setIsAllCommentsOpen(false)}
         isDark={isDark}
         lang={lang}
+        onNotify={onNotify}
+      />
+
+      <AdminRegistryModal
+        isOpen={isAdminRegistryOpen}
+        onClose={() => setIsAdminRegistryOpen(false)}
+        isDark={isDark}
         onNotify={onNotify}
       />
     </div>
