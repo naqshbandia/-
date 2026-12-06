@@ -239,6 +239,78 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "PublicComment": {
+      "title": "Public Comment",
+      "description": "Shared public devotee comment attached to any Khanqah app section, audio folder, bayan, book, poster, prayer timing, or auto-silent mode.",
+      "type": "object",
+      "properties": {
+        "targetId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-:.]{2,128}$",
+          "minLength": 2,
+          "maxLength": 128,
+          "description": "Stable ASCII identifier of the commented item or section."
+        },
+        "targetType": {
+          "type": "string",
+          "enum": [
+            "audio_folder",
+            "audio_item",
+            "book",
+            "poster",
+            "prayer_timings",
+            "auto_silent",
+            "general"
+          ],
+          "maxLength": 24,
+          "description": "Category of the target item or feature."
+        },
+        "targetTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Display title of the item or section where the comment was posted."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Public non-PII display name entered by the commenter."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 600,
+          "description": "Comment message body."
+        },
+        "deviceId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 16,
+          "maxLength": 64,
+          "description": "Anonymous device identifier from local install registry."
+        },
+        "isAdminReply": {
+          "type": "boolean",
+          "description": "True only when authored by a verified Khanqah administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comment was created."
+        }
+      },
+      "required": [
+        "targetId",
+        "targetType",
+        "targetTitle",
+        "authorName",
+        "text",
+        "deviceId",
+        "isAdminReply",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -257,6 +329,10 @@
     "/appDevices/{deviceId}": {
       "schema": { "$ref": "#/entities/AppDeviceRecord" },
       "description": "Stores deduplicated non-PII per-device installation state to guarantee one install count per device."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PublicComment" },
+      "description": "Stores shared public comments across devices for audio folders, bayanat, books, posters, prayer timings, and auto-silent mode."
     }
   }
 }

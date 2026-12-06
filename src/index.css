@@ -23,6 +23,25 @@
     --deep-brown: var(--kdf-dark-surface);
     --bg-cream: var(--kdf-light-bg);
     --islamic-green: var(--kdf-primary);
+
+    /* Khanqah Darul Falah — Chocolate Brown + Gold Islamic Brand Kit Tokens */
+    --kdf-brand-deep-chocolate: #2C1A12;
+    --kdf-brand-royal-mocha: #43281C;
+    --kdf-brand-royal-gold: #D4AF37;
+    --kdf-brand-light-gold: #E8C76A;
+    --kdf-brand-warm-cream: #F8F0E3;
+    --kdf-brand-antique-gold: #9E781F;
+    --kdf-brand-cream-surface: #FFFBF4;
+    --kdf-brand-cream-border: #E5D3B3;
+    --kdf-brand-ink-on-cream: #2C1A12;
+    --kdf-brand-gold: #D4AF37;
+    --kdf-brand-cream: #F8F0E3;
+    --kdf-brand-gold-gradient: linear-gradient(135deg, #E8C76A 0%, #D4AF37 52%, #9E781F 100%);
+    --kdf-brand-chocolate-gradient: linear-gradient(155deg, #43281C 0%, #2C1A12 58%, #1A0E09 100%);
+    --kdf-brand-shadow-chocolate: 0 16px 36px -14px rgba(26, 14, 9, 0.72), 0 0 0 1px rgba(232, 199, 106, 0.45);
+    --kdf-brand-font-urdu: 'Tajawal', 'Noto Sans Arabic', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
+    --kdf-brand-font-arabic: 'Noto Sans Arabic', 'Amiri', 'Tajawal', serif;
+    --kdf-brand-font-english: 'Plus Jakarta Sans', 'Tajawal', system-ui, -apple-system, sans-serif;
   }
 
   body {
@@ -319,4 +338,114 @@ html.dark .khanqah-folder-card:focus-visible {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Khanqah Darul Falah — Reusable Chocolate Brown + Gold Brand Kit Utilities
+   ========================================================================== */
+.kdf-font-urdu {
+  font-family: var(--kdf-brand-font-urdu);
+  line-height: 1.75;
+  letter-spacing: normal;
+}
+
+.kdf-font-arabic {
+  font-family: var(--kdf-brand-font-arabic);
+  line-height: 1.85;
+  letter-spacing: normal;
+}
+
+.kdf-font-english {
+  font-family: var(--kdf-brand-font-english);
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+}
+
+.kdf-tabular-numerals {
+  font-variant-numeric: tabular-nums;
+}
+
+.kdf-brand-chocolate-surface {
+  background: var(--kdf-brand-chocolate-gradient);
+  background-color: var(--kdf-brand-deep-chocolate);
+  color: var(--kdf-brand-warm-cream);
+  box-shadow: var(--kdf-brand-shadow-chocolate);
+  background-image:
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='0.12' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E"),
+    var(--kdf-brand-chocolate-gradient);
+}
+
+.kdf-brand-mocha-surface {
+  background-color: var(--kdf-brand-royal-mocha);
+  color: var(--kdf-brand-warm-cream);
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E8C76A' stroke-opacity='0.11' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.kdf-brand-cream-surface {
+  background: linear-gradient(180deg, #FFFBF4 0%, #F8F0E3 100%);
+  background-color: var(--kdf-brand-warm-cream);
+  color: var(--kdf-brand-ink-on-cream);
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232C1A12' stroke-opacity='0.06' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.kdf-brand-gold-frame {
+  border: 1.5px solid var(--kdf-brand-royal-gold);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 199, 106, 0.5),
+    0 10px 26px -12px rgba(26, 14, 9, 0.45);
+}
+
+.kdf-brand-chocolate-logo-frame {
+  padding: 2px;
+  background: var(--kdf-brand-gold-gradient);
+  box-shadow:
+    0 4px 14px -4px rgba(158, 120, 31, 0.55),
+    0 0 0 1px rgba(232, 199, 106, 0.45);
+}
+
+.kdf-brand-chocolate-icon-badge {
+  background: var(--kdf-brand-chocolate-gradient);
+  color: var(--kdf-brand-light-gold);
+  border: 1.5px solid var(--kdf-brand-royal-gold);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 199, 106, 0.35),
+    0 6px 14px -6px rgba(26, 14, 9, 0.65);
+}
+
+.kdf-brand-gold-text {
+  background: var(--kdf-brand-gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.kdf-brand-geometric-lattice {
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='0.12' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.kdf-brand-mihrab-panel {
+  border-radius: 1.75rem 1.75rem 1rem 1rem;
+  border: 1.5px solid rgba(212, 175, 55, 0.8);
+  background: var(--kdf-brand-chocolate-gradient);
+  color: var(--kdf-brand-warm-cream);
+}
+
+.kdf-brand-arch-divider {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent 0%, #D4AF37 50%, transparent 100%);
+}
+
+.kdf-brand-luxury-btn {
+  background: var(--kdf-brand-gold-gradient);
+  color: var(--kdf-brand-deep-chocolate);
+  border: 1px solid var(--kdf-brand-antique-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 251, 244, 0.6), 0 6px 16px -6px rgba(26, 14, 9, 0.48);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.kdf-brand-luxury-btn:hover {
+  border-color: var(--kdf-brand-light-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 251, 244, 0.78), 0 10px 22px -6px rgba(212, 175, 55, 0.45);
+}
+
 

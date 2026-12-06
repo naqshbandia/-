@@ -9,6 +9,8 @@ import {
   generateFolderWidgetHtml,
 } from '../utils/folderHtmlGenerator';
 import { AppLanguage, DEFAULT_LANGUAGE, getDir } from '../data/translations';
+import { CommentsBox, CommentsModal } from './CommentsBox';
+import { makeCommentTargetId } from '../utils/commentsService';
 
 interface Props {
   onPlayAudio?: (bayan: BayanItem) => void;
@@ -119,6 +121,8 @@ const FolderHtmlWidgetFrame: React.FC<FolderHtmlFrameProps> = ({
 
 export const AudioLibraryView: React.FC<Props> = ({
   onPauseFloatingAudio,
+  onNotify,
+  isDark,
   bayanatList = [],
   archiveFolders,
   initialFolderId = 'all',
@@ -129,6 +133,10 @@ export const AudioLibraryView: React.FC<Props> = ({
 
   const iframeRefs = useRef<Map<string, HTMLIFrameElement>>(new Map());
   const [iframeHeights, setIframeHeights] = useState<Record<string, number>>({});
+  const [commentTarget, setCommentTarget] = useState<{
+    targetId: string;
+    targetTitle: string;
+  } | null>(null);
 
   useEffect(() => {
     setSelectedFolderId(initialFolderId || 'all');
@@ -170,6 +178,17 @@ export const AudioLibraryView: React.FC<Props> = ({
             }
           }
         });
+      } else if (data.type === 'kdf-open-comments' && typeof data.rawItemId === 'string') {
+        const rawItemId = data.rawItemId.trim();
+        if (rawItemId) {
+          setCommentTarget({
+            targetId: makeCommentTargetId('audio_item', rawItemId),
+            targetTitle:
+              typeof data.itemTitle === 'string' && data.itemTitle.trim()
+                ? data.itemTitle.trim()
+                : 'آڈیو بیان',
+          });
+        }
       }
     };
 
@@ -274,16 +293,38 @@ export const AudioLibraryView: React.FC<Props> = ({
     >
       <div className="w-full max-w-md mx-auto px-3 py-3 space-y-5 pb-10">
         {displayedFolders.map((folder) => (
-          <FolderHtmlWidgetFrame
-            key={folder.id}
-            folder={folder}
-            isSingleFocus={displayedFolders.length === 1}
-            registerIframeRef={registerIframeRef}
-            iframeHeight={iframeHeights[folder.id] || 420}
-            fallbackTracks={tracksByFolder.get(folder.id) || []}
-          />
+          <div key={folder.id} className="space-y-2">
+            <FolderHtmlWidgetFrame
+              folder={folder}
+              isSingleFocus={displayedFolders.length === 1}
+              registerIframeRef={registerIframeRef}
+              iframeHeight={iframeHeights[folder.id] || 420}
+              fallbackTracks={tracksByFolder.get(folder.id) || []}
+            />
+            <CommentsBox
+              targetId={makeCommentTargetId('audio_folder', folder.id)}
+              targetType="audio_folder"
+              targetTitle={folder.urdu}
+              isDark={isDark}
+              lang={lang}
+              onNotify={onNotify}
+            />
+          </div>
         ))}
       </div>
+
+      {commentTarget && (
+        <CommentsModal
+          isOpen={Boolean(commentTarget)}
+          onClose={() => setCommentTarget(null)}
+          targetId={commentTarget.targetId}
+          targetType="audio_item"
+          targetTitle={commentTarget.targetTitle}
+          isDark={isDark}
+          lang={lang}
+          onNotify={onNotify}
+        />
+      )}
     </div>
   );
 };

@@ -23,9 +23,12 @@ import {
   LocateFixed,
   CalendarDays,
   X,
+  MessageSquare,
 } from 'lucide-react';
 import { BannuTimetableModal } from './BannuTimetableModal';
 import { LocationPickerModal } from './LocationPickerModal';
+import { CommentsBox, CommentsModal, AllCommentsModal } from './CommentsBox';
+import { CommentTargetType, makeCommentTargetId } from '../utils/commentsService';
 import {
   initPrayerBeepAudioUnlock,
   playPrayerBeep,
@@ -309,6 +312,12 @@ export const SmartDashboardHome: React.FC<Props> = ({
   const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(false);
   const [locationFailureReason, setLocationFailureReason] =
     useState<LocationFailureReason | null>(null);
+  const [commentTarget, setCommentTarget] = useState<{
+    targetId: string;
+    targetType: CommentTargetType;
+    targetTitle: string;
+  } | null>(null);
+  const [isAllCommentsOpen, setIsAllCommentsOpen] = useState(false);
 
   // Prayer Cache State (uses cached GPS timings OR exact today's Bannu Permanent Calendar)
   const [prayerData, setPrayerData] = useState<PrayerCache | null>(() => {
@@ -1283,6 +1292,16 @@ export const SmartDashboardHome: React.FC<Props> = ({
               </div>
             )}
           </div>
+
+          <CommentsBox
+            targetId={makeCommentTargetId('prayer_timings', 'prayer_clock_section')}
+            targetType="prayer_timings"
+            targetTitle="اوقاتِ نماز، جماعت شیڈول اور گھڑی"
+            isDark={true}
+            variant="panel-dark"
+            lang={lang}
+            onNotify={onNotify}
+          />
         </section>
 
         {/* 3A. Standalone Live Audio Broadcast Box (Mixlr) */}
@@ -1522,6 +1541,28 @@ export const SmartDashboardHome: React.FC<Props> = ({
                         <span>{t.shareLabel}</span>
                       </button>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCommentTarget({
+                          targetId: makeCommentTargetId(
+                            'poster',
+                            poster.collectionId ? `${poster.collectionId}__${poster.filename}` : poster.id
+                          ),
+                          targetType: 'poster',
+                          targetTitle: poster.title,
+                        })
+                      }
+                      className={`w-full h-7 px-2 rounded-xl border flex items-center justify-center gap-1 text-[10px] font-bold cursor-pointer transition-all active:scale-95 ${
+                        isDark
+                          ? 'bg-[#081a10] border-[#d4af37]/40 text-[#d4af37] hover:bg-[#d4af37]/15'
+                          : 'bg-[#fdfaf2] border-[#d4af37]/65 text-[#064326] hover:bg-amber-50'
+                      }`}
+                    >
+                      <MessageSquare className="w-3 h-3 text-[#d4af37] shrink-0" />
+                      <span>کمنٹ</span>
+                    </button>
                   </div>
                 );
               }
@@ -1625,6 +1666,28 @@ export const SmartDashboardHome: React.FC<Props> = ({
                         <span>{t.shareLabel}</span>
                       </button>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCommentTarget({
+                          targetId: makeCommentTargetId(
+                            'book',
+                            book.collectionId ? `${book.collectionId}__${book.filename}` : book.id
+                          ),
+                          targetType: 'book',
+                          targetTitle: fullTitle,
+                        })
+                      }
+                      className={`w-full h-7 px-2 rounded-xl border flex items-center justify-center gap-1 text-[10px] font-bold cursor-pointer transition-all active:scale-95 ${
+                        isDark
+                          ? 'bg-[#081a10] border-[#d4af37]/40 text-[#d4af37] hover:bg-[#d4af37]/15'
+                          : 'bg-[#fdfaf2] border-[#d4af37]/65 text-[#064326] hover:bg-amber-50'
+                      }`}
+                    >
+                      <MessageSquare className="w-3 h-3 text-[#d4af37] shrink-0" />
+                      <span>کمنٹ</span>
+                    </button>
                   </div>
                 );
               }
@@ -1728,6 +1791,28 @@ export const SmartDashboardHome: React.FC<Props> = ({
                       <span>{t.shareLabel}</span>
                     </button>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCommentTarget({
+                        targetId: makeCommentTargetId(
+                          'audio_item',
+                          `${bayan.collectionId}__${bayan.filename}`
+                        ),
+                        targetType: 'audio_item',
+                        targetTitle: fullTitle,
+                      })
+                    }
+                    className={`w-full h-7 px-2 rounded-xl border flex items-center justify-center gap-1 text-[10px] font-bold cursor-pointer transition-all active:scale-95 ${
+                      isDark
+                        ? 'bg-[#081a10] border-[#d4af37]/40 text-[#d4af37] hover:bg-[#d4af37]/15'
+                        : 'bg-[#fdfaf2] border-[#d4af37]/65 text-[#064326] hover:bg-amber-50'
+                    }`}
+                  >
+                    <MessageSquare className="w-3 h-3 text-[#d4af37] shrink-0" />
+                    <span>کمنٹ</span>
+                  </button>
                 </div>
               );
             })}
@@ -1845,6 +1930,15 @@ export const SmartDashboardHome: React.FC<Props> = ({
                   );
                 })}
               </div>
+
+              <CommentsBox
+                targetId={makeCommentTargetId('audio_folder', 'all_audio_folders_general')}
+                targetType="audio_folder"
+                targetTitle="آڈیو لائبریری اور تمام فولڈرز"
+                isDark={isDark}
+                lang={lang}
+                onNotify={onNotify}
+              />
             </div>
           )}
         </section>
@@ -1908,6 +2002,16 @@ export const SmartDashboardHome: React.FC<Props> = ({
             </button>
           </div>
 
+          {/* All App Public Comments Hub Button */}
+          <button
+            type="button"
+            onClick={() => setIsAllCommentsOpen(true)}
+            className="w-full py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-[#064326] via-[#095c34] to-[#064326] hover:brightness-110 text-white border-2 border-[#d4af37] shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold cursor-pointer active:scale-[0.99] transition-all"
+          >
+            <MessageSquare className="w-4 h-4 text-[#d4af37] shrink-0" />
+            <span>کمنٹ</span>
+          </button>
+
           {/* Public Live Install & Archive.org Download Counter (No Play Store needed) */}
           {installStats && (
             <div
@@ -1938,7 +2042,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
+              <div className="grid grid-cols-3 gap-1.5 text-center">
                 <div
                   className={`rounded-xl p-2 border ${
                     isDark ? 'bg-[#0e2318] border-[#d4af37]/20' : 'bg-white border-emerald-900/10'
@@ -1959,17 +2063,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
                     {installStats.allTimeDownloads ?? '—'}
                   </div>
                   <div className="text-[10px] font-bold opacity-80">کل APK ڈاؤنلوڈز</div>
-                </div>
-
-                <div
-                  className={`rounded-xl p-2 border ${
-                    isDark ? 'bg-[#0e2318] border-[#d4af37]/20' : 'bg-white border-emerald-900/10'
-                  }`}
-                >
-                  <div className="text-base sm:text-lg font-extrabold tabular-nums text-[#064326] dark:text-emerald-300">
-                    {installStats.totalApkClicks}
-                  </div>
-                  <div className="text-[10px] font-bold opacity-80">ایپ APK کلکس</div>
                 </div>
 
                 <div
@@ -2111,6 +2204,27 @@ export const SmartDashboardHome: React.FC<Props> = ({
         onRetryGps={() => handleDetectGpsLocation(true)}
         onSelectBannuPermanent={handleUseBannuOnHome}
         isDark={isDark}
+      />
+
+      {commentTarget && (
+        <CommentsModal
+          isOpen={Boolean(commentTarget)}
+          onClose={() => setCommentTarget(null)}
+          targetId={commentTarget.targetId}
+          targetType={commentTarget.targetType}
+          targetTitle={commentTarget.targetTitle}
+          isDark={isDark}
+          lang={lang}
+          onNotify={onNotify}
+        />
+      )}
+
+      <AllCommentsModal
+        isOpen={isAllCommentsOpen}
+        onClose={() => setIsAllCommentsOpen(false)}
+        isDark={isDark}
+        lang={lang}
+        onNotify={onNotify}
       />
     </div>
   );

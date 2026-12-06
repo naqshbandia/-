@@ -14,6 +14,10 @@ service cloud.firestore {
       return id is string && id.size() >= 16 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidTargetId(tid) {
+      return tid is string && tid.size() >= 2 && tid.size() <= 128 && tid.matches('^[a-zA-Z0-9_\\-:.]+$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -137,6 +141,30 @@ service cloud.firestore {
         && data.appVersion.matches('^[0-9]+\\.[0-9]+\\.[0-9]+$');
     }
 
+    function isValidCommentType(ct) {
+      return ct is string && ct.size() > 0 && ct.size() <= 24 && ct in [
+        'audio_folder', 'audio_item', 'book', 'poster', 'prayer_timings', 'auto_silent', 'general'
+      ];
+    }
+
+    function isValidComment(data) {
+      return data.keys().hasAll([
+          'targetId', 'targetType', 'targetTitle', 'authorName', 'text', 'deviceId', 'isAdminReply', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'targetId', 'targetType', 'targetTitle', 'authorName', 'text', 'deviceId', 'isAdminReply', 'createdAt'
+        ])
+        && isValidTargetId(data.targetId)
+        && isValidCommentType(data.targetType)
+        && data.targetTitle is string && data.targetTitle.size() >= 1 && data.targetTitle.size() <= 180
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 50
+        && data.text is string && data.text.size() >= 2 && data.text.size() <= 600
+        && isValidDeviceId(data.deviceId)
+        && data.isAdminReply is bool
+        && (data.isAdminReply == false || isAdmin())
+        && data.createdAt == request.time;
+    }
+
     match /khanqahSchedule/{scheduleId} {
       // Single public official schedule document can be viewed by devotees; list scraping disabled
       allow get: if isValidId(scheduleId) && scheduleId == 'official';
@@ -223,6 +251,24 @@ service cloud.firestore {
         );
 
       allow delete: if false;
+    }
+
+    match /comments/{commentId} {
+      // Any valid public comment document can be read individually; zero PII stored
+      allow get: if isValidId(commentId) && existing().text is string;
+
+      // List queries must explicitly filter by targetId or bound createdAt >= 2024-01-01
+      allow list: if isAdmin()
+        || (existing().targetId is string && existing().targetId.size() >= 2 && existing().targetId.size() <= 128)
+        || (existing().createdAt >= timestamp.date(2024, 1, 1));
+
+      // App devices can create strictly schema-validated comments with server timestamp
+      allow create: if isValidId(commentId)
+        && isValidComment(incoming());
+
+      // Immutable once posted; only verified Admins may delete comments
+      allow update: if false;
+      allow delete: if isValidId(commentId) && isAdmin();
     }
   }
 }

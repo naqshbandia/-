@@ -508,6 +508,13 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             box-shadow: 0 2px 5px rgba(18, 140, 126, 0.22);
         }
 
+        .cmt-btn {
+            background: linear-gradient(135deg, #d4af37, #a67c2e);
+            color: #051a0f;
+            border: 1px solid #f7e7a9;
+            box-shadow: 0 2px 5px rgba(176, 141, 67, 0.25);
+        }
+
         .meta-row {
             display: flex;
             justify-content: space-between;
@@ -925,6 +932,11 @@ export function generateCategoryBoxBlockHtml(config: {
                         waText += \`\\n\\n📲 *خانقاہ دارالفلاح آفیشل ایپ ڈاؤنلوڈ لنک:*\\n${OFFICIAL_APK_URL}\`;
                         const waLink = \`https://api.whatsapp.com/send?text=\${encodeURIComponent(waText)}\`;
 
+                        const commentItemKey = \`\${CONFIG.archiveID}__\${file.name}\`;
+                        const commentBtnHtml = (EMBED_ID && window.parent !== window)
+                            ? \`<button type="button" class="action-btn cmt-btn" data-comment-id="\${escapeHTML(commentItemKey)}" data-comment-title="\${escapeHTML(rawTitle)}">💬 کمنٹ</button>\`
+                            : '';
+
                         html += \`
                             <div class="audio-item">
                                 <div class="title-row">
@@ -957,6 +969,7 @@ export function generateCategoryBoxBlockHtml(config: {
                                         </svg>
                                         <span>واٹس ایپ شیئر</span>
                                     </a>
+                                    \${commentBtnHtml}
                                 </div>
 
                                 <div class="meta-row">
@@ -972,10 +985,24 @@ export function generateCategoryBoxBlockHtml(config: {
                         const audio = card.querySelector('.q-player');
                         const spinner = card.querySelector('.spinner');
                         const dlBtn = card.querySelector('.dl-btn');
+                        const cmtBtn = card.querySelector('.cmt-btn');
 
                         dlBtn.addEventListener('click', () => {
                             startDirectDownload(dlBtn, dlBtn.dataset.url, dlBtn.dataset.filename);
                         });
+
+                        if (cmtBtn) {
+                            cmtBtn.addEventListener('click', () => {
+                                try {
+                                    window.parent.postMessage({
+                                        type: 'kdf-open-comments',
+                                        id: EMBED_ID,
+                                        rawItemId: cmtBtn.dataset.commentId || '',
+                                        itemTitle: cmtBtn.dataset.commentTitle || CONFIG.title
+                                    }, '*');
+                                } catch (e) {}
+                            });
+                        }
 
                         audio.addEventListener('play', () => {
                             document.querySelectorAll('.q-player').forEach(p => {

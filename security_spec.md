@@ -6,6 +6,7 @@
 3. **Zero-PII Device Deduplication (`/appDevices/{deviceId}`)**: Device records contain zero PII (no email, phone, IP, name, or geolocation). Document ID must strictly match `deviceId` (`^[a-zA-Z0-9_\-]+$`, length 16–64), `list` queries are forbidden to prevent scraping, and state flags (`installed`, `apkDownloaded`) are monotonically latched (`false -> true`, never `true -> false`).
 4. **Bounded Atomic Counter Integrity (`/appStats/summary`)**: Only document ID `'summary'` exists. Counters (`totalInstalledDevices`, `totalPwaInstalls`, `totalApkClicks`, `totalWebUsers`) are non-negative integers that can increment by at most `+1` per valid atomic batch paired with a `/appDevices/{deviceId}` write (`existsAfter`), preventing arbitrary inflation or resets unless performed by a verified Admin.
 5. **Strict Timestamps & Field Allowlists**: All writes require `updatedAt == request.time` (`createdAt == request.time` on create), strict `hasAll` + `hasOnly` field validation, and bounded string lengths.
+6. **Public Comments Integrity (`/comments/{commentId}`)**: Any valid app device may create an immutable comment strictly matching the `PublicComment` schema (`targetId`, `targetType`, `targetTitle`, `authorName`, `text`, `deviceId`, `isAdminReply`, `createdAt == request.time`). `isAdminReply: true` is forbidden unless `isAdmin()`. Updates are forbidden; only verified Admins may delete comments. List queries must constrain `targetId` or `createdAt >= 2024-01-01`.
 
 ## Dirty Dozen Adversarial Payloads (Must All Yield PERMISSION_DENIED)
 1. **Shadow Field Injection on Schedule**: Adding `isVerified: true` to `/khanqahSchedule/official` update -> Rejected by `hasOnly`.
@@ -20,3 +21,5 @@
 10. **PII / Shadow Field on `/appDevices`**: Creating `/appDevices/{id}` with extra field `email: 'test@example.com'` -> Rejected by `hasOnly`.
 11. **Device Latch Reversal**: Updating `/appDevices/{id}` from `installed: true` back to `installed: false` -> Rejected by monotonic latch rule.
 12. **Deletion Attack**: Attempting `deleteDoc` on `/appStats/summary`, `/appDevices/{id}`, or `/khanqahSchedule/official` -> Rejected by `allow delete: if false`.
+13. **Admin Reply Spoof on `/comments`**: Non-admin creating comment with `isAdminReply: true` -> Rejected by `data.isAdminReply == false || isAdmin()`.
+14. **Comment Payload Poisoning / Shadow Update**: Updating any `/comments/{id}` or posting > 600-char text or extra fields -> Rejected by `allow update: if false` and `isValidComment()`.

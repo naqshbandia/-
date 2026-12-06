@@ -13,7 +13,10 @@ import {
   Calendar,
   Search,
   LayoutGrid,
+  MessageSquare,
 } from 'lucide-react';
+import { CommentsBox, CommentsModal } from './CommentsBox';
+import { makeCommentTargetId } from '../utils/commentsService';
 import { ColorfulIshteharatIcon } from './FolderArtworkIcons';
 import {
   NewsPosterItem,
@@ -59,6 +62,7 @@ export const NewsUpdatesView: React.FC<Props> = ({
   const [showAllGrid, setShowAllGrid] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [fullscreenPoster, setFullscreenPoster] = useState<NewsPosterItem | null>(null);
+  const [commentingPoster, setCommentingPoster] = useState<NewsPosterItem | null>(null);
   const [activeDownloadIds, setActiveDownloadIds] = useState<Set<string>>(new Set());
   const pauseAutoUntilRef = useRef(0);
   const touchStartXRef = useRef(0);
@@ -315,6 +319,22 @@ export const NewsUpdatesView: React.FC<Props> = ({
                 <span>تمام اشتہارات +</span>
               </button>
             </div>
+
+            <div className="px-2.5 pb-3">
+              <CommentsBox
+                targetId={makeCommentTargetId(
+                  'poster',
+                  currentPoster.collectionId
+                    ? `${currentPoster.collectionId}__${currentPoster.filename}`
+                    : currentPoster.id
+                )}
+                targetType="poster"
+                targetTitle={currentPoster.title}
+                isDark={isDark}
+                lang={lang}
+                onNotify={onNotify}
+              />
+            </div>
           </section>
         )}
 
@@ -448,29 +468,44 @@ export const NewsUpdatesView: React.FC<Props> = ({
                         </div>
                       </div>
 
-                      {/* Download & Share in One Single Row per Card */}
-                      <div className="px-2 pb-2 pt-1.5 border-t border-emerald-900/10 dark:border-[#d4af37]/20 grid grid-cols-2 gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => downloadSinglePoster(poster, onNotify)}
-                          disabled={isDownloading}
-                          className="h-8 px-1.5 rounded-xl bg-gradient-to-r from-[#005c00] to-[#008200] hover:brightness-110 text-white border border-[#d4af37] text-[10.5px] font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60"
-                        >
-                          {isDownloading ? (
-                            <Loader2 className="w-3 h-3 animate-spin shrink-0" />
-                          ) : (
-                            <Download className="w-3 h-3 shrink-0" />
-                          )}
-                          <span>ڈاؤنلوڈ</span>
-                        </button>
+                      {/* Download & Share in One Single Row + Comment Trigger */}
+                      <div className="px-2 pb-2 pt-1.5 border-t border-emerald-900/10 dark:border-[#d4af37]/20 space-y-1.5">
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => downloadSinglePoster(poster, onNotify)}
+                            disabled={isDownloading}
+                            className="h-8 px-1.5 rounded-xl bg-gradient-to-r from-[#005c00] to-[#008200] hover:brightness-110 text-white border border-[#d4af37] text-[10.5px] font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60"
+                          >
+                            {isDownloading ? (
+                              <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+                            ) : (
+                              <Download className="w-3 h-3 shrink-0" />
+                            )}
+                            <span>ڈاؤنلوڈ</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => sharePosterOnWhatsApp(poster)}
+                            className="h-8 px-1.5 rounded-xl bg-gradient-to-r from-[#25d366] to-[#128c7e] hover:brightness-105 text-white border border-[#0e6f63] text-[10.5px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                          >
+                            <Share2 className="w-3 h-3 shrink-0" />
+                            <span>شیئر</span>
+                          </button>
+                        </div>
 
                         <button
                           type="button"
-                          onClick={() => sharePosterOnWhatsApp(poster)}
-                          className="h-8 px-1.5 rounded-xl bg-gradient-to-r from-[#25d366] to-[#128c7e] hover:brightness-105 text-white border border-[#0e6f63] text-[10.5px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                          onClick={() => setCommentingPoster(poster)}
+                          className={`w-full h-7 px-2 rounded-xl border flex items-center justify-center gap-1 text-[10px] font-bold cursor-pointer transition-all active:scale-95 ${
+                            isDark
+                              ? 'bg-[#081a10] border-[#d4af37]/45 text-[#d4af37] hover:bg-[#d4af37]/15'
+                              : 'bg-[#fdfaf2] border-[#d4af37]/70 text-[#064326] hover:bg-amber-50'
+                          }`}
                         >
-                          <Share2 className="w-3 h-3 shrink-0" />
-                          <span>شیئر</span>
+                          <MessageSquare className="w-3 h-3 text-[#d4af37] shrink-0" />
+                          <span>کمنٹ</span>
                         </button>
                       </div>
                     </article>
@@ -508,6 +543,14 @@ export const NewsUpdatesView: React.FC<Props> = ({
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>شیئر</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCommentingPoster(fullscreenPoster)}
+                className="px-2.5 py-1.5 rounded-lg bg-[#d4af37] text-[#051a0f] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span>کمنٹ</span>
               </button>
               <button
                 type="button"
@@ -559,6 +602,24 @@ export const NewsUpdatesView: React.FC<Props> = ({
             )}
           </div>
         </div>
+      )}
+
+      {commentingPoster && (
+        <CommentsModal
+          isOpen={Boolean(commentingPoster)}
+          onClose={() => setCommentingPoster(null)}
+          targetId={makeCommentTargetId(
+            'poster',
+            commentingPoster.collectionId
+              ? `${commentingPoster.collectionId}__${commentingPoster.filename}`
+              : commentingPoster.id
+          )}
+          targetType="poster"
+          targetTitle={commentingPoster.title}
+          isDark={isDark}
+          lang={lang}
+          onNotify={onNotify}
+        />
       )}
     </div>
   );

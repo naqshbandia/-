@@ -1,4 +1,5 @@
 import { KHANQAH_THEME_HTML_URL } from '../data/appConfig';
+import { applyBrandKitTokens } from '../brand/brandKit';
 
 export interface IslamicThemePalette {
   id: string;
@@ -313,6 +314,7 @@ export function applyIslamicThemeToDocument(
   isDark: boolean
 ): void {
   if (typeof document === 'undefined') return;
+  applyBrandKitTokens();
   const root = document.documentElement;
   root.style.setProperty('--kdf-light-bg', palette.lightBg);
   root.style.setProperty('--kdf-light-surface', palette.lightSurface);

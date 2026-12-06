@@ -19,6 +19,8 @@ import {
   downloadAllBannuMonthsPdf,
   shareAllBannuMonthsPdfOnWhatsApp,
 } from '../utils/bannuPdfExporter';
+import { CommentsBox } from './CommentsBox';
+import { makeCommentTargetId } from '../utils/commentsService';
 
 interface Props {
   isOpen: boolean;
@@ -563,6 +565,14 @@ export const BannuTimetableModal: React.FC<Props> = ({
               </div>
             </div>
           </div>
+
+          <CommentsBox
+            targetId={makeCommentTargetId('prayer_timings', 'bannu_permanent_chart')}
+            targetType="prayer_timings"
+            targetTitle="بنوں و مضافات — دائمی نقشہ اوقاتِ نماز"
+            isDark={false}
+            onNotify={showModalNotice}
+          />
         </div>
       </div>
     </div>

@@ -9,6 +9,8 @@ import {
 import { OFFICIAL_APK_URL } from '../data/appConfig';
 import { setPrayerBeepEnabled } from '../utils/prayerBeep';
 import { BaseModal } from './Modals';
+import { CommentsBox } from './CommentsBox';
+import { makeCommentTargetId } from '../utils/commentsService';
 import {
   AppLanguage,
   DEFAULT_LANGUAGE,
@@ -452,6 +454,16 @@ export const AutoSilentModal: React.FC<Props> = ({
             <span>دوستوں کے ساتھ ایپ شیئر کریں</span>
           </button>
         </div>
+
+        {/* PUBLIC COMMENTS ON AUTO-SILENT MODE */}
+        <CommentsBox
+          targetId={makeCommentTargetId('auto_silent', 'auto_silent_mode')}
+          targetType="auto_silent"
+          targetTitle="نماز آٹو سائلنٹ موڈ (Do Not Disturb)"
+          isDark={isDark}
+          lang={lang}
+          onNotify={onNotify}
+        />
       </div>
 
       {/* REASSURING AUTO-SILENT CONFIRMATION POPUP */}
