@@ -1,13 +1,16 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Play, Pause, Volume2, VolumeX, Download, X, Loader2, Share2 } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Download, X, Loader2, Share2, CheckCircle2 } from 'lucide-react';
 import { BayanItem } from '../data/bayanatData';
 import { downloadSingleBayan, subscribeToDownloads } from '../utils/downloadHelper';
 import { shareBayanOnWhatsApp } from '../utils/archiveService';
+import { resolvePlayableAudioUrl } from '../utils/offlineManager';
 import {
   AppLanguage,
   DEFAULT_LANGUAGE,
   UI_STRINGS,
   getDir,
+  getAppExtraStrings,
+  pickLocalizedText,
 } from '../data/translations';
 
 interface Props {
@@ -26,6 +29,7 @@ export const AudioPlayerBar: React.FC<Props> = ({
   lang = DEFAULT_LANGUAGE,
 }) => {
   const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
   const dir = getDir(lang);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -33,6 +37,7 @@ export const AudioPlayerBar: React.FC<Props> = ({
   const [duration, setDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
+  const [isPlayingOffline, setIsPlayingOffline] = useState(false);
   const [activeDownloadIds, setActiveDownloadIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -41,13 +46,26 @@ export const AudioPlayerBar: React.FC<Props> = ({
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     if (currentBayan && audioRef.current) {
-      audioRef.current.src = currentBayan.audioUrl;
-      audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+      resolvePlayableAudioUrl(currentBayan.audioUrl).then(({ src, isOfflineCached }) => {
+        if (cancelled || !audioRef.current) return;
+        setIsPlayingOffline(isOfflineCached);
+        audioRef.current.src = src;
+        audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+      });
+    } else {
+      setIsPlayingOffline(false);
     }
+    return () => {
+      cancelled = true;
+    };
   }, [currentBayan]);
 
   if (!currentBayan) return null;
+
+  const displayTitle = pickLocalizedText(lang, currentBayan.urduTitle, currentBayan.title);
+  const displayCollection = pickLocalizedText(lang, currentBayan.collectionUrdu, currentBayan.collectionTitle);
 
   const togglePlay = () => {
     if (!audioRef.current) return;
@@ -93,9 +111,14 @@ export const AudioPlayerBar: React.FC<Props> = ({
   };
 
   const handleDownload = () => {
-    downloadSingleBayan(currentBayan, (msg) => {
-      if (onNotify) onNotify(msg);
-    });
+    downloadSingleBayan(
+      currentBayan,
+      (msg) => {
+        if (onNotify) onNotify(msg);
+      },
+      undefined,
+      lang
+    );
   };
 
   const formatTime = (secs: number) => {
@@ -107,10 +130,10 @@ export const AudioPlayerBar: React.FC<Props> = ({
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-40 border-t-2 border-[#b08d43] shadow-2xl p-2 sm:p-3 transition-colors ${
+      className={`fixed bottom-0 left-0 right-0 z-40 border-t-2 border-[#F5B942] shadow-2xl p-2 sm:p-3 transition-colors ${
         isDark
-          ? 'bg-gradient-to-t from-[#1b120a] to-[#2d1e13] text-amber-100'
-          : 'bg-gradient-to-t from-[#f5eedc] to-[#fcf9f2] text-[#3d2e21]'
+          ? 'bg-gradient-to-t from-[#03150c] to-[#0c2317] text-[#f0faf4]'
+          : 'bg-gradient-to-t from-[#e2f2e9] to-[#f0faf4] text-[#064326]'
       }`}
       dir={dir}
     >
@@ -129,17 +152,25 @@ export const AudioPlayerBar: React.FC<Props> = ({
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <button
               onClick={togglePlay}
-              className="w-9 h-9 rounded-full bg-gradient-to-br from-[#b08d43] to-[#8c6d2b] hover:from-[#c29c4c] hover:to-[#9f7d33] text-white flex items-center justify-center shadow-md shrink-0 active:scale-95 transition-all"
+              className="w-9 h-9 rounded-full bg-gradient-to-br from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] flex items-center justify-center shadow-md shrink-0 active:scale-95 transition-all cursor-pointer"
             >
-              {isPlaying ? <Pause className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 fill-white ml-0.5" />}
+              {isPlaying ? <Pause className="w-4 h-4 fill-[#09150f]" /> : <Play className="w-4 h-4 fill-[#09150f] ml-0.5" />}
             </button>
 
             <div className="min-w-0 flex-1">
-              <h4 className="text-sm sm:text-base font-bold font-lalezar truncate leading-tight">
-                {currentBayan.urduTitle || currentBayan.title}
-              </h4>
-              <p className="text-[11px] font-lalezar text-[#b08d43] truncate">
-                {currentBayan.collectionUrdu}
+              <div className="flex items-center gap-1.5">
+                <h4 className="text-sm sm:text-base font-bold font-lalezar truncate leading-tight">
+                  {displayTitle}
+                </h4>
+                {isPlayingOffline && (
+                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[9px] font-bold shrink-0">
+                    <CheckCircle2 className="w-2.5 h-2.5" />
+                    <span>{ex.offlineActiveBadge}</span>
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] font-lalezar text-[#C49A45] dark:text-[#F5B942] truncate">
+                {displayCollection}
               </p>
             </div>
           </div>
@@ -148,16 +179,16 @@ export const AudioPlayerBar: React.FC<Props> = ({
           <div className="flex items-center gap-1.5 shrink-0" dir="ltr">
             <button
               onClick={toggleSpeed}
-              className="px-2 py-0.5 rounded bg-[#b08d43]/20 text-[#b08d43] text-[10px] font-mono border border-[#b08d43]/40"
-              title="رفتار تبدیل کریں"
+              className="px-2 py-0.5 rounded bg-[#C49A45]/20 text-[#C49A45] dark:text-[#F5B942] text-[10px] font-dm font-bold border border-[#C49A45]/50 cursor-pointer"
+              title={ex.audioSpeedTooltip}
             >
               {playbackRate}x
             </button>
 
             <button
               onClick={toggleMute}
-              className="p-1.5 rounded text-amber-500 hover:text-[#b08d43]"
-              title={isMuted ? 'آواز کھولیں' : 'میوٹ کریں'}
+              className="p-1.5 rounded text-[#C49A45] hover:text-[#F5B942] cursor-pointer"
+              title={isMuted ? ex.audioUnmuteTooltip : ex.audioMuteTooltip}
             >
               {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
@@ -166,9 +197,9 @@ export const AudioPlayerBar: React.FC<Props> = ({
             <button
               onClick={handleDownload}
               disabled={activeDownloadIds.has(currentBayan.id)}
-              className={`px-2.5 py-1 text-white font-lalezar text-xs rounded-md shadow flex items-center gap-1 transition-all active:scale-95 cursor-pointer ${
+              className={`px-2.5 py-1 text-white font-lalezar text-xs rounded-md shadow flex items-center gap-1 transition-all active:scale-95 cursor-pointer border border-[#C49A45]/60 ${
                 activeDownloadIds.has(currentBayan.id)
-                  ? 'bg-amber-600 cursor-wait opacity-90'
+                  ? 'bg-[#C49A45] text-[#09150f] cursor-wait opacity-90'
                   : 'bg-[#064326] hover:bg-[#095c34]'
               }`}
               title={t.downloadLabel}
@@ -207,7 +238,7 @@ export const AudioPlayerBar: React.FC<Props> = ({
         </div>
 
         {/* Seek Bar and Timers */}
-        <div className="flex items-center gap-2 text-[10px] text-gray-400 font-mono" dir="ltr">
+        <div className="flex items-center gap-2 text-[10px] opacity-75 font-dm" dir="ltr">
           <span>{formatTime(currentTime)}</span>
           <input
             type="range"
@@ -215,7 +246,7 @@ export const AudioPlayerBar: React.FC<Props> = ({
             max={duration || 100}
             value={currentTime}
             onChange={handleSeek}
-            className="flex-1 h-1.5 bg-[#b08d43]/30 rounded-lg appearance-none cursor-pointer accent-[#b08d43]"
+            className="flex-1 h-1.5 bg-[#C49A45]/35 rounded-lg appearance-none cursor-pointer accent-[#F5B942]"
           />
           <span>{formatTime(duration)}</span>
         </div>

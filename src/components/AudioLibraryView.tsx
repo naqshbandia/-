@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { ArrowRight, ChevronDown, ChevronUp, FolderOpen, Layers } from 'lucide-react';
 import { BayanItem } from '../data/bayanatData';
 import {
   ARCHIVE_COLLECTIONS,
@@ -8,9 +9,18 @@ import {
   FallbackFolderTrack,
   generateFolderWidgetHtml,
 } from '../utils/folderHtmlGenerator';
-import { AppLanguage, DEFAULT_LANGUAGE, getDir } from '../data/translations';
+import {
+  AppLanguage,
+  DEFAULT_LANGUAGE,
+  UI_STRINGS,
+  getAppExtraStrings,
+  getDir,
+  pickLocalizedText,
+} from '../data/translations';
 import { CommentsBox, CommentsModal } from './CommentsBox';
 import { makeCommentTargetId } from '../utils/commentsService';
+import { PcFolderIcon } from './FolderArtworkIcons';
+import { ScrollRevealItem } from './ScrollRevealItem';
 
 interface Props {
   onPlayAudio?: (bayan: BayanItem) => void;
@@ -18,6 +28,7 @@ interface Props {
   onNotify?: (message: string) => void;
   onNavigateUrl?: (url: string) => void;
   onSwitchToWebView?: () => void;
+  onGoHome?: () => void;
   isDark: boolean;
   currentPlayingBayanId?: string | null;
   bayanatList?: BayanItem[];
@@ -40,6 +51,7 @@ interface FolderHtmlFrameProps {
   registerIframeRef: (folderId: string, el: HTMLIFrameElement | null) => void;
   iframeHeight: number;
   fallbackTracks: FallbackFolderTrack[];
+  lang: AppLanguage;
 }
 
 const FolderHtmlWidgetFrame: React.FC<FolderHtmlFrameProps> = ({
@@ -48,7 +60,10 @@ const FolderHtmlWidgetFrame: React.FC<FolderHtmlFrameProps> = ({
   registerIframeRef,
   iframeHeight,
   fallbackTracks,
+  lang,
 }) => {
+  const t = UI_STRINGS[lang];
+  const displayFolderTitle = pickLocalizedText(lang, folder.urdu, folder.title);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [shouldRenderFrame, setShouldRenderFrame] = useState<boolean>(isSingleFocus);
 
@@ -76,12 +91,12 @@ const FolderHtmlWidgetFrame: React.FC<FolderHtmlFrameProps> = ({
     if (!shouldRenderFrame) return '';
     return generateFolderWidgetHtml({
       archiveId: folder.id,
-      title: folder.urdu,
+      title: displayFolderTitle,
       itemsPerPage: isSingleFocus ? 10 : 6,
       embedId: folder.id,
       fallbackTracks,
     });
-  }, [folder.id, folder.urdu, isSingleFocus, shouldRenderFrame, fallbackTracks]);
+  }, [folder.id, displayFolderTitle, isSingleFocus, shouldRenderFrame, fallbackTracks]);
 
   const setRef = useCallback(
     (el: HTMLIFrameElement | null) => {
@@ -96,7 +111,7 @@ const FolderHtmlWidgetFrame: React.FC<FolderHtmlFrameProps> = ({
         <iframe
           ref={setRef}
           srcDoc={srcDocHtml}
-          title={folder.urdu}
+          title={displayFolderTitle}
           scrolling="no"
           sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
           className="w-full border-0 block bg-transparent overflow-hidden transition-[height] duration-200"
@@ -104,14 +119,14 @@ const FolderHtmlWidgetFrame: React.FC<FolderHtmlFrameProps> = ({
         />
       ) : (
         <div
-          className="w-full rounded-[16px] border-2 border-[#d4af37] bg-[#fffdf8] dark:bg-[#0b1f14] overflow-hidden shadow-sm"
+          className="w-full rounded-[16px] border-2 border-[#C49A45] bg-[#f0faf4] dark:bg-[#0c2317] overflow-hidden shadow-md"
           style={{ minHeight: '220px' }}
         >
-          <div className="bg-gradient-to-l from-[#004d00] via-[#007300] to-[#004d00] text-white px-4 py-2.5 border-b-[3px] border-[#d4af37] text-center text-sm font-bold">
-            {folder.urdu}
+          <div className="bg-gradient-to-l from-[#09150f] via-[#064326] to-[#09150f] text-[#F5B942] px-4 py-2.5 border-b-[3px] border-[#F5B942] text-center text-sm font-bold">
+            {displayFolderTitle}
           </div>
-          <div className="py-12 text-center text-xs opacity-70">
-            بیانات لوڈ ہو رہے ہیں...
+          <div className="py-12 text-center text-xs text-[#064326] dark:text-[#f0faf4]/80">
+            {t.loadingLabel}
           </div>
         </div>
       )}
@@ -122,14 +137,18 @@ const FolderHtmlWidgetFrame: React.FC<FolderHtmlFrameProps> = ({
 export const AudioLibraryView: React.FC<Props> = ({
   onPauseFloatingAudio,
   onNotify,
+  onGoHome,
   isDark,
   bayanatList = [],
   archiveFolders,
   initialFolderId = 'all',
   lang = DEFAULT_LANGUAGE,
 }) => {
+  const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
   const dir = getDir(lang);
   const [selectedFolderId, setSelectedFolderId] = useState<string>(initialFolderId);
+  const [collapsedFolders, setCollapsedFolders] = useState<Record<string, boolean>>({});
 
   const iframeRefs = useRef<Map<string, HTMLIFrameElement>>(new Map());
   const [iframeHeights, setIframeHeights] = useState<Record<string, number>>({});
@@ -186,7 +205,7 @@ export const AudioLibraryView: React.FC<Props> = ({
             targetTitle:
               typeof data.itemTitle === 'string' && data.itemTitle.trim()
                 ? data.itemTitle.trim()
-                : 'آڈیو بیان',
+                : ex.dlBayanLabel,
           });
         }
       }
@@ -286,31 +305,131 @@ export const AudioLibraryView: React.FC<Props> = ({
     return folderGroups.filter((f) => f.id === selectedFolderId);
   }, [folderGroups, selectedFolderId]);
 
+  const toggleCollapse = (folderId: string) => {
+    setCollapsedFolders((prev) => ({
+      ...prev,
+      [folderId]: !prev[folderId],
+    }));
+  };
+
   return (
     <div
       className="kdf-app-canvas flex-1 w-full h-full flex flex-col overflow-y-auto select-none transition-colors duration-200 font-modern"
       dir={dir}
     >
-      <div className="w-full max-w-md mx-auto px-3 py-3 space-y-5 pb-10">
-        {displayedFolders.map((folder) => (
-          <div key={folder.id} className="space-y-2">
-            <FolderHtmlWidgetFrame
-              folder={folder}
-              isSingleFocus={displayedFolders.length === 1}
-              registerIframeRef={registerIframeRef}
-              iframeHeight={iframeHeights[folder.id] || 420}
-              fallbackTracks={tracksByFolder.get(folder.id) || []}
-            />
-            <CommentsBox
-              targetId={makeCommentTargetId('audio_folder', folder.id)}
-              targetType="audio_folder"
-              targetTitle={folder.urdu}
-              isDark={isDark}
-              lang={lang}
-              onNotify={onNotify}
-            />
+      <div className="w-full max-w-md sm:max-w-xl mx-auto px-3 sm:px-4 py-3 space-y-4 pb-24">
+        {/* Royal Charcoal & Gold Audio Library Banner */}
+        <section className="relative rounded-2xl p-[2px] bg-gradient-to-r from-[#C49A45] via-[#F5B942] to-[#C49A45] shadow-md">
+          <div className="rounded-[14px] bg-gradient-to-l from-[#09150f] via-[#064326] to-[#09150f] text-white px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {onGoHome && (
+                <button
+                  type="button"
+                  onClick={onGoHome}
+                  className="w-9 h-9 rounded-xl bg-white/10 hover:bg-[#F5B942]/20 border border-[#C49A45]/75 text-[#F5B942] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                  title={t.drawerItemHome}
+                >
+                  <ArrowRight className={`w-4 h-4 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+                </button>
+              )}
+
+              <div className="shrink-0">
+                <PcFolderIcon variant="primary" className="w-10 h-10" />
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-sm sm:text-base font-extrabold text-[#F5B942] truncate">
+                    {t.audioLibraryTitle}
+                  </h1>
+                  <span className="px-2 py-0.5 rounded-full bg-black/35 border border-[#C49A45]/80 text-[#f0faf4] text-[10px] font-bold tabular-nums font-dm">
+                    {folderGroups.length} {ex.searchFilterFolders} · {bayanatList.length}
+                  </span>
+                </div>
+                <p className="text-[10.5px] text-[#f0faf4]/80 truncate">
+                  {ex.dashboardAllFoldersSub}
+                </p>
+              </div>
+            </div>
+
+            {selectedFolderId !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setSelectedFolderId('all')}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] text-[11px] font-extrabold shadow-xs cursor-pointer transition-all active:scale-95 shrink-0"
+              >
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                <span>{ex.searchFilterFolders} ({folderGroups.length})</span>
+              </button>
+            )}
           </div>
-        ))}
+        </section>
+
+        {displayedFolders.map((folder, idx) => {
+          const isCollapsed = Boolean(collapsedFolders[folder.id]);
+          const isSingle = displayedFolders.length === 1;
+          const folderTitle = pickLocalizedText(lang, folder.urdu, folder.title);
+
+          return (
+            <ScrollRevealItem key={folder.id} index={idx}>
+              <div
+                className={`rounded-2xl border-2 overflow-hidden transition-all duration-300 ${
+                  isDark
+                    ? 'bg-[#0c2317] border-[#C49A45]/60 shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)]'
+                    : 'bg-[#f0faf4] border-[#C49A45]/75 shadow-[0_10px_24px_-12px_rgba(69,48,34,0.22)]'
+                }`}
+              >
+                {/* Premium Folder Toggle Strip */}
+                <button
+                  type="button"
+                  onClick={() => toggleCollapse(folder.id)}
+                  className="w-full px-3 py-2 bg-gradient-to-l from-[#09150f] via-[#064326] to-[#09150f] text-white border-b border-[#F5B942]/50 flex items-center justify-between gap-2 cursor-pointer transition-colors hover:brightness-110"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <PcFolderIcon variant="archive" className="w-8 h-8 shrink-0" />
+                    <div className="min-w-0 text-start">
+                      <div className="text-xs sm:text-sm font-extrabold text-[#F5B942] truncate">
+                        {folderTitle}
+                      </div>
+                      <div className="text-[10px] text-[#f0faf4]/75 font-dm tabular-nums flex items-center gap-1.5">
+                        <FolderOpen className="w-3 h-3 text-[#F4A944] shrink-0" />
+                        <span>
+                          {folder.count > 0
+                            ? `${folder.count} ${ex.dashboardFolderTracksCount}`
+                            : ex.searchFilterBayanat}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <span className="w-7 h-7 rounded-lg bg-white/10 border border-[#C49A45]/60 text-[#F5B942] flex items-center justify-center shrink-0">
+                    {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                  </span>
+                </button>
+
+                {!isCollapsed && (
+                  <div className="p-2 sm:p-2.5 space-y-2.5 kdf-view-slide-up">
+                    <FolderHtmlWidgetFrame
+                      folder={folder}
+                      isSingleFocus={isSingle}
+                      registerIframeRef={registerIframeRef}
+                      iframeHeight={iframeHeights[folder.id] || 420}
+                      fallbackTracks={tracksByFolder.get(folder.id) || []}
+                      lang={lang}
+                    />
+                    <CommentsBox
+                      targetId={makeCommentTargetId('audio_folder', folder.id)}
+                      targetType="audio_folder"
+                      targetTitle={folderTitle}
+                      isDark={isDark}
+                      lang={lang}
+                      onNotify={onNotify}
+                    />
+                  </div>
+                )}
+              </div>
+            </ScrollRevealItem>
+          );
+        })}
       </div>
 
       {commentTarget && (

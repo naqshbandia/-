@@ -34,12 +34,26 @@ import {
   submitUserRegistration,
 } from '../utils/installStatsService';
 
+import {
+  AppLanguage,
+  DEFAULT_LANGUAGE,
+  UI_STRINGS,
+  getDir,
+} from '../data/translations';
+
 interface CompactSignInBarProps {
   isDark: boolean;
   onNotify: (msg: string) => void;
+  lang?: AppLanguage;
 }
 
-export const CompactSignInBar: React.FC<CompactSignInBarProps> = ({ isDark, onNotify }) => {
+export const CompactSignInBar: React.FC<CompactSignInBarProps> = ({
+  isDark,
+  onNotify,
+  lang = DEFAULT_LANGUAGE,
+}) => {
+  const isUrFamily = lang === 'ur' || lang === 'fa' || lang === 'ps' || lang === 'ar';
+  const dir = getDir(lang);
   const [savedReg, setSavedReg] = useState<UserRegistrationLocal | null>(() =>
     loadSavedUserRegistration()
   );
@@ -63,12 +77,18 @@ export const CompactSignInBar: React.FC<CompactSignInBarProps> = ({ isDark, onNo
       setFullName(saved.fullName);
       setPhoneNumber(saved.phoneNumber);
       setIsEditing(false);
-      onNotify(`✓ آپ کا نام اور نمبر محفوظ ہو گیا ہے، جزاک اللہ خیراً`);
+      onNotify(
+        isUrFamily
+          ? `✓ آپ کا نام اور نمبر محفوظ ہو گیا ہے، جزاک اللہ خیراً`
+          : `✓ Name and phone saved, JazakAllah Khair`
+      );
     } catch (err) {
       const message =
         err instanceof Error && !err.message.startsWith('{')
           ? err.message
-          : 'محفوظ کرنے میں دشواری ہوئی، براہ کرم دوبارہ کوشش کریں۔';
+          : isUrFamily
+            ? 'محفوظ کرنے میں دشواری ہوئی، براہ کرم دوبارہ کوشش کریں۔'
+            : 'Could not save details. Please try again.';
       setErrorMsg(message);
     } finally {
       setIsSubmitting(false);
@@ -78,17 +98,19 @@ export const CompactSignInBar: React.FC<CompactSignInBarProps> = ({ isDark, onNo
   if (savedReg && !isEditing) {
     return (
       <section
-        aria-label="رجسٹریشن مکمل"
-        className={`rounded-2xl border-2 border-[#d4af37]/80 px-3 py-1.5 shadow-sm flex items-center justify-between gap-2 transition-colors ${
+        dir={dir}
+        aria-label={isUrFamily ? 'رجسٹریشن مکمل' : 'Registration Complete'}
+        className={`rounded-2xl border-2 border-[#C49A45]/85 px-3 py-1.5 shadow-sm flex items-center justify-between gap-2 transition-colors ${
           isDark
-            ? 'bg-gradient-to-r from-[#072617] via-[#0b3520] to-[#072617] text-emerald-50'
-            : 'bg-gradient-to-r from-[#f7fbf8] via-[#fffdf6] to-[#f7fbf8] text-[#064326]'
+            ? 'bg-gradient-to-r from-[#0c2317] via-[#064326]/85 to-[#0c2317] text-[#f0faf4]'
+            : 'bg-gradient-to-r from-[#f0faf4] via-[#e2f2e9] to-[#f0faf4] text-[#064326]'
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0 text-[11.5px] sm:text-xs font-bold">
-          <CheckCircle2 className="w-4 h-4 text-[#00c97a] shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-[#25D366] shrink-0" />
           <span className="truncate">
-            خوش آمدید، <strong className="font-extrabold">{savedReg.fullName}</strong>
+            {isUrFamily ? 'خوش آمدید، ' : 'Welcome, '}
+            <strong className="font-extrabold text-[#F5B942]">{savedReg.fullName}</strong>
           </span>
           <span
             dir="ltr"
@@ -106,10 +128,10 @@ export const CompactSignInBar: React.FC<CompactSignInBarProps> = ({ isDark, onNo
             setErrorMsg(null);
             setIsEditing(true);
           }}
-          className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#d4af37]/60 bg-[#064326]/10 dark:bg-white/10 hover:bg-[#d4af37]/20 text-[10.5px] font-bold cursor-pointer transition-colors"
+          className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#C49A45]/60 bg-[#064326]/15 dark:bg-white/10 hover:bg-[#F5B942]/20 text-[10.5px] font-bold cursor-pointer transition-colors"
         >
-          <Pencil className="w-3 h-3 text-[#b8860b] dark:text-[#d4af37]" />
-          <span>تبدیل</span>
+          <Pencil className="w-3 h-3 text-[#C49A45] dark:text-[#F5B942]" />
+          <span>{isUrFamily ? 'تبدیل' : 'Edit'}</span>
         </button>
       </section>
     );
@@ -117,9 +139,10 @@ export const CompactSignInBar: React.FC<CompactSignInBarProps> = ({ isDark, onNo
 
   return (
     <section
-      aria-label="سائن ان / رجسٹریشن"
-      className={`rounded-2xl border-2 border-[#d4af37]/80 px-2 py-1.5 shadow-sm transition-colors ${
-        isDark ? 'bg-[#0c2317] text-emerald-50' : 'bg-white text-[#064326]'
+      dir={dir}
+      aria-label={isUrFamily ? 'سائن ان / رجسٹریشن' : 'Sign In / Registration'}
+      className={`rounded-2xl border-2 border-[#C49A45]/85 px-2 py-1.5 shadow-sm transition-colors ${
+        isDark ? 'bg-[#0c2317] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#064326]'
       }`}
     >
       <form onSubmit={handleSubmit} className="flex items-center gap-1.5 w-full min-w-0">
@@ -127,14 +150,14 @@ export const CompactSignInBar: React.FC<CompactSignInBarProps> = ({ isDark, onNo
           type="text"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          placeholder="نام لکھیں"
-          aria-label="نام"
+          placeholder={isUrFamily ? 'نام لکھیں' : 'Full Name'}
+          aria-label={isUrFamily ? 'نام' : 'Name'}
           maxLength={60}
           required
           className={`min-w-0 flex-1 h-8 px-2 rounded-xl border text-[11.5px] sm:text-xs font-semibold outline-none transition-colors ${
             isDark
-              ? 'bg-[#071910] border-[#d4af37]/40 text-white placeholder:text-emerald-200/50 focus:border-[#d4af37]'
-              : 'bg-[#f6faf7] border-emerald-900/20 text-[#064326] placeholder:text-emerald-950/45 focus:border-[#d4af37]'
+              ? 'bg-[#09150f] border-[#C49A45]/45 text-[#f0faf4] placeholder:text-[#f0faf4]/45 focus:border-[#F5B942]'
+              : 'bg-white border-[#C49A45]/35 text-[#09150f] placeholder:text-[#064326]/45 focus:border-[#F5B942]'
           }`}
         />
 
@@ -145,27 +168,27 @@ export const CompactSignInBar: React.FC<CompactSignInBarProps> = ({ isDark, onNo
           value={phoneNumber}
           onChange={(e) => setPhoneNumber(e.target.value)}
           placeholder="03xx-xxxxxxx"
-          aria-label="موبائل نمبر"
+          aria-label={isUrFamily ? 'موبائل نمبر' : 'Phone Number'}
           maxLength={20}
           required
           className={`min-w-0 flex-[1.08] h-8 px-2 rounded-xl border text-[11.5px] sm:text-xs font-semibold tabular-nums outline-none transition-colors ${
             isDark
-              ? 'bg-[#071910] border-[#d4af37]/40 text-white placeholder:text-emerald-200/50 focus:border-[#d4af37]'
-              : 'bg-[#f6faf7] border-emerald-900/20 text-[#064326] placeholder:text-emerald-950/45 focus:border-[#d4af37]'
+              ? 'bg-[#09150f] border-[#C49A45]/45 text-[#f0faf4] placeholder:text-[#f0faf4]/45 focus:border-[#F5B942]'
+              : 'bg-white border-[#C49A45]/35 text-[#09150f] placeholder:text-[#064326]/45 focus:border-[#F5B942]'
           }`}
         />
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="shrink-0 h-8 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-[#d4af37] via-[#e8c76a] to-[#b8860b] hover:brightness-105 text-[#051a0f] text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1 shadow-xs cursor-pointer active:scale-95 disabled:opacity-60 transition-all"
+          className="shrink-0 h-8 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] hover:brightness-105 text-[#09150f] text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1 shadow-xs cursor-pointer active:scale-95 disabled:opacity-60 transition-all"
         >
           {isSubmitting ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
           ) : (
             <UserCheck className="w-3.5 h-3.5 shrink-0" />
           )}
-          <span>سائن ان</span>
+          <span>{isUrFamily ? 'سائن ان' : 'Sign In'}</span>
         </button>
 
         {savedReg && (
@@ -175,7 +198,7 @@ export const CompactSignInBar: React.FC<CompactSignInBarProps> = ({ isDark, onNo
               setErrorMsg(null);
               setIsEditing(false);
             }}
-            aria-label="منسوخ کریں"
+            aria-label={isUrFamily ? 'منسوخ کریں' : 'Cancel'}
             className="shrink-0 w-7 h-8 rounded-xl border border-current/20 flex items-center justify-center opacity-70 hover:opacity-100 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
@@ -197,6 +220,7 @@ interface AdminRegistryModalProps {
   onClose: () => void;
   isDark: boolean;
   onNotify: (msg: string) => void;
+  lang?: AppLanguage;
 }
 
 function escapeCsvCell(value: string | number | boolean): string {
@@ -206,10 +230,10 @@ function escapeCsvCell(value: string | number | boolean): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-function formatModeUrdu(mode: InstallMode): string {
-  if (mode === 'apk_webview') return 'APK ایپ';
-  if (mode === 'pwa_standalone') return 'PWA انسٹال';
-  return 'ویب براؤزر';
+function formatModeLabel(mode: InstallMode, isUrFamily: boolean): string {
+  if (mode === 'apk_webview') return isUrFamily ? 'APK ایپ' : 'APK App';
+  if (mode === 'pwa_standalone') return isUrFamily ? 'PWA انسٹال' : 'PWA Installed';
+  return isUrFamily ? 'ویب براؤزر' : 'Web Browser';
 }
 
 function formatUrduDateTime(ms: number): string {
@@ -232,7 +256,11 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
   onClose,
   isDark,
   onNotify,
+  lang = DEFAULT_LANGUAGE,
 }) => {
+  const t = UI_STRINGS[lang];
+  const dir = getDir(lang);
+  const isUrFamily = lang === 'ur' || lang === 'fa' || lang === 'ps' || lang === 'ar';
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSessionVerified, setIsSessionVerified] = useState(false);
   const [adminEmailInput, setAdminEmailInput] = useState('');
@@ -450,25 +478,27 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/70 backdrop-blur-xs"
-      dir="rtl"
+      dir={dir}
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-2xl max-h-[88vh] rounded-3xl border-2 border-[#d4af37] shadow-2xl flex flex-col overflow-hidden ${
-          isDark ? 'bg-[#071910] text-emerald-50' : 'bg-[#f8fbf9] text-[#064326]'
+        className={`w-full max-w-2xl max-h-[88vh] rounded-3xl border-2 border-[#C49A45] shadow-2xl flex flex-col overflow-hidden ${
+          isDark ? 'bg-[#09150f] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#09150f]'
         }`}
       >
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-[#063B2E] via-[#094d3c] to-[#063B2E] text-white px-4 py-3 flex items-center justify-between gap-2 border-b border-[#d4af37]/60 shrink-0">
+        <div className="bg-gradient-to-r from-[#064326] via-[#0c2317] to-[#064326] text-[#f0faf4] px-4 py-3 flex items-center justify-between gap-2 border-b border-[#C49A45]/70 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <ShieldCheck className="w-5 h-5 text-[#d4af37] shrink-0" />
+            <ShieldCheck className="w-5 h-5 text-[#F5B942] shrink-0" />
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-extrabold truncate text-[#fef9e7]">
-                ایڈمن پینل: صارفین اور ڈیوائسز لسٹ
+              <h3 className="text-sm sm:text-base font-extrabold truncate text-[#F5B942]">
+                {isUrFamily ? 'ایڈمن پینل: صارفین اور ڈیوائسز لسٹ' : 'Admin Panel: Users & Devices List'}
               </h3>
-              <p className="text-[10px] text-emerald-100/80 truncate">
-                نام، موبائل نمبر، ڈیوائس آئی ڈی اور فعال شماریات
+              <p className="text-[10px] text-[#f0faf4]/80 truncate">
+                {isUrFamily
+                  ? 'نام، موبائل نمبر، ڈیوائس آئی ڈی اور فعال شماریات'
+                  : 'Names, phone numbers, device IDs & active statistics'}
               </p>
             </div>
           </div>
@@ -478,8 +508,8 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
               <button
                 type="button"
                 onClick={handleAdminSignOut}
-                title="لاگ آؤٹ"
-                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 cursor-pointer"
+                title={isUrFamily ? 'لاگ آؤٹ' : 'Sign Out'}
+                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#F5B942] cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -487,7 +517,7 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="بند کریں"
+              aria-label={t.closeBtn}
               className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -499,18 +529,22 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
         <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3">
           {checkingAuth ? (
             <div className="py-12 flex flex-col items-center justify-center gap-2 opacity-80">
-              <Loader2 className="w-6 h-6 animate-spin text-[#d4af37]" />
-              <span className="text-xs font-bold">تصدیق چیک کی جا رہی ہے...</span>
+              <Loader2 className="w-6 h-6 animate-spin text-[#F5B942]" />
+              <span className="text-xs font-bold">{t.loadingLabel}</span>
             </div>
           ) : !isAdmin || !isSessionVerified ? (
             <div className="py-7 px-3 sm:px-6 text-center space-y-4">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#064326]/15 dark:bg-[#d4af37]/15 border border-[#d4af37]/50 flex items-center justify-center">
-                <Lock className="w-7 h-7 text-[#d4af37]" />
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#064326]/15 dark:bg-[#F5B942]/15 border border-[#C49A45]/60 flex items-center justify-center">
+                <Lock className="w-7 h-7 text-[#F5B942]" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm font-extrabold">صرف مقررہ ایڈمن کے لیے مقفل پینل</h4>
+                <h4 className="text-sm font-extrabold">
+                  {isUrFamily ? 'صرف مقررہ ایڈمن کے لیے مقفل پینل' : 'Locked Admin Panel'}
+                </h4>
                 <p className="text-xs opacity-80 max-w-md mx-auto leading-relaxed">
-                  یہ پینل اندرونی طور پر صرف مقررہ خفیہ ایڈمن جی میل اور گوگل اکاؤنٹ تصدیق سے مقفل ہے۔ کی بورڈ آٹو فل بند کر دیا گیا ہے تاکہ جی میل ظاہر نہ ہو؛ دوسرے موبائل پر جی میل درج کرنے کی صورت میں بھی گوگل پاس ورڈ اور 2-Step تصدیق کے بغیر پینل نہیں کھلے گا۔
+                  {isUrFamily
+                    ? 'یہ پینل اندرونی طور پر صرف مقررہ خفیہ ایڈمن جی میل اور گوگل اکاؤنٹ تصدیق سے مقفل ہے۔ کی بورڈ آٹو فل بند کر دیا گیا ہے تاکہ جی میل ظاہر نہ ہو؛ دوسرے موبائل پر جی میل درج کرنے کی صورت میں بھی گوگل پاس ورڈ اور 2-Step تصدیق کے بغیر پینل نہیں کھلے گا۔'
+                    : 'This panel is internally locked to the authorized secret admin Gmail & Google Account verification. Keyboard autofill is disabled; Google sign-in verification is required.'}
                 </p>
               </div>
 
@@ -534,20 +568,20 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                       setAdminEmailInput(e.target.value);
                       if (errorMsg) setErrorMsg(null);
                     }}
-                    placeholder="خفیہ ایڈمن جی میل ٹائپ کریں..."
-                    aria-label="ایڈمن جی میل"
+                    placeholder={isUrFamily ? 'خفیہ ایڈمن جی میل ٹائپ کریں...' : 'Type authorized admin Gmail...'}
+                    aria-label="Admin Gmail"
                     required
                     className={`w-full h-10 pl-10 pr-3 rounded-xl border text-xs sm:text-sm font-semibold outline-none ${
                       isDark
-                        ? 'bg-[#0e2318] border-[#d4af37]/45 text-white placeholder:text-emerald-200/45 focus:border-[#d4af37]'
-                        : 'bg-white border-emerald-900/20 text-[#064326] placeholder:text-emerald-950/40 focus:border-[#d4af37]'
+                        ? 'bg-[#09150f] border-[#C49A45]/50 text-[#f0faf4] placeholder:text-[#f0faf4]/40 focus:border-[#F5B942]'
+                        : 'bg-white border-[#C49A45]/35 text-[#064326] placeholder:text-[#064326]/40 focus:border-[#F5B942]'
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowAdminEmail((s) => !s)}
                     className="absolute left-2.5 top-1/2 -translate-y-1/2 opacity-65 hover:opacity-100 cursor-pointer"
-                    aria-label="جی میل دکھائیں / چھپائیں"
+                    aria-label="Show / Hide"
                   >
                     {showAdminEmail ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -562,14 +596,14 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSigningIn}
-                  className="w-full py-2.5 px-5 rounded-2xl bg-gradient-to-r from-[#d4af37] to-[#b8860b] text-[#051a0f] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-95 disabled:opacity-60"
+                  className="w-full py-2.5 px-5 rounded-2xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] text-[#09150f] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-95 disabled:opacity-60"
                 >
                   {isSigningIn ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <ShieldCheck className="w-4 h-4" />
                   )}
-                  <span>جی میل تصدیق و گوگل سائن ان کریں</span>
+                  <span>{isUrFamily ? 'جی میل تصدیق و گوگل سائن ان کریں' : 'Verify Gmail & Sign In'}</span>
                 </button>
               </form>
             </div>
@@ -580,43 +614,51 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                   <div
                     className={`rounded-2xl p-2.5 border ${
-                      isDark ? 'bg-[#0e2318] border-[#d4af37]/30' : 'bg-white border-emerald-900/10'
+                      isDark ? 'bg-[#0c2317] border-[#C49A45]/35' : 'bg-white border-[#C49A45]/25'
                     }`}
                   >
-                    <div className="text-lg font-extrabold tabular-nums text-[#064326] dark:text-[#d4af37]">
+                    <div className="text-lg font-extrabold tabular-nums text-[#064326] dark:text-[#F5B942]">
                       {snapshot.counts.registeredCount}
                     </div>
-                    <div className="text-[10.5px] font-bold opacity-80">رجسٹرڈ نام و نمبر</div>
+                    <div className="text-[10.5px] font-bold opacity-80">
+                      {isUrFamily ? 'رجسٹرڈ نام و نمبر' : 'Registered Users'}
+                    </div>
                   </div>
                   <div
                     className={`rounded-2xl p-2.5 border ${
-                      isDark ? 'bg-[#0e2318] border-[#d4af37]/30' : 'bg-white border-emerald-900/10'
+                      isDark ? 'bg-[#0c2317] border-[#C49A45]/35' : 'bg-white border-[#C49A45]/25'
                     }`}
                   >
-                    <div className="text-lg font-extrabold tabular-nums text-[#064326] dark:text-[#00ff99]">
+                    <div className="text-lg font-extrabold tabular-nums text-[#064326] dark:text-[#F4A944]">
                       {snapshot.counts.installedCount}
                     </div>
-                    <div className="text-[10.5px] font-bold opacity-80">انسٹال شدہ ڈیوائسز</div>
+                    <div className="text-[10.5px] font-bold opacity-80">
+                      {isUrFamily ? 'انسٹال شدہ ڈیوائسز' : 'Installed Devices'}
+                    </div>
                   </div>
                   <div
                     className={`rounded-2xl p-2.5 border ${
-                      isDark ? 'bg-[#0e2318] border-[#d4af37]/30' : 'bg-white border-emerald-900/10'
+                      isDark ? 'bg-[#0c2317] border-[#C49A45]/35' : 'bg-white border-[#C49A45]/25'
                     }`}
                   >
-                    <div className="text-lg font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                    <div className="text-lg font-extrabold tabular-nums text-[#C49A45] dark:text-[#F5B942]">
                       {snapshot.counts.active7dCount}
                     </div>
-                    <div className="text-[10.5px] font-bold opacity-80">فعال (گزشتہ 7 دن)</div>
+                    <div className="text-[10.5px] font-bold opacity-80">
+                      {isUrFamily ? 'فعال (گزشتہ 7 دن)' : 'Active (7d)'}
+                    </div>
                   </div>
                   <div
                     className={`rounded-2xl p-2.5 border ${
-                      isDark ? 'bg-[#0e2318] border-[#d4af37]/30' : 'bg-white border-emerald-900/10'
+                      isDark ? 'bg-[#0c2317] border-[#C49A45]/35' : 'bg-white border-[#C49A45]/25'
                     }`}
                   >
                     <div className="text-lg font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
                       {snapshot.counts.inactive30dCount}
                     </div>
-                    <div className="text-[10.5px] font-bold opacity-80">غیر فعال (30+ دن)</div>
+                    <div className="text-[10.5px] font-bold opacity-80">
+                      {isUrFamily ? 'غیر فعال (30+ دن)' : 'Inactive (30d+)'}
+                    </div>
                   </div>
                 </div>
               )}
@@ -624,16 +666,16 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
               {/* Search & Action Row */}
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative flex-1 min-w-[180px]">
-                  <Search className="w-3.5 h-3.5 absolute top-1/2 -translate-y-1/2 right-2.5 opacity-60" />
+                  <Search className="w-3.5 h-3.5 absolute top-1/2 -translate-y-1/2 start-2.5 opacity-60" />
                   <input
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="نام، نمبر یا ڈیوائس آئی ڈی تلاش کریں..."
-                    className={`w-full h-9 pr-8 pl-2.5 rounded-xl border text-xs font-semibold outline-none ${
+                    placeholder={isUrFamily ? 'نام، نمبر یا ڈیوائس آئی ڈی تلاش کریں...' : 'Search name, phone or device ID...'}
+                    className={`w-full h-9 ps-8 pe-2.5 rounded-xl border text-xs font-semibold outline-none ${
                       isDark
-                        ? 'bg-[#0e2318] border-[#d4af37]/35 text-white placeholder:text-emerald-200/50'
-                        : 'bg-white border-emerald-900/15 text-[#064326] placeholder:text-emerald-950/45'
+                        ? 'bg-[#09150f] border-[#C49A45]/40 text-[#f0faf4] placeholder:text-[#f0faf4]/45'
+                        : 'bg-white border-[#C49A45]/25 text-[#064326] placeholder:text-[#064326]/45'
                     }`}
                   />
                 </div>
@@ -642,20 +684,20 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                   type="button"
                   onClick={loadSnapshot}
                   disabled={isLoadingData}
-                  className="h-9 px-3 rounded-xl border border-[#d4af37]/50 bg-[#064326]/10 dark:bg-white/10 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="h-9 px-3 rounded-xl border border-[#C49A45]/50 bg-[#064326]/10 dark:bg-white/10 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCw className={`w-3.5 h-3.5 ${isLoadingData ? 'animate-spin' : ''}`} />
-                  <span>تازہ کریں</span>
+                  <span>{t.refreshBtn}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleExportCsv}
                   disabled={!snapshot}
-                  className="h-9 px-3 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b8860b] text-[#051a0f] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="h-9 px-3 rounded-xl bg-gradient-to-r from-[#F5B942] to-[#C49A45] text-[#09150f] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>CSV ڈاؤنلوڈ</span>
+                  <span>{isUrFamily ? 'CSV ڈاؤنلوڈ' : 'Export CSV'}</span>
                 </button>
               </div>
 
@@ -666,26 +708,26 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                   onClick={() => setActiveTab('registrations')}
                   className={`py-2 px-3 rounded-xl text-xs font-extrabold border cursor-pointer transition-all ${
                     activeTab === 'registrations'
-                      ? 'bg-[#064326] text-[#fef08a] border-[#d4af37]'
+                      ? 'bg-[#064326] text-[#F5B942] border-[#F5B942]'
                       : isDark
-                      ? 'bg-[#0e2318] border-[#d4af37]/25 opacity-80'
-                      : 'bg-white border-emerald-900/10 opacity-80'
+                      ? 'bg-[#0c2317] border-[#C49A45]/30 opacity-80'
+                      : 'bg-white border-[#C49A45]/25 opacity-80'
                   }`}
                 >
-                  رجسٹرڈ افراد ({filteredRegistrations.length})
+                  {isUrFamily ? 'رجسٹرڈ افراد' : 'Registered'} ({filteredRegistrations.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('devices')}
                   className={`py-2 px-3 rounded-xl text-xs font-extrabold border cursor-pointer transition-all ${
                     activeTab === 'devices'
-                      ? 'bg-[#064326] text-[#fef08a] border-[#d4af37]'
+                      ? 'bg-[#064326] text-[#F5B942] border-[#F5B942]'
                       : isDark
-                      ? 'bg-[#0e2318] border-[#d4af37]/25 opacity-80'
-                      : 'bg-white border-emerald-900/10 opacity-80'
+                      ? 'bg-[#0c2317] border-[#C49A45]/30 opacity-80'
+                      : 'bg-white border-[#C49A45]/25 opacity-80'
                   }`}
                 >
-                  تمام ڈیوائسز ({filteredDevices.length})
+                  {isUrFamily ? 'تمام ڈیوائسز' : 'All Devices'} ({filteredDevices.length})
                 </button>
               </div>
 
@@ -695,13 +737,13 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
 
               {isLoadingData && !snapshot ? (
                 <div className="py-10 flex items-center justify-center gap-2 opacity-80">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#d4af37]" />
-                  <span className="text-xs font-bold">فہرست لوڈ ہو رہی ہے...</span>
+                  <Loader2 className="w-5 h-5 animate-spin text-[#F5B942]" />
+                  <span className="text-xs font-bold">{t.loadingLabel}</span>
                 </div>
               ) : activeTab === 'registrations' ? (
                 filteredRegistrations.length === 0 ? (
                   <div className="py-8 text-center text-xs opacity-75 font-semibold">
-                    ابھی تک کوئی نام اور موبائل نمبر رجسٹر نہیں ہوا۔
+                    {isUrFamily ? 'ابھی تک کوئی نام اور موبائل نمبر رجسٹر نہیں ہوا۔' : 'No registered users yet.'}
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -710,22 +752,22 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                         key={reg.deviceId}
                         className={`rounded-2xl border p-3 flex items-start justify-between gap-2 ${
                           isDark
-                            ? 'bg-[#0e2318] border-[#d4af37]/25'
-                            : 'bg-white border-emerald-900/12 shadow-2xs'
+                            ? 'bg-[#0c2317] border-[#C49A45]/35'
+                            : 'bg-white border-[#C49A45]/25 shadow-2xs'
                         }`}
                       >
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs sm:text-sm font-extrabold">{reg.fullName}</span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#064326]/15 dark:bg-[#d4af37]/15 font-bold">
-                              {formatModeUrdu(reg.installMode)}
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#064326]/15 dark:bg-[#F5B942]/15 font-bold">
+                              {formatModeLabel(reg.installMode, isUrFamily)}
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
                             <a
                               href={`tel:${reg.phoneNumber.replace(/\s+/g, '')}`}
                               dir="ltr"
-                              className="inline-flex items-center gap-1 text-[#064326] dark:text-[#00ff99] hover:underline tabular-nums"
+                              className="inline-flex items-center gap-1 text-[#064326] dark:text-[#F5B942] hover:underline tabular-nums"
                             >
                               <Phone className="w-3 h-3" />
                               <span>{reg.phoneNumber}</span>
@@ -735,7 +777,8 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                             </span>
                           </div>
                           <div className="text-[10px] opacity-70">
-                            آخری سرگرمی: <span dir="ltr">{formatUrduDateTime(reg.lastActiveAtMs)}</span>
+                            {isUrFamily ? 'آخری سرگرمی:' : 'Last Active:'}{' '}
+                            <span dir="ltr">{formatUrduDateTime(reg.lastActiveAtMs)}</span>
                           </div>
                         </div>
 
@@ -748,21 +791,21 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                                 onClick={() => handleDeleteReg(reg.deviceId)}
                                 className="px-2 py-1 rounded-lg bg-red-600 text-white text-[10px] font-bold cursor-pointer"
                               >
-                                {deletingId === reg.deviceId ? '...' : 'حذف'}
+                                {deletingId === reg.deviceId ? '...' : isUrFamily ? 'حذف' : 'Delete'}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
                                 className="px-2 py-1 rounded-lg bg-black/10 dark:bg-white/10 text-[10px] font-bold cursor-pointer"
                               >
-                                نہیں
+                                {isUrFamily ? 'نہیں' : 'No'}
                               </button>
                             </div>
                           ) : (
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(reg.deviceId)}
-                              title="حذف کریں"
+                              title={isUrFamily ? 'حذف کریں' : 'Delete'}
                               className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -775,7 +818,7 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                 )
               ) : filteredDevices.length === 0 ? (
                 <div className="py-8 text-center text-xs opacity-75 font-semibold">
-                  کوئی ڈیوائس ریکارڈ موجود نہیں۔
+                  {isUrFamily ? 'کوئی ڈیوائس ریکارڈ موجود نہیں۔' : 'No device records found.'}
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -788,22 +831,23 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                         key={dev.deviceId}
                         className={`rounded-2xl border p-2.5 flex items-center justify-between gap-2 ${
                           isDark
-                            ? 'bg-[#0e2318] border-[#d4af37]/25'
-                            : 'bg-white border-emerald-900/12 shadow-2xs'
+                            ? 'bg-[#0c2317] border-[#C49A45]/35'
+                            : 'bg-white border-[#C49A45]/25 shadow-2xs'
                         }`}
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
-                            <Smartphone className="w-3.5 h-3.5 text-[#d4af37] shrink-0" />
+                            <Smartphone className="w-3.5 h-3.5 text-[#F5B942] shrink-0" />
                             <span dir="ltr" className="font-mono text-[11px]">
                               {dev.deviceId.slice(0, 18)}…
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#064326]/15 dark:bg-[#d4af37]/15">
-                              {dev.platform.toUpperCase()} · {formatModeUrdu(dev.installMode)}
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#064326]/15 dark:bg-[#F5B942]/15">
+                              {dev.platform.toUpperCase()} · {formatModeLabel(dev.installMode, isUrFamily)}
                             </span>
                           </div>
                           <div className="text-[10px] opacity-70">
-                            آخری سرگرمی: <span dir="ltr">{formatUrduDateTime(dev.lastActiveAtMs)}</span>
+                            {isUrFamily ? 'آخری سرگرمی:' : 'Last Active:'}{' '}
+                            <span dir="ltr">{formatUrduDateTime(dev.lastActiveAtMs)}</span>
                           </div>
                         </div>
 
@@ -811,20 +855,22 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                           <span
                             className={`px-2 py-0.5 rounded-md ${
                               dev.installed
-                                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                                ? 'bg-[#F5B942]/20 text-[#064326] dark:text-[#F5B942]'
                                 : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
                             }`}
                           >
-                            {dev.installed ? 'انسٹال شدہ' : 'صرف ویب'}
+                            {dev.installed
+                              ? isUrFamily ? 'انسٹال شدہ' : 'Installed'
+                              : isUrFamily ? 'صرف ویب' : 'Web Only'}
                           </span>
                           {isRecent && (
-                            <span className="text-[9.5px] text-emerald-600 dark:text-[#00ff99]">
-                              فعال (7 دن)
+                            <span className="text-[9.5px] text-[#C49A45] dark:text-[#F5B942]">
+                              {isUrFamily ? 'فعال (7 دن)' : 'Active (7d)'}
                             </span>
                           )}
                           {isDormant && (
                             <span className="text-[9.5px] text-red-500">
-                              غیر فعال (30+ دن)
+                              {isUrFamily ? 'غیر فعال (30+ دن)' : 'Inactive (30d+)'}
                             </span>
                           )}
                         </div>

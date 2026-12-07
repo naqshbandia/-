@@ -10,6 +10,8 @@ import {
   UI_STRINGS,
   getDir,
   getDonationLabels,
+  getAppExtraStrings,
+  pickLocalizedText,
 } from '../data/translations';
 
 interface ModalProps {
@@ -41,29 +43,29 @@ export const BaseModal: React.FC<ModalProps> = ({
       dir={dir}
     >
       <div
-        className={`border-2 border-[#d4af37] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[94vh] transition-colors ${
+        className={`border-2 border-[#C49A45] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[94vh] transition-colors ${
           dir === 'ltr' ? 'text-left' : 'text-right'
         } ${
-          isDark ? 'bg-[#0c2116] text-emerald-50' : 'bg-white text-[#11261b]'
+          isDark ? 'bg-[#09150f] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#09150f]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div
-          className={`border-b border-[#d4af37]/40 flex items-center justify-between ${
+          className={`border-b border-[#C49A45]/45 flex items-center justify-between ${
             compact ? 'px-3.5 py-2' : 'px-5 py-3.5'
           } ${
-            isDark ? 'bg-[#062e1b]' : 'bg-[#ebf2ee]'
+            isDark ? 'bg-[#0c2317]' : 'bg-[#e2f2e9]'
           }`}
         >
-          <h3 className={`font-bold font-lalezar tracking-wide flex items-center gap-2 text-[#064326] dark:text-[#d4af37] ${
+          <h3 className={`font-bold font-lalezar tracking-wide flex items-center gap-2 text-[#064326] dark:text-[#F5B942] ${
             compact ? 'text-sm sm:text-base' : 'text-lg sm:text-xl'
           }`}>
             {title}
           </h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-[#b08d43] hover:bg-[#d4af37]/20 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-[#C49A45] hover:bg-[#F5B942]/20 transition-colors cursor-pointer"
             title={t.closeBtn}
           >
             <X className="w-5 h-5" />
@@ -77,15 +79,15 @@ export const BaseModal: React.FC<ModalProps> = ({
 
         {/* Modal Footer */}
         <div
-          className={`border-t border-[#d4af37]/30 flex justify-end ${
+          className={`border-t border-[#C49A45]/35 flex justify-end ${
             compact ? 'px-3.5 py-2' : 'px-5 py-3'
           } ${
-            isDark ? 'bg-[#08170f]' : 'bg-[#f4f7f6]'
+            isDark ? 'bg-[#09150f]' : 'bg-[#e2f2e9]/70'
           }`}
         >
           <button
             onClick={onClose}
-            className="px-4 py-1 bg-[#064326] hover:bg-[#095c34] text-white font-lalezar text-xs sm:text-sm rounded-lg shadow-xs border border-[#d4af37]/50 transition-all active:scale-95 cursor-pointer"
+            className="px-4 py-1 bg-[#064326] hover:bg-[#095c34] text-[#F5B942] font-lalezar text-xs sm:text-sm rounded-lg shadow-xs border border-[#C49A45]/60 transition-all active:scale-95 cursor-pointer"
           >
             {t.modalOkClose}
           </button>
@@ -102,25 +104,25 @@ export const IntroKhanqahModal: React.FC<{ isOpen: boolean; onClose: () => void;
     <BaseModal isOpen={isOpen} onClose={onClose} title={t.modalKhanqahTitle} isDark={isDark} lang={lang}>
       <div className="space-y-4 font-lalezar text-base leading-relaxed">
         {/* Royal Luxury Khanqah Crest Showcase */}
-        <div className="relative rounded-2xl p-[2.5px] bg-gradient-to-br from-[#d4af37] via-[#f7e7a9] to-[#9b7420] shadow-[0_14px_30px_-10px_rgba(6,67,38,0.5)]">
+        <div className="relative rounded-2xl p-[2.5px] bg-gradient-to-br from-[#F5B942] via-[#f0faf4] to-[#C49A45] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.6)]">
           <div className={`relative rounded-[14px] overflow-hidden px-4 py-5 text-center ${
             isDark
-              ? 'bg-gradient-to-b from-[#042414] via-[#073a21] to-[#041d10]'
-              : 'bg-gradient-to-b from-[#063c22] via-[#0a4f2d] to-[#052d19]'
+              ? 'bg-gradient-to-b from-[#09150f] via-[#0c2317] to-[#03150c]'
+              : 'bg-gradient-to-b from-[#064326] via-[#064326] to-[#09150f]'
           }`}>
             {/* Subtle top glass sheen & warm radial halo */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(212,175,55,0.22),transparent_68%)]" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f7e7a9]/70 to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(245,185,66,0.22),transparent_68%)]" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f0faf4]/70 to-transparent" />
 
             {/* Ornamental Gold Corner Brackets */}
-            <span className="pointer-events-none absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-[#d4af37]/80 rounded-tr-sm" />
-            <span className="pointer-events-none absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-[#d4af37]/80 rounded-tl-sm" />
-            <span className="pointer-events-none absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-[#d4af37]/80 rounded-br-sm" />
-            <span className="pointer-events-none absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-[#d4af37]/80 rounded-bl-sm" />
+            <span className="pointer-events-none absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-[#F5B942]/80 rounded-tr-sm" />
+            <span className="pointer-events-none absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-[#F5B942]/80 rounded-tl-sm" />
+            <span className="pointer-events-none absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-[#F5B942]/80 rounded-br-sm" />
+            <span className="pointer-events-none absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-[#F5B942]/80 rounded-bl-sm" />
 
             {/* Medallion Logo Frame */}
-            <div className="relative mx-auto w-28 h-28 sm:w-32 sm:h-32 rounded-full p-[3px] bg-gradient-to-br from-[#f7e7a9] via-[#d4af37] to-[#8a6518] shadow-[0_0_28px_rgba(212,175,55,0.38)]">
-              <div className="w-full h-full rounded-full p-1 bg-[#042113] border border-[#f7e7a9]/40">
+            <div className="relative mx-auto w-28 h-28 sm:w-32 sm:h-32 rounded-full p-[3px] bg-gradient-to-br from-[#f0faf4] via-[#F5B942] to-[#C49A45] shadow-[0_0_28px_rgba(245,185,66,0.38)]">
+              <div className="w-full h-full rounded-full p-1 bg-[#09150f] border border-[#f0faf4]/40">
                 <img
                   src={khanqahLuxuryLogoImg}
                   alt={t.appName}
@@ -153,7 +155,7 @@ export const IntroKhanqahModal: React.FC<{ isOpen: boolean; onClose: () => void;
               <strong>خانقاه دارالفلاح</strong> یو ستر دینی، روحانی او اصلاحی مرکز دی چې موخه یې د زړونو تزکیه، د نبوي سنتوﷺ ژوندي کول او د الله رب العزت په یاد زړونه آبادول دي.
             </p>
 
-            <div className={`p-3 rounded-lg border-r-4 border-[#b08d43] space-y-2 text-sm ${isDark ? 'bg-[#18110b]' : 'bg-amber-50'}`}>
+            <div className={`p-3 rounded-lg border-r-4 border-[#b08d43] space-y-2 text-sm ${isDark ? 'bg-[#03150c]' : 'bg-amber-50'}`}>
               <h4 className="text-amber-500 font-bold flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#b08d43]" />
                 مهم فعالیتونه او څانګې:
@@ -177,7 +179,7 @@ export const IntroKhanqahModal: React.FC<{ isOpen: boolean; onClose: () => void;
               <strong>خانقاہ دارالفلاح</strong> ایک ممتاز دینی، روحانی اور اصلاحی مرکز ہے جس کی بنیاد تشنگانِ معرفت و تزکیہ نفس کی روحانی پیاس بجھانے، سنتِ نبویﷺ کے مطابق زندگیوں کو سنوارنے اور قلوب کو اللہ رب العزت کی یاد سے معمور کرنے کے لیے رکھی گئی ہے۔
             </p>
 
-            <div className={`p-3 rounded-lg border-r-4 border-[#b08d43] space-y-2 text-sm ${isDark ? 'bg-[#18110b]' : 'bg-amber-50'}`}>
+            <div className={`p-3 rounded-lg border-r-4 border-[#b08d43] space-y-2 text-sm ${isDark ? 'bg-[#03150c]' : 'bg-amber-50'}`}>
               <h4 className="text-amber-500 font-bold flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#b08d43]" />
                 اہم سرگرمیاں اور شعبہ جات:
@@ -200,7 +202,7 @@ export const IntroKhanqahModal: React.FC<{ isOpen: boolean; onClose: () => void;
             <p className="text-sm">
               <strong>خانقاه دار الفلاح</strong> مركز ديني وروحي وإصلاحي مخصص لتزكية النفوس وإحياء السنة النبوية الشريفة ونشر العلوم الإسلامية الأصيلة وذكر الله تعالى.
             </p>
-            <div className={`p-3 rounded-lg border-r-4 border-[#b08d43] space-y-2 text-xs ${isDark ? 'bg-[#18110b]' : 'bg-amber-50'}`}>
+            <div className={`p-3 rounded-lg border-r-4 border-[#b08d43] space-y-2 text-xs ${isDark ? 'bg-[#03150c]' : 'bg-amber-50'}`}>
               <h4 className="text-amber-500 font-bold flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#b08d43]" />
                 أهم الأنشطة والأقسام:
@@ -219,7 +221,7 @@ export const IntroKhanqahModal: React.FC<{ isOpen: boolean; onClose: () => void;
             <p className="font-sans text-sm">
               <strong>Khanqah Darul Falah</strong> is an Islamic spiritual and reformative center dedicated to purifying hearts (Tazkiyah), reviving the blessed Sunnah, and spreading authentic Islamic knowledge.
             </p>
-            <div className={`p-3 rounded-lg border-l-4 border-[#b08d43] space-y-2 text-xs font-sans ${isDark ? 'bg-[#18110b]' : 'bg-amber-50'}`}>
+            <div className={`p-3 rounded-lg border-l-4 border-[#b08d43] space-y-2 text-xs font-sans ${isDark ? 'bg-[#03150c]' : 'bg-amber-50'}`}>
               <h4 className="text-amber-500 font-bold flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#b08d43]" />
                 Key Activities & Departments:
@@ -272,6 +274,8 @@ export const DonationModal: React.FC<{
   const [exportingFormat, setExportingFormat] = React.useState<'jpg' | 'pdf' | null>(null);
 
   const labels = getDonationLabels(lang);
+  const ex = getAppExtraStrings(lang);
+  const dir = getDir(lang);
 
   const handleCopy = (val: string, key: 'iban' | 'ep') => {
     navigator.clipboard
@@ -302,7 +306,13 @@ export const DonationModal: React.FC<{
     }
     if (file.size > 10 * 1024 * 1024) {
       setSubmitState('error');
-      setStatusMessage('فائل کا سائز 10MB سے زیادہ نہیں ہونا چاہیے۔');
+      setStatusMessage(
+        pickLocalizedText(
+          lang,
+          'فائل کا سائز 10MB سے زیادہ نہیں ہونا چاہیے۔',
+          'File size must not exceed 10MB.'
+        )
+      );
       e.target.value = '';
       setScreenshotFile(null);
       return;
@@ -324,7 +334,13 @@ export const DonationModal: React.FC<{
       !amount.trim()
     ) {
       setSubmitState('error');
-      setStatusMessage('براہِ کرم تمام ضروری خانے پُر کریں۔');
+      setStatusMessage(
+        pickLocalizedText(
+          lang,
+          'براہِ کرم تمام ضروری خانے پُر کریں۔',
+          'Please fill in all required fields.'
+        )
+      );
       return;
     }
 
@@ -334,7 +350,13 @@ export const DonationModal: React.FC<{
         : pledgeRelation;
 
     setSubmitState('submitting');
-    setStatusMessage('براہِ کرم انتظار فرمائیں، آپ کا فارم بھیجا جا رہا ہے...');
+    setStatusMessage(
+      pickLocalizedText(
+        lang,
+        'براہِ کرم انتظار فرمائیں، آپ کا فارم بھیجا جا رہا ہے...',
+        'Please wait, submitting your form...'
+      )
+    );
 
     const formData = new FormData();
     formData.append('نام', userName.trim());
@@ -365,25 +387,55 @@ export const DonationModal: React.FC<{
       const data = await response.json().catch(() => null);
       if (response.ok && (data?.success === 'true' || data?.success === true || !data?.message)) {
         setSubmitState('success');
-        setStatusMessage('جزاک اللہ! آپ کی معلومات اور رسید کامیابی سے بھیج دی گئی ہے۔ آپ نیچے سے فارم کی JPG یا PDF بھی شیئر کر سکتے ہیں۔');
-        if (onNotify) onNotify('عطیات فارم کامیابی سے جمع ہو گیا! جزاک اللہ');
+        setStatusMessage(
+          pickLocalizedText(
+            lang,
+            'جزاک اللہ! آپ کی معلومات اور رسید کامیابی سے بھیج دی گئی ہے۔ آپ نیچے سے فارم کی JPG یا PDF بھی شیئر کر سکتے ہیں۔',
+            'JazakAllah! Your details and receipt have been submitted. You can also share or save the JPG/PDF receipt below.'
+          )
+        );
+        if (onNotify) {
+          onNotify(
+            pickLocalizedText(
+              lang,
+              'عطیات فارم کامیابی سے جمع ہو گیا! جزاک اللہ',
+              'Donation form submitted successfully! JazakAllah'
+            )
+          );
+        }
       } else {
         setSubmitState('error');
         setStatusMessage(
           data?.message ||
-            'فارم بھیجنے میں دشواری پیش آئی۔ براہِ کرم نیچے سے فارم کی JPG یا PDF بنا کر واٹس ایپ پر شیئر کر دیں۔'
+            pickLocalizedText(
+              lang,
+              'فارم بھیجنے میں دشواری پیش آئی۔ براہِ کرم نیچے سے فارم کی JPG یا PDF بنا کر واٹس ایپ پر شیئر کر دیں۔',
+              'Could not submit online. Please generate a JPG or PDF receipt below and send via WhatsApp.'
+            )
         );
       }
     } catch {
       setSubmitState('error');
-      setStatusMessage('انٹرنیٹ یا سرور کی خرابی کی وجہ سے فارم نہیں جا سکا۔ براہِ کرم نیچے سے فارم کی JPG یا PDF شیئر کریں۔');
+      setStatusMessage(
+        pickLocalizedText(
+          lang,
+          'انٹرنیٹ یا سرور کی خرابی کی وجہ سے فارم نہیں جا سکا۔ براہِ کرم نیچے سے فارم کی JPG یا PDF شیئر کریں۔',
+          'Network or server issue prevented submission. Please generate and share the JPG or PDF receipt below.'
+        )
+      );
     }
   };
 
   const handleShareOrDownloadReceipt = async (format: 'jpg' | 'pdf') => {
     if (!userName.trim() || !amount.trim()) {
       setSubmitState('error');
-      setStatusMessage('براہِ کرم کم از کم اپنا نام اور رقم درج کریں تاکہ فارم کی JPG / PDF تیار کی جا سکے۔');
+      setStatusMessage(
+        pickLocalizedText(
+          lang,
+          'براہِ کرم کم از کم اپنا نام اور رقم درج کریں تاکہ فارم کی JPG / PDF تیار کی جا سکے۔',
+          'Please enter at least your name and amount to generate the JPG / PDF receipt.'
+        )
+      );
       return;
     }
 
@@ -404,23 +456,49 @@ export const DonationModal: React.FC<{
       );
       const outcome = await shareOrDownloadReceiptFile(
         file,
-        'عطیات و صدقات فارم رسید — خانقاہ دارالفلاح',
-        `عطیات فارم رسید (${userName.trim()} — Rs ${amount.trim()})\n\n${SHARE_APP_FOOTER_TEXT}`
+        pickLocalizedText(
+          lang,
+          'عطیات و صدقات فارم رسید — خانقاہ دارالفلاح',
+          'Donation Receipt — Khanqah Darul Falah'
+        ),
+        `Donation Receipt (${userName.trim()} — Rs ${amount.trim()})\n\n${SHARE_APP_FOOTER_TEXT}`
       );
       if (outcome === 'downloaded') {
         const msg =
           format === 'jpg'
-            ? 'فارم کی JPG تصویر محفوظ ہو گئی ہے — اب آپ اسے واٹس ایپ (03369757393) پر بھیج سکتے ہیں۔'
-            : 'فارم کی PDF فائل محفوظ ہو گئی ہے — اب آپ اسے واٹس ایپ (03369757393) پر بھیج سکتے ہیں۔';
+            ? pickLocalizedText(
+                lang,
+                'فارم کی JPG تصویر محفوظ ہو گئی ہے — اب آپ اسے واٹس ایپ (03369757393) پر بھیج سکتے ہیں۔',
+                'Receipt JPG saved to Downloads — you can now send it via WhatsApp (03369757393).'
+              )
+            : pickLocalizedText(
+                lang,
+                'فارم کی PDF فائل محفوظ ہو گئی ہے — اب آپ اسے واٹس ایپ (03369757393) پر بھیج سکتے ہیں۔',
+                'Receipt PDF saved to Downloads — you can now send it via WhatsApp (03369757393).'
+              );
         setSubmitState('success');
         setStatusMessage(msg);
         if (onNotify) onNotify(msg);
       } else if (outcome === 'shared') {
-        if (onNotify) onNotify(`فارم کی ${format.toUpperCase()} شیئر کر دی گئی!`);
+        if (onNotify) {
+          onNotify(
+            pickLocalizedText(
+              lang,
+              `فارم کی ${format.toUpperCase()} شیئر کر دی گئی!`,
+              `Receipt ${format.toUpperCase()} shared!`
+            )
+          );
+        }
       }
     } catch {
       setSubmitState('error');
-      setStatusMessage('رسید تیار کرنے میں دشواری پیش آئی، براہِ کرم دوبارہ کوشش کریں۔');
+      setStatusMessage(
+        pickLocalizedText(
+          lang,
+          'رسید تیار کرنے میں دشواری پیش آئی، براہِ کرم دوبارہ کوشش کریں۔',
+          'Could not generate receipt. Please try again.'
+        )
+      );
     } finally {
       setExportingFormat(null);
     }
@@ -428,8 +506,8 @@ export const DonationModal: React.FC<{
 
   const inputClassName = `w-full rounded-xl border px-3 py-1.5 text-xs sm:text-sm outline-none transition-colors ${
     isDark
-      ? 'bg-[#081b11] border-[#d4af37]/40 text-emerald-50 placeholder:text-emerald-200/40 focus:border-[#00ff99]'
-      : 'bg-white border-emerald-700/25 text-[#11261b] placeholder:text-slate-400 focus:border-[#2e7d32]'
+      ? 'bg-[#09150f] border-[#C49A45]/45 text-[#f0faf4] placeholder:text-[#f0faf4]/40 focus:border-[#F5B942]'
+      : 'bg-white border-[#C49A45]/35 text-[#064326] placeholder:text-[#064326]/40 focus:border-[#064326]'
   }`;
 
   return (
@@ -441,7 +519,7 @@ export const DonationModal: React.FC<{
               <div className="flex justify-center">
                 <img
                   src={SHEIKH_ARCHIVE_PNG}
-                  alt="حضرت شیخ صاحب"
+                  alt={pickLocalizedText(lang, 'حضرت شیخ صاحب', 'Hazrat Sheikh Sahib')}
                   onError={() => setImgError(true)}
                   className="max-h-[68px] w-auto object-contain mx-auto"
                 />
@@ -449,7 +527,7 @@ export const DonationModal: React.FC<{
             )}
 
             <div>
-              <span className="inline-block px-3 py-0.5 rounded-lg bg-[#064326] text-[#d4af37] border border-[#d4af37]/60 text-xs font-bold shadow-xs">
+              <span className="inline-block px-3 py-0.5 rounded-lg bg-[#064326] text-[#F5B942] border border-[#C49A45]/60 text-xs font-bold shadow-xs">
                 {labels.institutionBadge}
               </span>
             </div>
@@ -465,46 +543,51 @@ export const DonationModal: React.FC<{
             <div
               className={`rounded-xl border px-2.5 py-2 space-y-1 text-[11px] sm:text-xs ${
                 isDark
-                  ? 'bg-[#081b11] border-[#d4af37]/40 text-emerald-50'
-                  : 'bg-[#f8faf9] border-[#064326]/20 text-[#11261b]'
+                  ? 'bg-[#0c2317] border-[#C49A45]/45 text-[#f0faf4]'
+                  : 'bg-[#f0faf4] border-[#C49A45]/40 text-[#064326]'
               }`}
             >
-              <div className="inline-block px-2.5 py-0.5 rounded-md bg-[#009970] text-white text-[11px] font-bold">
+              <div className="inline-block px-2.5 py-0.5 rounded-md bg-gradient-to-r from-[#F5B942] to-[#C49A45] text-[#09150f] text-[11px] font-extrabold">
                 {labels.detailsHeading}
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-1 pt-0.5">
                 <span className="font-bold">{labels.bankLabel}</span>
-                <span dir="ltr" className="font-mono text-[10.5px] sm:text-xs font-bold text-[#064326] dark:text-[#00ff99] select-all">
+                <span dir="ltr" className="font-mono text-[10.5px] sm:text-xs font-bold text-[#065f46] dark:text-[#F5B942] select-all">
                   PK61BAHL2021008100453301
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopy('PK61BAHL2021008100453301', 'iban')}
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#064326] hover:bg-[#095c34] text-white border border-[#d4af37]/50 text-[10px] font-bold cursor-pointer"
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] border border-[#C49A45]/60 text-[10px] font-bold cursor-pointer"
                 >
-                  {copiedKey === 'iban' ? <Check className="w-2.5 h-2.5 text-[#00ff99]" /> : <Copy className="w-2.5 h-2.5" />}
+                  {copiedKey === 'iban' ? <Check className="w-2.5 h-2.5 text-[#F5B942]" /> : <Copy className="w-2.5 h-2.5" />}
                   <span>{copiedKey === 'iban' ? labels.copiedLabel : labels.copyLabel}</span>
                 </button>
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-1">
                 <span className="font-bold">{labels.easyPaisaLabel}</span>
-                <span dir="ltr" className="font-mono font-bold text-[#064326] dark:text-[#00ff99] select-all">
+                <span dir="ltr" className="font-mono font-bold text-[#065f46] dark:text-[#F5B942] select-all">
                   03369757393
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopy('03369757393', 'ep')}
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#064326] hover:bg-[#095c34] text-white border border-[#d4af37]/50 text-[10px] font-bold cursor-pointer"
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] border border-[#C49A45]/60 text-[10px] font-bold cursor-pointer"
                 >
-                  {copiedKey === 'ep' ? <Check className="w-2.5 h-2.5 text-[#00ff99]" /> : <Copy className="w-2.5 h-2.5" />}
+                  {copiedKey === 'ep' ? <Check className="w-2.5 h-2.5 text-[#F5B942]" /> : <Copy className="w-2.5 h-2.5" />}
                   <span>{copiedKey === 'ep' ? labels.copiedLabel : labels.copyLabel}</span>
                 </button>
               </div>
 
               <div className="text-[11px]">
-                <span className="font-bold">{labels.nameLabel}</span> پیر حضرت مولانا محمد جمشید صاحب
+                <span className="font-bold">{labels.nameLabel}</span>{' '}
+                {pickLocalizedText(
+                  lang,
+                  'پیر حضرت مولانا محمد جمشید صاحب',
+                  'Peer Hazrat Maulana Muhammad Jamshaid Sahib'
+                )}
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 text-[11px]">
@@ -521,7 +604,7 @@ export const DonationModal: React.FC<{
                   href={BLOGGER_HOME_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-[#009970]/40 text-[#009970] dark:text-[#00ff99] font-bold hover:underline"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-[#C49A45]/50 text-[#065f46] dark:text-[#F5B942] font-bold hover:underline"
                 >
                   <Globe className="w-3 h-3" />
                   <span>{labels.websiteLabel.replace('🌐 ', '')}</span>
@@ -531,16 +614,16 @@ export const DonationModal: React.FC<{
 
             {/* Hadees Blockquote */}
             <div className="space-y-1">
-              <div className="inline-block px-2.5 py-0.5 rounded-md bg-[#00a78e] text-white text-[11px] font-bold">
+              <div className="inline-block px-2.5 py-0.5 rounded-md bg-[#064326] text-[#F5B942] border border-[#C49A45]/50 text-[11px] font-bold">
                 {labels.hadeesHeading}
               </div>
               <blockquote
-                className={`border-r-4 border-[#00a78e] px-2.5 py-1.5 rounded-lg text-[11px] leading-snug ${
-                  isDark ? 'bg-[#081b11] text-emerald-100' : 'bg-[#f3faf7] text-[#11261b]'
+                className={`border-s-4 border-[#F5B942] px-2.5 py-1.5 rounded-lg text-[11px] leading-snug ${
+                  isDark ? 'bg-[#0c2317] text-[#f0faf4]' : 'bg-[#e2f2e9]/60 text-[#064326]'
                 }`}
               >
                 {labels.hadeesText}{' '}
-                <strong className="text-[#8c6514] dark:text-[#d4af37]">{labels.hadeesRef}</strong>
+                <strong className="text-[#065f46] dark:text-[#F5B942]">{labels.hadeesRef}</strong>
               </blockquote>
             </div>
 
@@ -549,21 +632,21 @@ export const DonationModal: React.FC<{
               <button
                 type="button"
                 onClick={() => setShowForm(true)}
-                className="khanqah-shine-btn inline-flex items-center justify-center gap-1.5 px-6 py-2 rounded-xl bg-[#2e7d32] hover:bg-[#1b5e20] text-white text-xs sm:text-sm font-bold border-2 border-[#d4af37] shadow-md active:scale-95 transition-transform cursor-pointer"
+                className="khanqah-shine-btn inline-flex items-center justify-center gap-1.5 px-6 py-2 rounded-xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] hover:brightness-105 text-[#09150f] text-xs sm:text-sm font-extrabold border-2 border-[#f0faf4]/50 shadow-md active:scale-95 transition-transform cursor-pointer"
               >
-                <HeartHandshake className="w-4 h-4 text-[#d4af37]" />
+                <HeartHandshake className="w-4 h-4 text-[#09150f]" />
                 <span>{labels.openFormBtn}</span>
               </button>
             </div>
           </>
         ) : (
-          <div className="space-y-2 text-right" dir="rtl">
+          <div className={`space-y-2 ${dir === 'ltr' ? 'text-left' : 'text-right'}`} dir={dir}>
             {/* Form Logo */}
             {!formLogoError && (
-              <div className={`rounded-xl p-1.5 border-b-2 border-[#2e7d32] text-center ${isDark ? 'bg-[#081b11]' : 'bg-white'}`}>
+              <div className={`rounded-xl p-1.5 border-b-2 border-[#C49A45] text-center ${isDark ? 'bg-[#0c2317]' : 'bg-white'}`}>
                 <img
                   src={SADAQAH_FORM_LOGO}
-                  alt="خانقاہ دارالفلاح لوگو"
+                  alt={pickLocalizedText(lang, 'خانقاہ دارالفلاح لوگو', 'Khanqah Darul Falah Logo')}
                   onError={() => setFormLogoError(true)}
                   className="max-h-[54px] w-auto mx-auto"
                 />
@@ -571,42 +654,52 @@ export const DonationModal: React.FC<{
             )}
 
             <div className="text-center">
-              <h4 className="text-sm sm:text-base font-bold text-[#2e7d32] dark:text-[#d4af37]">
-                عطیات و صدقات فارم
+              <h4 className="text-sm sm:text-base font-bold text-[#064326] dark:text-[#F5B942]">
+                {pickLocalizedText(lang, 'عطیات و صدقات فارم', 'Donations & Sadaqah Form')}
               </h4>
               <p className="text-[10.5px] opacity-75">
-                پیسے ادا کرنے کے بعد اسکرین شاٹ منسلک کر کے فارم ارسال کریں
+                {pickLocalizedText(
+                  lang,
+                  'پیسے ادا کرنے کے بعد اسکرین شاٹ منسلک کر کے فارم ارسال کریں',
+                  'After sending your contribution, attach the screenshot and submit below'
+                )}
               </p>
             </div>
 
             <form onSubmit={handleSubmitForm} className="space-y-2">
               <div>
-                <label className="block text-xs font-bold mb-0.5">نام</label>
+                <label className="block text-xs font-bold mb-0.5">
+                  {pickLocalizedText(lang, 'نام', 'Full Name')}
+                </label>
                 <input
                   type="text"
                   required
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
-                  placeholder="مثال: محمد احمد"
+                  placeholder={ex.contactNamePh}
                   className={inputClassName}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold mb-0.5">شہر یا گاؤں</label>
+                <label className="block text-xs font-bold mb-0.5">
+                  {pickLocalizedText(lang, 'شہر یا گاؤں', 'City or Village')}
+                </label>
                 <input
                   type="text"
                   required
                   value={cityVillage}
                   onChange={(e) => setCityVillage(e.target.value)}
-                  placeholder="مثال: بنوں، میراخیل"
+                  placeholder={pickLocalizedText(lang, 'مثال: بنوں، میراخیل', 'e.g. Bannu, Mirakhel')}
                   className={inputClassName}
                 />
               </div>
 
               <div className="space-y-1.5">
                 <div>
-                  <label className="block text-xs font-bold mb-0.5">بیعت کی نوعیت</label>
+                  <label className="block text-xs font-bold mb-0.5">
+                    {pickLocalizedText(lang, 'بیعت کی نوعیت', 'Spiritual Connection (Bay\'ah)')}
+                  </label>
                   <select
                     required
                     value={pledgeRelation}
@@ -619,33 +712,39 @@ export const DonationModal: React.FC<{
                     }}
                     className={inputClassName}
                   >
-                    <option value="">-- منتخب کریں --</option>
+                    <option value="">{pickLocalizedText(lang, '-- منتخب کریں --', '-- Select --')}</option>
                     <option value="پیر محمد جمشید صاحب نقشبندی مجددی دامت برکاتہم العالیہ">
-                      پیر محمد جمشید صاحب نقشبندی مجددی دامت برکاتہم العالیہ
+                      {pickLocalizedText(
+                        lang,
+                        'پیر محمد جمشید صاحب نقشبندی مجددی دامت برکاتہم العالیہ',
+                        'Peer Muhammad Jamshaid Naqshbandi Mujaddidi (Damat Barakatuhum)'
+                      )}
                     </option>
-                    <option value="نہیں">نہیں</option>
-                    <option value="کسی اور سے">کسی اور سے</option>
+                    <option value="نہیں">{pickLocalizedText(lang, 'نہیں', 'None / Not yet')}</option>
+                    <option value="کسی اور سے">{pickLocalizedText(lang, 'کسی اور سے', 'With Another Sheikh')}</option>
                   </select>
                 </div>
 
                 {pledgeRelation === 'کسی اور سے' && (
                   <div>
-                    <label className="block text-xs font-bold mb-0.5 text-[#064326] dark:text-[#d4af37]">
-                      اپنے شیخ کا نام لکھیں
+                    <label className="block text-xs font-bold mb-0.5 text-[#065f46] dark:text-[#F5B942]">
+                      {pickLocalizedText(lang, 'اپنے شیخ کا نام لکھیں', 'Enter Your Sheikh\'s Name')}
                     </label>
                     <input
                       type="text"
                       required
                       value={otherSheikhName}
                       onChange={(e) => setOtherSheikhName(e.target.value)}
-                      placeholder="اپنے شیخِ طریقت کا نام درج کریں..."
+                      placeholder={pickLocalizedText(lang, 'اپنے شیخِ طریقت کا نام درج کریں...', 'Type your Sheikh\'s name...')}
                       className={inputClassName}
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-bold mb-1">واٹس ایپ / موبائل نمبر</label>
+                  <label className="block text-xs font-bold mb-1">
+                    {pickLocalizedText(lang, 'واٹس ایپ / موبائل نمبر', 'WhatsApp / Mobile Number')}
+                  </label>
                   <input
                     type="tel"
                     dir="ltr"
@@ -653,28 +752,32 @@ export const DonationModal: React.FC<{
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="03xxxxxxxxx"
-                    className={`${inputClassName} text-right`}
+                    className={`${inputClassName} ${dir === 'ltr' ? 'text-left' : 'text-right'}`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold mb-1">تعاون کی نوعیت</label>
+                <label className="block text-xs font-bold mb-1">
+                  {pickLocalizedText(lang, 'تعاون کی نوعیت', 'Contribution Category')}
+                </label>
                 <select
                   required
                   value={helpType}
                   onChange={(e) => setHelpType(e.target.value)}
                   className={inputClassName}
                 >
-                  <option value="">-- قسم منتخب کریں --</option>
-                  <option value="زکوٰۃ">زکوٰۃ</option>
-                  <option value="صدقہ">صدقہ</option>
-                  <option value="ہدیہ شیخ صاحب">ہدیہ شیخ صاحب</option>
+                  <option value="">{pickLocalizedText(lang, '-- قسم منتخب کریں --', '-- Select Type --')}</option>
+                  <option value="زکوٰۃ">{pickLocalizedText(lang, 'زکوٰۃ', 'Zakat')}</option>
+                  <option value="صدقہ">{pickLocalizedText(lang, 'صدقہ', 'Sadaqah')}</option>
+                  <option value="ہدیہ شیخ صاحب">{pickLocalizedText(lang, 'ہدیہ شیخ صاحب', 'Hadiyah (Gift for Sheikh)')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold mb-1">رقم (روپے)</label>
+                <label className="block text-xs font-bold mb-1">
+                  {pickLocalizedText(lang, 'رقم (روپے)', 'Amount (PKR)')}
+                </label>
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   {PRESET_AMOUNTS.map((preset) => (
                     <button
@@ -683,13 +786,13 @@ export const DonationModal: React.FC<{
                       onClick={() => setAmount(preset)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${
                         amount === preset
-                          ? 'bg-[#2e7d32] text-white border-[#d4af37]'
+                          ? 'bg-gradient-to-r from-[#F5B942] to-[#C49A45] text-[#09150f] border-[#f0faf4]/40'
                           : isDark
-                          ? 'bg-[#081b11] text-emerald-100 border-[#d4af37]/30 hover:border-[#d4af37]'
-                          : 'bg-emerald-50 text-[#11261b] border-emerald-700/20 hover:bg-emerald-100'
+                          ? 'bg-[#0c2317] text-[#f0faf4] border-[#C49A45]/35 hover:border-[#F5B942]'
+                          : 'bg-[#f0faf4] text-[#064326] border-[#C49A45]/35 hover:bg-[#e2f2e9]'
                       }`}
                     >
-                      {preset} روپے
+                      {preset} {pickLocalizedText(lang, 'روپے', 'PKR')}
                     </button>
                   ))}
                 </div>
@@ -700,34 +803,44 @@ export const DonationModal: React.FC<{
                   dir="ltr"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  placeholder="مثال: 500"
-                  className={`${inputClassName} text-right`}
+                  placeholder={pickLocalizedText(lang, 'مثال: 500', 'e.g. 500')}
+                  className={`${inputClassName} ${dir === 'ltr' ? 'text-left' : 'text-right'}`}
                 />
               </div>
 
               {/* Screenshot Upload */}
               <div
                 className={`rounded-xl border border-dashed p-3 space-y-1.5 ${
-                  isDark ? 'bg-[#081b11] border-[#d4af37]/50' : 'bg-[#f4fbf5] border-[#2e7d32]/50'
+                  isDark ? 'bg-[#0c2317] border-[#C49A45]/55' : 'bg-[#f0faf4] border-[#C49A45]/60'
                 }`}
               >
-                <label className="flex items-center gap-1.5 text-xs font-bold text-[#2e7d32] dark:text-[#00ff99]">
+                <label className="flex items-center gap-1.5 text-xs font-bold text-[#065f46] dark:text-[#F5B942]">
                   <Upload className="w-4 h-4 shrink-0" />
-                  <span>پیمنٹ کی رسید یا اسکرین شاٹ اپلوڈ کریں (لازمی نہیں، 10MB تک)</span>
+                  <span>
+                    {pickLocalizedText(
+                      lang,
+                      'پیمنٹ کی رسید یا اسکرین شاٹ اپلوڈ کریں (لازمی نہیں، 10MB تک)',
+                      'Upload Payment Receipt or Screenshot (Optional, max 10MB)'
+                    )}
+                  </span>
                 </label>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="block w-full text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#2e7d32] file:text-white file:font-bold file:cursor-pointer cursor-pointer"
+                  className="block w-full text-xs file:me-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#064326] file:text-[#F5B942] file:font-bold file:cursor-pointer cursor-pointer"
                 />
                 {screenshotFile && (
-                  <p className="text-[11px] font-bold text-emerald-600 dark:text-[#00ff99]">
-                    منتخب فائل: {screenshotFile.name}
+                  <p className="text-[11px] font-bold text-[#065f46] dark:text-[#F5B942]">
+                    {pickLocalizedText(lang, 'منتخب فائل:', 'Selected file:')} {screenshotFile.name}
                   </p>
                 )}
                 <p className="text-[11px] opacity-75">
-                  پیسے ادا کرنے کے بعد اسکرین شاٹ لے کر یہاں بھیج دیں تاکہ تصدیق میں آسانی رہے۔
+                  {pickLocalizedText(
+                    lang,
+                    'پیسے ادا کرنے کے بعد اسکرین شاٹ لے کر یہاں بھیج دیں تاکہ تصدیق میں آسانی رہے۔',
+                    'Please attach your payment screenshot after transferring to help verify quickly.'
+                  )}
                 </p>
               </div>
 
@@ -735,7 +848,7 @@ export const DonationModal: React.FC<{
                 <div
                   className={`rounded-xl p-2.5 text-xs font-bold flex items-start gap-2 ${
                     submitState === 'success'
-                      ? 'bg-emerald-600/20 text-emerald-700 dark:text-emerald-200 border border-emerald-500/40'
+                      ? 'bg-amber-500/15 text-[#064326] dark:text-[#F5B942] border border-[#C49A45]/50'
                       : submitState === 'error'
                       ? 'bg-rose-600/20 text-rose-700 dark:text-rose-200 border border-rose-500/40'
                       : 'bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-500/40'
@@ -753,10 +866,14 @@ export const DonationModal: React.FC<{
               <button
                 type="submit"
                 disabled={submitState === 'submitting'}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#2e7d32] hover:bg-[#1b5e20] disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md border border-[#d4af37]/60 cursor-pointer active:scale-98 transition-all"
+                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] hover:brightness-105 disabled:opacity-60 text-[#09150f] font-extrabold text-sm flex items-center justify-center gap-2 shadow-md border border-[#f0faf4]/40 cursor-pointer active:scale-98 transition-all"
               >
                 <Send className="w-4 h-4" />
-                <span>{submitState === 'submitting' ? 'بھیجا جا رہا ہے...' : 'تفصیلات اور اسکرین شاٹ ارسال کریں'}</span>
+                <span>
+                  {submitState === 'submitting'
+                    ? pickLocalizedText(lang, 'بھیجا جا رہا ہے...', 'Submitting...')
+                    : pickLocalizedText(lang, 'تفصیلات اور اسکرین شاٹ ارسال کریں', 'Submit Details & Screenshot')}
+                </span>
               </button>
             </form>
 
@@ -771,7 +888,9 @@ export const DonationModal: React.FC<{
                 >
                   <FileImage className="w-4 h-4" />
                   <span>
-                    {exportingFormat === 'jpg' ? 'JPG تیار ہو رہی ہے...' : 'فارم کی JPG شیئر / محفوظ کریں'}
+                    {exportingFormat === 'jpg'
+                      ? pickLocalizedText(lang, 'JPG تیار ہو رہی ہے...', 'Generating JPG...')
+                      : pickLocalizedText(lang, 'فارم کی JPG شیئر / محفوظ کریں', 'Save / Share JPG Receipt')}
                   </span>
                 </button>
 
@@ -779,11 +898,13 @@ export const DonationModal: React.FC<{
                   type="button"
                   disabled={exportingFormat !== null}
                   onClick={() => handleShareOrDownloadReceipt('pdf')}
-                  className="py-2.5 px-3 rounded-xl bg-[#064326] hover:bg-[#095c34] disabled:opacity-60 text-[#d4af37] border border-[#d4af37]/60 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer active:scale-98 transition-all"
+                  className="py-2.5 px-3 rounded-xl bg-[#064326] hover:bg-[#095c34] disabled:opacity-60 text-[#F5B942] border border-[#C49A45]/60 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer active:scale-98 transition-all"
                 >
                   <FileDown className="w-4 h-4" />
                   <span>
-                    {exportingFormat === 'pdf' ? 'PDF تیار ہو رہی ہے...' : 'فارم کی PDF شیئر / محفوظ کریں'}
+                    {exportingFormat === 'pdf'
+                      ? pickLocalizedText(lang, 'PDF تیار ہو رہی ہے...', 'Generating PDF...')
+                      : pickLocalizedText(lang, 'فارم کی PDF شیئر / محفوظ کریں', 'Save / Share PDF Receipt')}
                   </span>
                 </button>
               </div>
@@ -792,28 +913,28 @@ export const DonationModal: React.FC<{
                 href={WHATSAPP_DIRECT_CHAT_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[11px] font-bold text-[#15803d] dark:text-[#00ff99] hover:underline inline-flex items-center gap-1"
+                className="text-[11px] font-bold text-[#25D366] hover:underline inline-flex items-center gap-1"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
-                <span>واٹس ایپ چیٹ کھولیں (03369757393)</span>
+                <span>{pickLocalizedText(lang, 'واٹس ایپ چیٹ کھولیں (03369757393)', 'Open WhatsApp Chat (03369757393)')}</span>
               </a>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => setShowForm(false)}
-                  className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg bg-[#009688] hover:bg-[#00796b] text-white text-xs font-bold shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] border border-[#C49A45]/50 text-xs font-bold shadow-xs cursor-pointer"
                 >
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className={`w-3.5 h-3.5 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
                   <span>{labels.backToGuideBtn}</span>
                 </button>
                 <a
                   href={DONATION_FORM_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[11px] font-bold text-[#064326] dark:text-[#d4af37] hover:underline inline-flex items-center gap-1"
+                  className="text-[11px] font-bold text-[#065f46] dark:text-[#F5B942] hover:underline inline-flex items-center gap-1"
                 >
-                  <span>بلاگر لنک</span>
+                  <span>{pickLocalizedText(lang, 'بلاگر لنک', 'Blogger Link')}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
@@ -835,20 +956,20 @@ export const IntroSheikhModal: React.FC<{ isOpen: boolean; onClose: () => void; 
     <BaseModal isOpen={isOpen} onClose={onClose} title={t.modalSheikhTitle} isDark={isDark} lang={lang}>
       <div className="space-y-4 font-lalezar text-base leading-relaxed">
         {/* Royal Luxury Gallery Frame housing the intact crystal-glass calligraphy PNG */}
-        <div className="relative rounded-2xl p-[3px] bg-gradient-to-br from-[#d4af37] via-[#f7e7a9] to-[#9b7420] shadow-[0_14px_32px_-10px_rgba(6,67,38,0.55)]">
-          <div className="relative rounded-[13px] overflow-hidden bg-gradient-to-b from-[#042414] via-[#073b22] to-[#041e11] p-3 sm:p-4">
+        <div className="relative rounded-2xl p-[3px] bg-gradient-to-br from-[#F5B942] via-[#f0faf4] to-[#C49A45] shadow-[0_14px_32px_-10px_rgba(0,0,0,0.55)]">
+          <div className="relative rounded-[13px] overflow-hidden bg-gradient-to-b from-[#09150f] via-[#0c2317] to-[#03150c] p-3 sm:p-4">
             {/* Ambient radial gold glow & top hairline highlight */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(212,175,55,0.2),transparent_72%)]" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f7e7a9]/75 to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(245,185,66,0.22),transparent_72%)]" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f0faf4]/75 to-transparent" />
 
             {/* Ornamental Gold Corner Brackets */}
-            <span className="pointer-events-none absolute top-2 right-2 w-3.5 h-3.5 border-t-2 border-r-2 border-[#d4af37]/85 rounded-tr-sm" />
-            <span className="pointer-events-none absolute top-2 left-2 w-3.5 h-3.5 border-t-2 border-l-2 border-[#d4af37]/85 rounded-tl-sm" />
-            <span className="pointer-events-none absolute bottom-2 right-2 w-3.5 h-3.5 border-b-2 border-r-2 border-[#d4af37]/85 rounded-br-sm" />
-            <span className="pointer-events-none absolute bottom-2 left-2 w-3.5 h-3.5 border-b-2 border-l-2 border-[#d4af37]/85 rounded-bl-sm" />
+            <span className="pointer-events-none absolute top-2 right-2 w-3.5 h-3.5 border-t-2 border-r-2 border-[#F5B942]/85 rounded-tr-sm" />
+            <span className="pointer-events-none absolute top-2 left-2 w-3.5 h-3.5 border-t-2 border-l-2 border-[#F5B942]/85 rounded-tl-sm" />
+            <span className="pointer-events-none absolute bottom-2 right-2 w-3.5 h-3.5 border-b-2 border-r-2 border-[#F5B942]/85 rounded-br-sm" />
+            <span className="pointer-events-none absolute bottom-2 left-2 w-3.5 h-3.5 border-b-2 border-l-2 border-[#F5B942]/85 rounded-bl-sm" />
 
             {!bannerError ? (
-              <div className="relative rounded-xl p-[2px] bg-gradient-to-r from-[#b08d43] via-[#f6e29b] to-[#b08d43] shadow-lg">
+              <div className="relative rounded-xl p-[2px] bg-gradient-to-r from-[#C49A45] via-[#F5B942] to-[#C49A45] shadow-lg">
                 <div className="rounded-[10px] overflow-hidden bg-gradient-to-b from-[#f8fbf9] to-[#edf4f0] p-1.5 sm:p-2">
                   <img
                     src={SHEIKH_GLASS_BANNER_URL}
@@ -872,8 +993,8 @@ export const IntroSheikhModal: React.FC<{ isOpen: boolean; onClose: () => void; 
             <p className="text-justify">
               شیخ الحدیث حضرت مولانا پیر محمد جمشید صاحب نقشبندي مجددي دامت برکاتهم د سلسلې عالیې نقشبندیې مجددیې ستر لارښود، روحاني مصلح او د حدیثو او سلوک جلیل القدر عالم دي.
             </p>
-            <div className={`p-3 rounded-lg border-r-4 border-emerald-600 space-y-2 text-xs font-sans ${isDark ? 'bg-[#18110b]' : 'bg-emerald-50 text-emerald-950'}`}>
-              <p className="font-bold text-emerald-600 font-lalezar text-sm">د طریقې عالیې نقشبندیې مجددیې لارښوونې:</p>
+            <div className={`p-3 rounded-lg border-r-4 border-[#C49A45] space-y-2 text-xs font-sans ${isDark ? 'bg-[#0c2317] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#064326]'}`}>
+              <p className="font-bold text-[#065f46] dark:text-[#F5B942] font-lalezar text-sm">د طریقې عالیې نقشبندیې مجددیې لارښوونې:</p>
               <p className="leading-relaxed">
                 نوموړي خپل ژوند د دین دعوت، د ټولنې اصلاح، باطني تزکیې او د شریعت او سنتو د پابندۍ لپاره وقف کړی دی. د هغه په بیانونو کې پر اتباعِ سنت، محبتِ رسولﷺ او اخلاص خاص ټینګار کېږي.
               </p>
@@ -885,8 +1006,8 @@ export const IntroSheikhModal: React.FC<{ isOpen: boolean; onClose: () => void; 
               شیخ الحدیث حضرت مولانا پیر محمد جمشید صاحب نقشبندی مجددی دامت برکاتہم عصرِ حاضر میں سلسلہ عالیہ نقشبندیہ مجددیہ کے عظیم پیشوا، صاحبِ دل مصلح اور علومِ حدیث و سلوک کے جلیل القدر عالم ہیں۔
             </p>
 
-            <div className={`p-3 rounded-lg border-r-4 border-emerald-600 space-y-2 text-xs font-sans ${isDark ? 'bg-[#18110b]' : 'bg-emerald-50 text-emerald-950'}`}>
-              <p className="font-bold text-emerald-600 font-lalezar text-sm">طریقۂ عالیہ نقشبندیہ مجددیہ کی تعلیمات:</p>
+            <div className={`p-3 rounded-lg border-r-4 border-[#C49A45] space-y-2 text-xs font-sans ${isDark ? 'bg-[#0c2317] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#064326]'}`}>
+              <p className="font-bold text-[#065f46] dark:text-[#F5B942] font-lalezar text-sm">طریقۂ عالیہ نقشبندیہ مجددیہ کی تعلیمات:</p>
               <p className="leading-relaxed">
                 آپ نے اپنی زندگی کو دعوتِ دین، اصلاحِ معاشرہ، تزکیہ باطن اور شریعت و سنت کی پابندی کے لیے وقف کر رکھا ہے۔ آپ کے علمی و اصلاحی خطابات میں اتباعِ سنت، حبِّ رسولﷺ، اخلاصِ نیت اور اللہ تعالیٰ کے ساتھ سچا تعلق قائم کرنے پر خاص زور دیا جاتا ہے۔
               </p>
@@ -923,21 +1044,39 @@ export const ContactModal: React.FC<{
     <BaseModal isOpen={isOpen} onClose={onClose} title={t.modalContactTitle} isDark={isDark} lang={lang}>
       <div className="space-y-3.5 text-sm">
         <p className="font-lalezar text-center mb-1 text-sm sm:text-base">
-          خانقاہ دارالفلاح سے رابطے، آفیشل واٹس ایپ گروپس اور سوشل میڈیا میں شمولیت کے لنکس:
+          {pickLocalizedText(
+            lang,
+            'خانقاہ دارالفلاح سے رابطے، آفیشل واٹس ایپ گروپس اور سوشل میڈیا میں شمولیت کے لنکس:',
+            'Contact Khanqah Darul Falah and join our official WhatsApp groups and social channels:'
+          )}
         </p>
 
         {/* Highlighted WhatsApp Groups Banner */}
-        <div className="p-3 bg-gradient-to-r from-emerald-900/50 to-[#25D366]/20 border border-emerald-500/60 rounded-xl space-y-2">
-          <div className="flex items-center justify-between">
+        <div
+          className={`p-3 border border-[#C49A45]/60 rounded-xl space-y-2 ${
+            isDark ? 'bg-[#0c2317] text-[#f0faf4]' : 'bg-[#e2f2e9]/60 text-[#064326]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center font-bold shadow-xs">
+              <span className="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center font-bold shadow-xs shrink-0">
                 <MessageCircle className="w-4 h-4 fill-white" />
               </span>
               <div>
-                <h4 className="font-bold text-emerald-400 font-lalezar text-base">
-                  تمام آفیشل واٹس ایپ گروپس (4 گروپس + چینل)
+                <h4 className="font-bold text-[#065f46] dark:text-[#F5B942] font-lalezar text-base">
+                  {pickLocalizedText(
+                    lang,
+                    'تمام آفیشل واٹس ایپ گروپس (4 گروپس + چینل)',
+                    'All Official WhatsApp Groups (4 Groups + Channel)'
+                  )}
                 </h4>
-                <p className="text-[11px] opacity-80">بیانات، اعلانات اور روزانہ کے روحانی پیغامات</p>
+                <p className="text-[11px] opacity-80">
+                  {pickLocalizedText(
+                    lang,
+                    'بیانات، اعلانات اور روزانہ کے روحانی پیغامات',
+                    'Bayanat, announcements, and daily spiritual reminders'
+                  )}
+                </p>
               </div>
             </div>
             {onOpenWhatsAppGroups && (
@@ -946,9 +1085,9 @@ export const ContactModal: React.FC<{
                   onClose();
                   onOpenWhatsAppGroups();
                 }}
-                className="px-3 py-1.5 bg-[#25D366] hover:bg-[#1faa4e] text-white text-xs font-bold rounded-lg shadow-xs transition-all active:scale-95"
+                className="px-3 py-1.5 bg-[#25D366] hover:bg-[#1faa4e] text-white text-xs font-bold rounded-lg shadow-xs transition-all active:scale-95 shrink-0 cursor-pointer"
               >
-                سب دیکھیں
+                {pickLocalizedText(lang, 'سب دیکھیں', 'View All')}
               </button>
             )}
           </div>
@@ -959,46 +1098,66 @@ export const ContactModal: React.FC<{
               href="https://whatsapp.com/channel/0029VaHFtAKDDmFU33nD360K"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between p-2 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-600/40 text-emerald-200 transition-colors"
+              className={`flex items-center justify-between p-2 rounded-lg border border-[#C49A45]/40 transition-colors ${
+                isDark
+                  ? 'bg-[#09150f] hover:bg-[#113423] text-[#f0faf4]'
+                  : 'bg-white hover:bg-[#f0faf4] text-[#064326]'
+              }`}
             >
-              <span className="font-semibold">📢 واٹس ایپ چینل</span>
-              <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="font-semibold">📢 {pickLocalizedText(lang, 'واٹس ایپ چینل', 'WhatsApp Channel')}</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#F5B942]" />
             </a>
             <a
               href="https://chat.whatsapp.com/F8R7NYrrC9y8Qh3ahZjbKP"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between p-2 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-600/40 text-emerald-200 transition-colors"
+              className={`flex items-center justify-between p-2 rounded-lg border border-[#C49A45]/40 transition-colors ${
+                isDark
+                  ? 'bg-[#09150f] hover:bg-[#113423] text-[#f0faf4]'
+                  : 'bg-white hover:bg-[#f0faf4] text-[#064326]'
+              }`}
             >
-              <span className="font-semibold">👥 اصلاح وتربیت</span>
-              <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="font-semibold">👥 {pickLocalizedText(lang, 'اصلاح وتربیت', 'Islah-o-Tarbiyat')}</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#F5B942]" />
             </a>
             <a
               href="https://chat.whatsapp.com/LMrsIec0blR3YgPgtj7pZw"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between p-2 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-600/40 text-emerald-200 transition-colors"
+              className={`flex items-center justify-between p-2 rounded-lg border border-[#C49A45]/40 transition-colors ${
+                isDark
+                  ? 'bg-[#09150f] hover:bg-[#113423] text-[#f0faf4]'
+                  : 'bg-white hover:bg-[#f0faf4] text-[#064326]'
+              }`}
             >
-              <span className="font-semibold">👥 درس قرآن</span>
-              <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="font-semibold">👥 {pickLocalizedText(lang, 'درس قرآن', 'Dars-e-Quran')}</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#F5B942]" />
             </a>
             <a
               href="https://chat.whatsapp.com/KOMhllk91BM6XagfBrHnAD"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between p-2 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-600/40 text-emerald-200 transition-colors"
+              className={`flex items-center justify-between p-2 rounded-lg border border-[#C49A45]/40 transition-colors ${
+                isDark
+                  ? 'bg-[#09150f] hover:bg-[#113423] text-[#f0faf4]'
+                  : 'bg-white hover:bg-[#f0faf4] text-[#064326]'
+              }`}
             >
-              <span className="font-semibold">👥 دردِ دل</span>
-              <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="font-semibold">👥 {pickLocalizedText(lang, 'دردِ دل', 'Dard-e-Dil')}</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#F5B942]" />
             </a>
             <a
               href="https://chat.whatsapp.com/LfAEjp6PNFXExk9VfnnGuy?s=sh&p=a&mlu=3"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between p-2 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-600/40 text-emerald-200 transition-colors sm:col-span-2"
+              className={`flex items-center justify-between p-2 rounded-lg border border-[#C49A45]/40 transition-colors sm:col-span-2 ${
+                isDark
+                  ? 'bg-[#09150f] hover:bg-[#113423] text-[#f0faf4]'
+                  : 'bg-white hover:bg-[#f0faf4] text-[#064326]'
+              }`}
             >
-              <span className="font-semibold">👥 مجلس محبت الٰہی</span>
-              <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="font-semibold">👥 {pickLocalizedText(lang, 'مجلس محبت الٰہی', 'Majlis Muhabbat-e-Ilahi')}</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#F5B942]" />
             </a>
           </div>
         </div>
@@ -1008,18 +1167,26 @@ export const ContactModal: React.FC<{
           href={WHATSAPP_DIRECT_CHAT_URL}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center justify-between p-3 bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-600/60 rounded-xl transition-all"
+          className={`flex items-center justify-between p-3 border border-[#C49A45]/60 rounded-xl transition-all ${
+            isDark
+              ? 'bg-[#0c2317] hover:bg-[#03150c] text-[#f0faf4]'
+              : 'bg-white hover:bg-[#f0faf4] text-[#064326]'
+          }`}
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-md">
+            <div className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-md shrink-0">
               <MessageCircle className="w-5 h-5 fill-white" />
             </div>
             <div>
-              <p className="font-bold text-emerald-300 font-lalezar text-base">براہ راست واٹس ایپ رابطہ</p>
-              <p className="text-xs text-emerald-200 font-sans">شیخ صاحب سے واٹس ایپ پر رابطہ کریں</p>
+              <p className="font-bold text-[#065f46] dark:text-[#F5B942] font-lalezar text-base">
+                {pickLocalizedText(lang, 'براہ راست واٹس ایپ رابطہ', 'Direct WhatsApp Contact')}
+              </p>
+              <p className="text-xs opacity-80 font-sans">
+                {pickLocalizedText(lang, 'شیخ صاحب سے واٹس ایپ پر رابطہ کریں', 'Message directly on WhatsApp')}
+              </p>
             </div>
           </div>
-          <ExternalLink className="w-4 h-4 text-emerald-400" />
+          <ExternalLink className="w-4 h-4 text-[#C49A45]" />
         </a>
 
         {/* YouTube */}
@@ -1027,15 +1194,19 @@ export const ContactModal: React.FC<{
           href="https://youtube.com/@peermolanamuhammadjamshedn1391"
           target="_blank"
           rel="noreferrer"
-          className="flex items-center justify-between p-3 bg-red-950/40 hover:bg-red-900/60 border border-red-700/50 rounded-xl transition-all"
+          className="flex items-center justify-between p-3 bg-red-950/35 hover:bg-red-900/50 border border-red-700/50 rounded-xl transition-all"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md">
+            <div className="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md shrink-0">
               <Youtube className="w-5 h-5 fill-white" />
             </div>
             <div>
-              <p className="font-bold text-red-300 font-lalezar text-base">آفیشل یوٹیوب چینل</p>
-              <p className="text-xs opacity-75">ویڈیو بیانات و مجالس</p>
+              <p className="font-bold text-red-500 dark:text-red-300 font-lalezar text-base">
+                {pickLocalizedText(lang, 'آفیشل یوٹیوب چینل', 'Official YouTube Channel')}
+              </p>
+              <p className="text-xs opacity-75">
+                {pickLocalizedText(lang, 'ویڈیو بیانات و مجالس', 'Video bayanat & spiritual gatherings')}
+              </p>
             </div>
           </div>
           <ExternalLink className="w-4 h-4 text-red-400" />
@@ -1046,15 +1217,19 @@ export const ContactModal: React.FC<{
           href="https://www.facebook.com/profile.php?id=100068373408345"
           target="_blank"
           rel="noreferrer"
-          className="flex items-center justify-between p-3 bg-blue-950/40 hover:bg-blue-900/60 border border-blue-700/50 rounded-xl transition-all"
+          className="flex items-center justify-between p-3 bg-blue-950/35 hover:bg-blue-900/50 border border-blue-700/50 rounded-xl transition-all"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md">
+            <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md shrink-0">
               <Facebook className="w-5 h-5 fill-white" />
             </div>
             <div>
-              <p className="font-bold text-blue-300 font-lalezar text-base">فیس بک آفیشل پیج</p>
-              <p className="text-xs opacity-75">پوسٹس، تصاویر اور اعلانات</p>
+              <p className="font-bold text-blue-600 dark:text-blue-300 font-lalezar text-base">
+                {pickLocalizedText(lang, 'فیس بک آفیشل پیج', 'Official Facebook Page')}
+              </p>
+              <p className="text-xs opacity-75">
+                {pickLocalizedText(lang, 'پوسٹس، تصاویر اور اعلانات', 'Posts, posters & updates')}
+              </p>
             </div>
           </div>
           <ExternalLink className="w-4 h-4 text-blue-400" />
@@ -1072,6 +1247,7 @@ export const WhatsAppGroupsModal: React.FC<{
   lang?: AppLanguage;
 }> = ({ isOpen, onClose, isDark = true, lang = DEFAULT_LANGUAGE }) => {
   const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
 
   const handleCopyLink = (url: string, id: string) => {
@@ -1091,17 +1267,21 @@ export const WhatsAppGroupsModal: React.FC<{
     <BaseModal isOpen={isOpen} onClose={onClose} title={t.modalWaGroupsTitle} isDark={isDark} lang={lang}>
       <div className="space-y-4">
         {/* Banner introduction */}
-        <div className={`p-3.5 rounded-xl border border-emerald-500/50 text-center space-y-1.5 ${
-          isDark ? 'bg-gradient-to-b from-emerald-950/80 to-[#18110b]' : 'bg-emerald-50/90 text-emerald-950'
+        <div className={`p-3.5 rounded-xl border border-[#C49A45]/55 text-center space-y-1.5 ${
+          isDark ? 'bg-[#0c2317] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#064326]'
         }`}>
           <div className="w-12 h-12 mx-auto rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-lg">
             <MessageCircle className="w-6 h-6 fill-white" />
           </div>
-          <h4 className="font-bold font-lalezar text-lg text-emerald-400">
-            شیخ الحدیث حضرت مولانا پیر محمد جمشید نقشبندی مجددی (دامت برکاتہم)
+          <h4 className="font-bold font-lalezar text-lg text-[#065f46] dark:text-[#F5B942]">
+            {t.sheikhFullTitle}
           </h4>
           <p className="text-xs leading-relaxed opacity-90 font-sans">
-            حضرت اقدس کے تمام آفیشل واٹس ایپ گروپس اور چینل کی فہرست درج ذیل ہے۔ نیچے دیے گئے بٹن پر کلک کرکے باآسانی گروپ میں شامل ہو سکتے ہیں:
+            {pickLocalizedText(
+              lang,
+              'حضرت اقدس کے تمام آفیشل واٹس ایپ گروپس اور چینل کی فہرست درج ذیل ہے۔ نیچے دیے گئے بٹن پر کلک کرکے باآسانی گروپ میں شامل ہو سکتے ہیں:',
+              'Join any of the official WhatsApp groups and channel below for daily lectures, Quran lessons, and spiritual announcements:'
+            )}
           </p>
         </div>
 
@@ -1112,10 +1292,12 @@ export const WhatsAppGroupsModal: React.FC<{
               key={item.id}
               className={`p-3.5 rounded-xl border transition-all ${
                 item.type === 'channel'
-                  ? 'border-emerald-500 bg-emerald-950/40 shadow-sm'
+                  ? isDark
+                    ? 'border-[#F5B942] bg-[#03150c] shadow-sm'
+                    : 'border-[#F5B942] bg-[#f0faf4] shadow-sm'
                   : isDark
-                  ? 'border-[#b08d43]/40 bg-[#2b1b11] hover:border-[#b08d43]'
-                  : 'border-[#b08d43]/40 bg-white hover:border-[#b08d43] shadow-xs'
+                  ? 'border-[#C49A45]/40 bg-[#0c2317] hover:border-[#F5B942]'
+                  : 'border-[#C49A45]/40 bg-white hover:border-[#064326] shadow-xs'
               }`}
             >
               <div className="flex items-start justify-between gap-2 mb-1.5">
@@ -1123,22 +1305,22 @@ export const WhatsAppGroupsModal: React.FC<{
                   <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold font-sans ${
                     item.type === 'channel'
                       ? 'bg-[#25D366] text-white shadow-xs'
-                      : 'bg-[#b08d43] text-white'
+                      : 'bg-[#C49A45] text-[#09150f]'
                   }`}>
                     {item.badge}
                   </span>
-                  <h5 className="font-bold font-lalezar text-base text-[#b08d43]">
-                    {item.title}
+                  <h5 className="font-bold font-lalezar text-base text-[#065f46] dark:text-[#F5B942]">
+                    {pickLocalizedText(lang, item.title, item.subTitle || item.title)}
                   </h5>
                 </div>
               </div>
 
-              <p className="text-[11px] font-sans text-gray-400 mb-1" dir="ltr">
+              <p className="text-[11px] font-sans opacity-75 mb-1" dir="ltr">
                 {item.subTitle}
               </p>
 
               <p className="text-xs leading-relaxed opacity-85 mb-3 font-sans">
-                {item.description}
+                {pickLocalizedText(lang, item.description, item.subTitle || item.description)}
               </p>
 
               {/* Action Buttons */}
@@ -1150,29 +1332,29 @@ export const WhatsAppGroupsModal: React.FC<{
                   className="flex-1 py-2 px-3 bg-[#25D366] hover:bg-[#1faa4e] text-white font-bold text-xs rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
                 >
                   <MessageCircle className="w-4 h-4 fill-white" />
-                  <span>{item.type === 'channel' ? 'چینل فالو کریں' : 'گروپ میں شامل ہوں'}</span>
+                  <span>
+                    {item.type === 'channel'
+                      ? pickLocalizedText(lang, 'چینل فالو کریں', 'Follow Channel')
+                      : ex.waGroupsJoinBtn}
+                  </span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
 
                 <button
                   onClick={() => handleCopyLink(item.url, item.id)}
-                  className={`py-2 px-3 border rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 ${
+                  className={`py-2 px-3 border rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
                     copiedId === item.id
-                      ? 'bg-emerald-600 text-white border-emerald-500'
+                      ? 'bg-gradient-to-r from-[#F5B942] to-[#C49A45] text-[#09150f] border-[#F5B942]'
                       : isDark
-                      ? 'border-[#b08d43]/40 hover:bg-[#b08d43]/20 text-amber-200'
-                      : 'border-[#b08d43]/40 hover:bg-amber-100 text-[#3d2e21]'
+                      ? 'border-[#C49A45]/45 hover:bg-[#C49A45]/20 text-[#f0faf4]'
+                      : 'border-[#C49A45]/45 hover:bg-[#e2f2e9] text-[#064326]'
                   }`}
-                  title="لنک کاپی کریں"
+                  title={pickLocalizedText(lang, 'لنک کاپی کریں', 'Copy Link')}
                 >
                   {copiedId === item.id ? (
-                    <>
-                      <span>کاپی ہو گیا!</span>
-                    </>
+                    <span>{pickLocalizedText(lang, 'کاپی ہو گیا!', 'Copied!')}</span>
                   ) : (
-                    <>
-                      <span>لنک کاپی</span>
-                    </>
+                    <span>{pickLocalizedText(lang, 'لنک کاپی', 'Copy Link')}</span>
                   )}
                 </button>
               </div>
@@ -1181,20 +1363,24 @@ export const WhatsAppGroupsModal: React.FC<{
         </div>
 
         {/* Direct Contact Phone */}
-        <div className={`p-3 rounded-xl border border-emerald-600/40 flex items-center justify-between ${
-          isDark ? 'bg-emerald-950/30' : 'bg-emerald-50/80'
+        <div className={`p-3 rounded-xl border border-[#C49A45]/50 flex items-center justify-between gap-2 ${
+          isDark ? 'bg-[#0c2317]' : 'bg-[#f0faf4]'
         }`}>
           <div>
-            <p className="font-bold font-lalezar text-sm text-emerald-400">براہِ راست واٹس ایپ رابطہ</p>
-            <p className="text-xs text-emerald-200 font-sans">شیخ صاحب سے براہِ راست واٹس ایپ میسج</p>
+            <p className="font-bold font-lalezar text-sm text-[#065f46] dark:text-[#F5B942]">
+              {pickLocalizedText(lang, 'براہِ راست واٹس ایپ رابطہ', 'Direct WhatsApp Contact')}
+            </p>
+            <p className="text-xs opacity-80 font-sans">
+              {pickLocalizedText(lang, 'شیخ صاحب سے براہِ راست واٹس ایپ میسج', 'Direct WhatsApp message to Sheikh Sahib')}
+            </p>
           </div>
           <a
             href={WHATSAPP_DIRECT_CHAT_URL}
             target="_blank"
             rel="noreferrer"
-            className="px-3 py-1.5 bg-[#25D366] hover:bg-[#1faa4e] text-white text-xs font-bold rounded-lg shadow-xs flex items-center gap-1.5 transition-all active:scale-95"
+            className="px-3 py-1.5 bg-[#25D366] hover:bg-[#1faa4e] text-white text-xs font-bold rounded-lg shadow-xs flex items-center gap-1.5 transition-all active:scale-95 shrink-0"
           >
-            <span>میسج بھیجیں</span>
+            <span>{pickLocalizedText(lang, 'میسج بھیجیں', 'Send Message')}</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -1220,6 +1406,7 @@ export const AboutAppModal: React.FC<{
   installStats,
 }) => {
   const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
   const totalDownloads =
     installStats && installStats.allTimeDownloads !== null
       ? installStats.allTimeDownloads
@@ -1229,16 +1416,16 @@ export const AboutAppModal: React.FC<{
     <BaseModal isOpen={isOpen} onClose={onClose} title={t.modalAboutTitle} isDark={isDark} lang={lang}>
       <div className="space-y-3.5 font-lalezar text-sm">
         {/* Khanqah Icon, App Info & Direct WhatsApp Share Button */}
-        <div className={`text-center p-4 border border-[#d4af37]/60 rounded-2xl space-y-2.5 ${isDark ? 'bg-[#081b11]' : 'bg-[#f4f9f6]'}`}>
+        <div className={`text-center p-4 border border-[#C49A45]/60 rounded-2xl space-y-2.5 ${isDark ? 'bg-[#0c2317]' : 'bg-[#f0faf4]'}`}>
           <img
             src={`${import.meta.env.BASE_URL}kdf-logo-v4.webp?v=6`}
             alt={t.appName}
             className="w-24 h-24 mx-auto rounded-2xl shadow-xl object-cover"
           />
           <div>
-            <h3 className="text-2xl font-bold text-[#064326] dark:text-[#d4af37]">{t.appName}</h3>
+            <h3 className="text-2xl font-bold text-[#064326] dark:text-[#F5B942]">{t.appName}</h3>
             <p className="text-xs opacity-80 font-sans">Khanqah Darul Falah Mobile Application</p>
-            <div className="inline-block px-3 py-0.5 bg-[#d4af37]/20 border border-[#d4af37]/50 rounded-full text-xs text-[#8c6514] dark:text-[#d4af37] mt-1.5 font-sans font-bold">
+            <div className="inline-block px-3 py-0.5 bg-[#F5B942]/20 border border-[#C49A45]/50 rounded-full text-xs text-[#065f46] dark:text-[#F5B942] mt-1.5 font-sans font-bold">
               Version 1.0.0
             </div>
           </div>
@@ -1259,9 +1446,9 @@ export const AboutAppModal: React.FC<{
               href={OFFICIAL_APK_URL}
               download="Khanqah-Darul-Falah.apk"
               onClick={() => recordApkDownloadClick()}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white border border-[#d4af37]/70 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] border border-[#C49A45]/70 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
             >
-              <Download className="w-4 h-4 text-[#d4af37] shrink-0" />
+              <Download className="w-4 h-4 text-[#F5B942] shrink-0" />
               <span>{t.drawerDownloadApk}</span>
             </a>
           </div>
@@ -1270,25 +1457,27 @@ export const AboutAppModal: React.FC<{
         {/* Clean Download & Install Counts Only */}
         {installStats && (
           <div
-            className={`p-3 rounded-xl border border-[#d4af37]/40 space-y-2 ${
-              isDark ? 'bg-[#0a1d13] text-emerald-50' : 'bg-emerald-50/70 text-[#11261b]'
+            className={`p-3 rounded-xl border border-[#C49A45]/45 space-y-2 ${
+              isDark ? 'bg-[#0c2317] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#064326]'
             }`}
           >
-            <div className="text-center text-xs font-bold text-[#064326] dark:text-[#d4af37]">
-              ڈاؤنلوڈز اور انسٹال شماریات
+            <div className="text-center text-xs font-bold text-[#065f46] dark:text-[#F5B942]">
+              {pickLocalizedText(lang, 'ڈاؤنلوڈز اور انسٹال شماریات', 'Downloads & Install Statistics')}
             </div>
             <div className="grid grid-cols-2 gap-2 text-center text-xs">
-              <div className="p-2.5 rounded-xl bg-white/80 dark:bg-white/5 border border-[#d4af37]/30">
-                <div className="text-xl font-extrabold text-[#8c6514] dark:text-[#d4af37] tabular-nums">
+              <div className="p-2.5 rounded-xl bg-white/80 dark:bg-white/5 border border-[#C49A45]/35">
+                <div className="text-xl font-extrabold text-[#065f46] dark:text-[#F5B942] tabular-nums">
                   {totalDownloads}
                 </div>
-                <div className="text-[11px] font-bold opacity-85">کل ڈاؤنلوڈز</div>
+                <div className="text-[11px] font-bold opacity-85">{ex.dashboardTotalDownloads}</div>
               </div>
-              <div className="p-2.5 rounded-xl bg-white/80 dark:bg-white/5 border border-[#d4af37]/30">
-                <div className="text-xl font-extrabold text-[#064326] dark:text-[#00ff99] tabular-nums">
+              <div className="p-2.5 rounded-xl bg-white/80 dark:bg-white/5 border border-[#C49A45]/35">
+                <div className="text-xl font-extrabold text-[#064326] dark:text-[#F4A944] tabular-nums">
                   {installStats.totalInstalledDevices}
                 </div>
-                <div className="text-[11px] font-bold opacity-85">انسٹال شدہ ایپس</div>
+                <div className="text-[11px] font-bold opacity-85">
+                  {pickLocalizedText(lang, 'انسٹال شدہ ایپس', 'Installed Devices')}
+                </div>
               </div>
             </div>
           </div>
@@ -1321,9 +1510,9 @@ export const TermsModal: React.FC<{ isOpen: boolean; onClose: () => void; isDark
   return (
     <BaseModal isOpen={isOpen} onClose={onClose} title={t.modalTermsTitle} isDark={isDark} lang={lang}>
       <div className="space-y-3.5 text-xs sm:text-sm leading-relaxed">
-        <div className={`p-3 rounded-xl border border-[#d4af37]/40 flex items-center gap-2.5 ${isDark ? 'bg-[#081b11]' : 'bg-[#ebf2ee]'}`}>
-          <FileText className="w-5 h-5 text-[#064326] dark:text-[#d4af37] shrink-0" />
-          <p className="font-bold text-[#064326] dark:text-[#d4af37]">
+        <div className={`p-3 rounded-xl border border-[#C49A45]/45 flex items-center gap-2.5 ${isDark ? 'bg-[#0c2317]' : 'bg-[#f0faf4]'}`}>
+          <FileText className="w-5 h-5 text-[#065f46] dark:text-[#F5B942] shrink-0" />
+          <p className="font-bold text-[#064326] dark:text-[#F5B942]">
             {lang === 'ps'
               ? 'د خانقاه دارالفلاح ډیجیټل خدمتونو د کارولو اصول او شرایط'
               : lang === 'ur' || lang === 'fa'
@@ -1387,9 +1576,9 @@ export const PrivacyPolicyModal: React.FC<{ isOpen: boolean; onClose: () => void
   return (
     <BaseModal isOpen={isOpen} onClose={onClose} title={t.modalPrivacyTitle} isDark={isDark} lang={lang}>
       <div className="space-y-3.5 text-xs sm:text-sm leading-relaxed">
-        <div className={`p-3 rounded-xl border border-emerald-600/40 flex items-center gap-2.5 ${isDark ? 'bg-emerald-950/40' : 'bg-emerald-50'}`}>
-          <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <p className="font-bold text-emerald-800 dark:text-emerald-300">
+        <div className={`p-3 rounded-xl border border-[#C49A45]/45 flex items-center gap-2.5 ${isDark ? 'bg-[#0c2317]' : 'bg-[#f0faf4]'}`}>
+          <ShieldCheck className="w-5 h-5 text-[#065f46] dark:text-[#F5B942] shrink-0" />
+          <p className="font-bold text-[#064326] dark:text-[#F5B942]">
             {lang === 'ps'
               ? 'ستاسو د محرمیت بشپړه ساتنه او هیڅ ډول تعقیب نشته'
               : lang === 'ur' || lang === 'fa'
@@ -1489,23 +1678,23 @@ export const ExitAppConfirmModal: React.FC<{
       onClick={onStayHome}
     >
       <div
-        className={`w-full max-w-sm rounded-2xl border-2 border-[#d4af37] shadow-2xl overflow-hidden transition-colors ${
-          isDark ? 'bg-[#0b2015] text-emerald-50' : 'bg-white text-[#11261b]'
+        className={`w-full max-w-sm rounded-2xl border-2 border-[#C49A45] shadow-2xl overflow-hidden transition-colors ${
+          isDark ? 'bg-[#09150f] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#09150f]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className={`px-4 py-3 border-b border-[#d4af37]/35 flex items-center justify-between ${
-            isDark ? 'bg-[#062e1b]' : 'bg-[#ebf2ee]'
+          className={`px-4 py-3 border-b border-[#C49A45]/40 flex items-center justify-between ${
+            isDark ? 'bg-[#0c2317]' : 'bg-[#e2f2e9]'
           }`}
         >
-          <h3 className="text-base font-extrabold font-lalezar text-[#064326] dark:text-[#d4af37]">
+          <h3 className="text-base font-extrabold font-lalezar text-[#064326] dark:text-[#F5B942]">
             {copy.title}
           </h3>
           <button
             type="button"
             onClick={onStayHome}
-            className="p-1 rounded-lg text-[#b08d43] hover:bg-[#d4af37]/20 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-[#C49A45] hover:bg-[#F5B942]/20 transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -1519,7 +1708,7 @@ export const ExitAppConfirmModal: React.FC<{
             <button
               type="button"
               onClick={onStayHome}
-              className="py-2.5 px-3 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white text-xs font-extrabold border border-[#d4af37]/70 shadow-sm transition-all active:scale-95 cursor-pointer"
+              className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] text-xs font-extrabold border border-[#f0faf4]/40 shadow-sm transition-all active:scale-95 cursor-pointer"
             >
               {copy.homeBtn}
             </button>

@@ -30,32 +30,32 @@ export const KDF_BRAND_IDENTITY = {
  * 1. Chocolate Brown + Gold Color Palette & Design Tokens
  */
 export const KDF_BRAND_COLORS = {
-  // Primary 5 Chocolate Brown + Gold Brand Identity Colors
-  deepChocolate: '#2C1A12', // گہرا چاکلیٹ براؤن
-  royalMocha: '#43281C',    // شاہی موکا براؤن
-  royalGold: '#D4AF37',     // شاہی گولڈ
-  lightGold: '#E8C76A',     // ہلکا گولڈ
-  warmCream: '#F8F0E3',     // گرم کریم
+  // Primary Charcoal, Deep Brown + Gold Identity Colors
+  deepChocolate: '#252525', // ڈارک چارکول بیک گراؤنڈ
+  royalMocha: '#453022',    // گہرا براؤن
+  royalGold: '#F5B942',     // شاہی سنہری
+  lightGold: '#F4A944',     // اورنج گولڈ
+  warmCream: '#FFF8EC',     // ہلکا کریم
 
   // Semantic Surface & Contrast Pairings
-  antiqueGold: '#9E781F',
-  espressoShadow: '#1A0E09',
-  creamSurface: '#FFFBF4',
+  antiqueGold: '#C49A45',   // اینٹیک گولڈ
+  espressoShadow: '#1A1614',
+  creamSurface: '#FFF8EC',
   creamBorder: '#E5D3B3',
-  inkOnCream: '#2C1A12',
-  mutedInkOnCream: '#5C3D2E',
-  inkOnChocolate: '#F8F0E3',
-  mutedInkOnChocolate: '#DFCBB2',
-  inkOnGold: '#2C1A12',
+  inkOnCream: '#453022',
+  mutedInkOnCream: '#5C4433',
+  inkOnChocolate: '#FFFFFF',
+  mutedInkOnChocolate: '#FFF8EC',
+  inkOnGold: '#252525',
 
   // Backward-compatible aliases
-  premiumGold: '#D4AF37',
-  deepGold: '#9E781F',
-  cream: '#F8F0E3',
-  islamicCream: '#F8F0E3',
-  royalGreen: '#2C1A12',
-  islamicGreen: '#2C1A12',
-  deepEmerald: '#43281C',
+  premiumGold: '#F5B942',
+  deepGold: '#C49A45',
+  cream: '#FFF8EC',
+  islamicCream: '#FFF8EC',
+  royalGreen: '#453022',
+  islamicGreen: '#453022',
+  deepEmerald: '#252525',
 } as const;
 
 export const KDF_CHOCOLATE_GOLD_COLOR_RULES = {
@@ -110,33 +110,33 @@ export const KDF_BRAND_TYPOGRAPHY = {
   urdu: {
     labelUrdu: 'اردو فونٹ معیار',
     fontFamily:
-      "'Tajawal', 'Noto Sans Arabic', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif",
+      "'Noto Nastaliq Urdu', 'Tajawal', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif",
     direction: 'rtl' as const,
-    displayLineHeight: 1.4,
-    bodyLineHeight: 1.75,
+    displayLineHeight: 1.9,
+    bodyLineHeight: 2.0,
     letterSpacing: 'normal',
-    recommendedWeights: [500, 700, 800] as const,
+    recommendedWeights: [400, 600, 700] as const,
   },
   arabic: {
     labelUrdu: 'عربی فونٹ معیار',
-    fontFamily: "'Noto Sans Arabic', 'Amiri', 'Tajawal', serif",
+    fontFamily: "'Amiri', 'Noto Sans Arabic', 'Tajawal', serif",
     calligraphyFontFamily: "'Amiri', 'Noto Sans Arabic', 'Tajawal', serif",
     direction: 'rtl' as const,
-    displayLineHeight: 1.5,
-    verseLineHeight: 1.9,
+    displayLineHeight: 1.7,
+    verseLineHeight: 1.95,
     letterSpacing: 'normal',
-    recommendedWeights: [500, 620, 720] as const,
+    recommendedWeights: [400, 700] as const,
   },
   english: {
     labelUrdu: 'انگریزی فونٹ معیار',
-    fontFamily: "'Plus Jakarta Sans', 'Tajawal', system-ui, -apple-system, sans-serif",
-    editorialSerifFamily: "'Cinzel', Georgia, serif",
+    fontFamily: "'DM Sans', 'Tajawal', system-ui, -apple-system, sans-serif",
+    editorialSerifFamily: "'Amiri', Georgia, serif",
     direction: 'ltr' as const,
-    displayLineHeight: 1.2,
+    displayLineHeight: 1.25,
     bodyLineHeight: 1.6,
     letterSpacing: '-0.01em',
     numeralVariant: 'tabular-nums' as const,
-    recommendedWeights: [400, 600, 700] as const,
+    recommendedWeights: [400, 500, 600, 700] as const,
   },
   scale: {
     ceremonialDisplay: 'clamp(1.5rem, 3vw, 2.25rem)',

@@ -12,7 +12,7 @@ export function loadDisplayModePreference(): DisplayModePreference {
       return saved;
     }
   } catch {}
-  return 'auto';
+  return 'dark';
 }
 
 export function saveDisplayModePreference(mode: DisplayModePreference): void {

@@ -5,7 +5,7 @@
   :root {
     --kdf-light-bg: #f4f7f6;
     --kdf-light-surface: #e8f1ec;
-    --kdf-light-text: #11261b;
+    --kdf-light-text: #064326;
     --kdf-dark-bg: #09150f;
     --kdf-dark-surface: #0c2317;
     --kdf-primary: #064326;
@@ -17,73 +17,94 @@
     --accent-gold: var(--kdf-accent);
     --led-green: var(--kdf-led);
     --bg-light: var(--kdf-light-bg);
-    --gold: #b08d43;
-    --gold-light: var(--kdf-accent);
-    --dark-brown: var(--kdf-primary);
-    --deep-brown: var(--kdf-dark-surface);
-    --bg-cream: var(--kdf-light-bg);
+    --gold: #C49A45;
+    --gold-light: #F5B942;
+    --orange-gold: #F4A944;
+    --dark-brown: #064326;
+    --deep-brown: #064326;
+    --charcoal-bg: #09150f;
+    --bg-cream: #f0faf4;
     --islamic-green: var(--kdf-primary);
 
-    /* Khanqah Darul Falah — Chocolate Brown + Gold Islamic Brand Kit Tokens */
-    --kdf-brand-deep-chocolate: #2C1A12;
-    --kdf-brand-royal-mocha: #43281C;
-    --kdf-brand-royal-gold: #D4AF37;
-    --kdf-brand-light-gold: #E8C76A;
-    --kdf-brand-warm-cream: #F8F0E3;
-    --kdf-brand-antique-gold: #9E781F;
-    --kdf-brand-cream-surface: #FFFBF4;
-    --kdf-brand-cream-border: #E5D3B3;
-    --kdf-brand-ink-on-cream: #2C1A12;
-    --kdf-brand-gold: #D4AF37;
-    --kdf-brand-cream: #F8F0E3;
-    --kdf-brand-gold-gradient: linear-gradient(135deg, #E8C76A 0%, #D4AF37 52%, #9E781F 100%);
-    --kdf-brand-chocolate-gradient: linear-gradient(155deg, #43281C 0%, #2C1A12 58%, #1A0E09 100%);
-    --kdf-brand-shadow-chocolate: 0 16px 36px -14px rgba(26, 14, 9, 0.72), 0 0 0 1px rgba(232, 199, 106, 0.45);
-    --kdf-brand-font-urdu: 'Tajawal', 'Noto Sans Arabic', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
-    --kdf-brand-font-arabic: 'Noto Sans Arabic', 'Amiri', 'Tajawal', serif;
-    --kdf-brand-font-english: 'Plus Jakarta Sans', 'Tajawal', system-ui, -apple-system, sans-serif;
+    /* Khanqah Darul Falah — Classic Emerald Green & Royal Gold Islamic Brand Tokens */
+    --kdf-brand-deep-chocolate: #09150f;
+    --kdf-brand-royal-mocha: #064326;
+    --kdf-brand-royal-gold: #F5B942;
+    --kdf-brand-light-gold: #F4A944;
+    --kdf-brand-warm-cream: #f0faf4;
+    --kdf-brand-antique-gold: #C49A45;
+    --kdf-brand-cream-surface: #f0faf4;
+    --kdf-brand-cream-border: rgba(6, 67, 38, 0.25);
+    --kdf-brand-ink-on-cream: #064326;
+    --kdf-brand-gold: #F5B942;
+    --kdf-brand-cream: #f0faf4;
+    --kdf-brand-gold-gradient: linear-gradient(135deg, #F5B942 0%, #F4A944 52%, #C49A45 100%);
+    --kdf-brand-chocolate-gradient: linear-gradient(155deg, #064326 0%, #05331d 55%, #09150f 100%);
+    --kdf-brand-shadow-chocolate: 0 16px 36px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(245, 185, 66, 0.45);
+    --kdf-brand-font-urdu: 'Noto Nastaliq Urdu', 'Tajawal', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+    --kdf-brand-font-arabic: 'Amiri', 'Noto Sans Arabic', 'Tajawal', serif;
+    --kdf-brand-font-english: 'DM Sans', 'Tajawal', system-ui, -apple-system, sans-serif;
+  }
+
+  html,
+  body {
+    overflow-x: hidden;
   }
 
   body {
-    font-family: 'Tajawal', 'Noto Sans Arabic', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: var(--kdf-light-bg);
+    font-family: 'Tajawal', 'Noto Sans Arabic', 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--kdf-dark-bg);
   }
 }
 
-/* Clean modern Islamic typography matching Tajawal + Noto Sans Arabic */
+/* Clean Islamic Typography: Noto Nastaliq Urdu (Urdu display/prose), Amiri (Arabic), DM Sans (English/Numerals) */
 .font-lalezar,
 .font-chat,
 .font-modern {
-  font-family: 'Tajawal', 'Noto Sans Arabic', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Tajawal', 'Noto Sans Arabic', 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   letter-spacing: normal;
 }
 
-.font-urdu {
-  font-family: 'Tajawal', 'Noto Sans Arabic', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
+.font-urdu,
+.font-nastaliq {
+  font-family: 'Noto Nastaliq Urdu', 'Tajawal', 'Noto Sans Arabic', serif;
+  line-height: 2;
   letter-spacing: normal;
 }
 
 .font-arabic {
-  font-family: 'Noto Sans Arabic', 'Tajawal', serif;
+  font-family: 'Amiri', 'Noto Sans Arabic', 'Tajawal', serif;
+  line-height: 1.9;
 }
 
-/* Dynamic Full-App Islamic Background Canvas (synced with khanqah-theme.html) */
+.font-english,
+.font-dm {
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Dynamic Full-App Classic Islamic Emerald Green Canvas */
 .kdf-app-canvas {
   background-color: var(--kdf-light-bg, #f4f7f6);
-  color: var(--kdf-light-text, #11261b);
-  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23064326' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M36 0L72 36L36 72L0 36Z'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3C/g%3E%3C/svg%3E");
+  color: var(--kdf-light-text, #064326);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.11), transparent 55%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23064326' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M36 0L72 36L36 72L0 36Z'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html.dark .kdf-app-canvas {
   background-color: var(--kdf-dark-bg, #09150f);
-  color: #f4fdf8;
-  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M36 0L72 36L36 72L0 36Z'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3C/g%3E%3C/svg%3E");
+  color: #ecfdf5;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14), transparent 55%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M36 0L72 36L36 72L0 36Z'/%3E%3Ccircle cx='36' cy='36' r='14'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Offline-safe subtle Islamic geometric lattice background */
+/* Offline-safe subtle Islamic geometric lattice background for focal panels */
 .islamic-panel-pattern {
   background-color: var(--kdf-panel-bg, #03150c);
-  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M30 0L60 30L30 60L0 30Z'/%3E%3Ccircle cx='30' cy='30' r='12'/%3E%3C/g%3E%3C/svg%3E");
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.18), transparent 65%),
+    url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.11' stroke-width='1'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z'/%3E%3Ccircle cx='32' cy='32' r='12'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -94,23 +115,23 @@ html.dark .kdf-app-canvas {
   scrollbar-width: none;
 }
 
-/* Custom scrollbars */
+/* Custom Emerald & Gold Scrollbars */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(6, 67, 38, 0.12);
+  background: rgba(6, 67, 38, 0.18);
 }
 ::-webkit-scrollbar-thumb {
-  background: #b08d43;
+  background: #095c34;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d4af37;
+  background: #F5B942;
 }
 
-/* Single-line Urdu horizontal scrolling ticker (scrolls left-to-right so Urdu sentence head enters first) */
+/* Single-line Urdu horizontal scrolling ticker */
 .urdu-ticker-viewport {
   container-type: inline-size;
   overflow: hidden;
@@ -139,6 +160,122 @@ html.dark .kdf-app-canvas {
   }
 }
 
+/* Scroll-Reveal Animation for Folder Cards & Sections (GPU compositor-only transform + opacity) */
+.kdf-scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.975);
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.kdf-scroll-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Premium Sub-View & Opened Folder Slide-Up Entrance */
+@keyframes kdfViewSlideUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.kdf-view-slide-up {
+  animation: kdfViewSlideUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Floating WhatsApp Soft Pulse Halo */
+@keyframes kdfWaPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+.kdf-wa-pulse-ring {
+  animation: kdfWaPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Speed-Dial Upward & Sideways Cascading Entrance (GPU-only transform + opacity) */
+@keyframes kdfDialUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.kdf-dial-up {
+  animation: kdfDialUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes kdfDialLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.kdf-dial-left {
+  animation: kdfDialLeft 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* News & Posters Slide Zoom-In (Enter/Open) & Zoom-Out (Exit/Close) */
+@keyframes kdfPosterZoomIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes kdfPosterZoomOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+.kdf-poster-zoom-in {
+  animation: kdfPosterZoomIn 1300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.kdf-poster-zoom-out {
+  animation: kdfPosterZoomOut 1000ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
 /* Folder card hover, focus, and touch golden glow + subtle light sweep */
 .khanqah-folder-card {
   position: relative;
@@ -158,7 +295,7 @@ html.dark .kdf-app-canvas {
   background: linear-gradient(
     115deg,
     transparent 20%,
-    rgba(212, 175, 55, 0.18) 50%,
+    rgba(245, 185, 66, 0.18) 50%,
     transparent 80%
   );
   transform: translateX(-120%);
@@ -169,18 +306,18 @@ html.dark .kdf-app-canvas {
 .khanqah-folder-card:hover,
 .khanqah-folder-card:focus-visible {
   transform: translateY(-4px);
-  border-color: #d4af37;
+  border-color: #F5B942;
   box-shadow:
-    0 12px 26px -8px rgba(212, 175, 55, 0.48),
-    0 0 18px rgba(6, 67, 38, 0.16);
+    0 12px 26px -8px rgba(245, 185, 66, 0.42),
+    0 0 18px rgba(196, 154, 69, 0.22);
 }
 
 .khanqah-folder-card:active {
   transform: translateY(-1px) scale(0.985);
-  border-color: #d4af37;
+  border-color: #F5B942;
   box-shadow:
-    0 0 22px rgba(212, 175, 55, 0.6),
-    0 0 12px rgba(0, 255, 153, 0.22);
+    0 0 22px rgba(245, 185, 66, 0.55),
+    0 0 12px rgba(244, 169, 68, 0.28);
 }
 
 .khanqah-folder-card:hover::before,
@@ -192,8 +329,8 @@ html.dark .kdf-app-canvas {
 html.dark .khanqah-folder-card:hover,
 html.dark .khanqah-folder-card:focus-visible {
   box-shadow:
-    0 12px 28px -8px rgba(212, 175, 55, 0.52),
-    0 0 20px rgba(0, 255, 153, 0.2);
+    0 14px 30px -8px rgba(245, 185, 66, 0.45),
+    0 0 20px rgba(244, 169, 68, 0.22);
 }
 
 .khanqah-folder-icon {
@@ -206,8 +343,8 @@ html.dark .khanqah-folder-card:focus-visible {
 .khanqah-folder-card:hover .khanqah-folder-icon,
 .khanqah-folder-card:focus-visible .khanqah-folder-icon,
 .khanqah-folder-card:active .khanqah-folder-icon {
-  transform: scale(1.1);
-  box-shadow: 0 0 16px rgba(212, 175, 55, 0.38);
+  transform: scale(1.08);
+  box-shadow: 0 0 16px rgba(245, 185, 66, 0.35);
 }
 
 @keyframes khanqah-neon-pulse {
@@ -258,17 +395,17 @@ html.dark .khanqah-folder-card:focus-visible {
   pointer-events: none;
 }
 
-/* Signature Emerald-Gold Playing Card Glow & Bouncing EQ Bars (matching folder HTML style) */
+/* Signature Golden Playing Card Glow & Bouncing EQ Bars */
 @keyframes khanqah-playing-outer-glow {
   0% {
     box-shadow:
-      0 0 8px rgba(212, 175, 55, 0.55),
-      0 0 18px rgba(0, 150, 0, 0.35);
+      0 0 8px rgba(245, 185, 66, 0.55),
+      0 0 18px rgba(244, 169, 68, 0.35);
   }
   100% {
     box-shadow:
-      0 0 16px rgba(255, 215, 0, 0.92),
-      0 0 28px rgba(0, 195, 75, 0.65);
+      0 0 16px rgba(245, 185, 66, 0.92),
+      0 0 28px rgba(196, 154, 69, 0.65);
   }
 }
 
@@ -282,14 +419,14 @@ html.dark .khanqah-folder-card:focus-visible {
 }
 
 .khanqah-audio-playing-card {
-  border-color: #ffd700 !important;
+  border-color: #F5B942 !important;
   animation: khanqah-playing-outer-glow 1.5s ease-in-out infinite alternate;
 }
 
 .khanqah-eq-bar {
   width: 2.5px;
   border-radius: 2px;
-  background: #ffd700;
+  background: #F5B942;
   animation: khanqah-eq-bounce 0.6s ease-in-out infinite alternate;
 }
 .khanqah-eq-bar:nth-child(2) {
@@ -304,12 +441,12 @@ html.dark .khanqah-folder-card:focus-visible {
   0%, 100% {
     box-shadow:
       0 6px 18px rgba(29, 78, 216, 0.72),
-      0 0 18px rgba(250, 204, 21, 0.85);
+      0 0 18px rgba(245, 185, 66, 0.85);
   }
   50% {
     box-shadow:
       0 10px 26px rgba(29, 78, 216, 0.95),
-      0 0 28px rgba(250, 204, 21, 1);
+      0 0 28px rgba(245, 185, 66, 1);
   }
 }
 
@@ -327,30 +464,41 @@ html.dark .khanqah-folder-card:focus-visible {
   .khanqah-shine-btn::after,
   .khanqah-audio-playing-card,
   .khanqah-eq-bar,
-  .kdf-today-row-lighting {
-    animation: none;
-    transform: none;
+  .kdf-today-row-lighting,
+  .kdf-view-slide-up,
+  .kdf-wa-pulse-ring,
+  .kdf-dial-up,
+  .kdf-dial-left,
+  .kdf-poster-zoom-in,
+  .kdf-poster-zoom-out {
+    animation: none !important;
+    transform: none !important;
+  }
+  .kdf-scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
   .khanqah-folder-card,
   .khanqah-folder-card::before,
   .khanqah-folder-icon {
-    transition: none;
-    transform: none;
+    transition: none !important;
+    transform: none !important;
   }
 }
 
 /* ==========================================================================
-   Khanqah Darul Falah — Reusable Chocolate Brown + Gold Brand Kit Utilities
+   Khanqah Darul Falah — Classic Emerald Green & Gold Brand Utilities
    ========================================================================== */
 .kdf-font-urdu {
   font-family: var(--kdf-brand-font-urdu);
-  line-height: 1.75;
+  line-height: 1.95;
   letter-spacing: normal;
 }
 
 .kdf-font-arabic {
   font-family: var(--kdf-brand-font-arabic);
-  line-height: 1.85;
+  line-height: 1.9;
   letter-spacing: normal;
 }
 
@@ -370,45 +518,45 @@ html.dark .khanqah-folder-card:focus-visible {
   color: var(--kdf-brand-warm-cream);
   box-shadow: var(--kdf-brand-shadow-chocolate);
   background-image:
-    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='0.12' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23F5B942' stroke-opacity='0.11' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E"),
     var(--kdf-brand-chocolate-gradient);
 }
 
 .kdf-brand-mocha-surface {
   background-color: var(--kdf-brand-royal-mocha);
   color: var(--kdf-brand-warm-cream);
-  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E8C76A' stroke-opacity='0.11' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23F5B942' stroke-opacity='0.1' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .kdf-brand-cream-surface {
-  background: linear-gradient(180deg, #FFFBF4 0%, #F8F0E3 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #f0faf4 100%);
   background-color: var(--kdf-brand-warm-cream);
   color: var(--kdf-brand-ink-on-cream);
-  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232C1A12' stroke-opacity='0.06' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23064326' stroke-opacity='0.05' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .kdf-brand-gold-frame {
   border: 1.5px solid var(--kdf-brand-royal-gold);
   box-shadow:
-    inset 0 1px 0 rgba(232, 199, 106, 0.5),
-    0 10px 26px -12px rgba(26, 14, 9, 0.45);
+    inset 0 1px 0 rgba(245, 185, 66, 0.45),
+    0 10px 26px -12px rgba(0, 0, 0, 0.45);
 }
 
 .kdf-brand-chocolate-logo-frame {
   padding: 2px;
   background: var(--kdf-brand-gold-gradient);
   box-shadow:
-    0 4px 14px -4px rgba(158, 120, 31, 0.55),
-    0 0 0 1px rgba(232, 199, 106, 0.45);
+    0 4px 14px -4px rgba(196, 154, 69, 0.55),
+    0 0 0 1px rgba(245, 185, 66, 0.45);
 }
 
 .kdf-brand-chocolate-icon-badge {
   background: var(--kdf-brand-chocolate-gradient);
-  color: var(--kdf-brand-light-gold);
+  color: var(--kdf-brand-royal-gold);
   border: 1.5px solid var(--kdf-brand-royal-gold);
   box-shadow:
-    inset 0 1px 0 rgba(232, 199, 106, 0.35),
-    0 6px 14px -6px rgba(26, 14, 9, 0.65);
+    inset 0 1px 0 rgba(245, 185, 66, 0.35),
+    0 6px 14px -6px rgba(0, 0, 0, 0.65);
 }
 
 .kdf-brand-gold-text {
@@ -419,12 +567,12 @@ html.dark .khanqah-folder-card:focus-visible {
 }
 
 .kdf-brand-geometric-lattice {
-  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='0.12' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23F5B942' stroke-opacity='0.11' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .kdf-brand-mihrab-panel {
   border-radius: 1.75rem 1.75rem 1rem 1rem;
-  border: 1.5px solid rgba(212, 175, 55, 0.8);
+  border: 1.5px solid rgba(245, 185, 66, 0.8);
   background: var(--kdf-brand-chocolate-gradient);
   color: var(--kdf-brand-warm-cream);
 }
@@ -432,20 +580,20 @@ html.dark .khanqah-folder-card:focus-visible {
 .kdf-brand-arch-divider {
   height: 1px;
   border: 0;
-  background: linear-gradient(90deg, transparent 0%, #D4AF37 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, #F5B942 50%, transparent 100%);
 }
 
 .kdf-brand-luxury-btn {
   background: var(--kdf-brand-gold-gradient);
-  color: var(--kdf-brand-deep-chocolate);
-  border: 1px solid var(--kdf-brand-antique-gold);
-  box-shadow: inset 0 1px 0 rgba(255, 251, 244, 0.6), 0 6px 16px -6px rgba(26, 14, 9, 0.48);
+  color: #09150f;
+  border: 1px solid #C49A45;
+  box-shadow: inset 0 1px 0 rgba(240, 250, 244, 0.65), 0 6px 16px -6px rgba(0, 0, 0, 0.48);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .kdf-brand-luxury-btn:hover {
-  border-color: var(--kdf-brand-light-gold);
-  box-shadow: inset 0 1px 0 rgba(255, 251, 244, 0.78), 0 10px 22px -6px rgba(212, 175, 55, 0.45);
+  border-color: #F5B942;
+  box-shadow: inset 0 1px 0 rgba(240, 250, 244, 0.8), 0 10px 22px -6px rgba(245, 185, 66, 0.48);
 }
 
 

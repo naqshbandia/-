@@ -30,6 +30,7 @@ import {
   Check,
   BellOff,
   SunMoon,
+  WifiOff,
 } from 'lucide-react';
 import {
   OFFICIAL_APK_URL,
@@ -44,6 +45,8 @@ import {
   getDir,
   getDonationLabels,
   getAutoSilentLabels,
+  getAppExtraStrings,
+  pickLocalizedText,
 } from '../data/translations';
 import {
   getAndroidBridge,
@@ -84,6 +87,8 @@ interface Props {
   themeOverride?: string;
   remoteTheme?: IslamicThemePalette;
   onChangeThemeOverride?: (id: string) => void;
+  onOpenOfflineManager?: () => void;
+  isOfflineActive?: boolean;
 }
 
 export const HamburgerDrawer: React.FC<Props> = ({
@@ -116,6 +121,8 @@ export const HamburgerDrawer: React.FC<Props> = ({
   themeOverride = 'auto',
   remoteTheme = ISLAMIC_THEMES[0],
   onChangeThemeOverride,
+  onOpenOfflineManager,
+  isOfflineActive = false,
 }) => {
   const inNativeApk = isRunningInNativeApk();
   const [notifGranted, setNotifGranted] = React.useState<boolean>(() =>
@@ -136,6 +143,7 @@ export const HamburgerDrawer: React.FC<Props> = ({
 
   if (!isOpen) return null;
   const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
   const donationLabels = getDonationLabels(lang);
   const autoSilentLabels = getAutoSilentLabels(lang);
   const dir = getDir(lang);
@@ -144,21 +152,21 @@ export const HamburgerDrawer: React.FC<Props> = ({
     dir === 'ltr' ? 'text-left' : 'text-right'
   } ${
     isDark
-      ? 'hover:bg-[#103321] text-emerald-50 border border-transparent hover:border-[#d4af37]/30'
-      : 'hover:bg-emerald-50 text-[#11261b] border border-transparent hover:border-emerald-900/10'
+      ? 'hover:bg-[#113423] text-[#f0faf4] border border-transparent hover:border-[#C49A45]/45'
+      : 'hover:bg-[#e2f2e9]/70 text-[#064326] border border-transparent hover:border-[#C49A45]/40'
   }`;
 
   const iconBoxClass =
-    'w-8 h-8 shrink-0 rounded-lg bg-[#064326]/10 dark:bg-[#d4af37]/15 text-[#064326] dark:text-[#d4af37] flex items-center justify-center group-hover:bg-[#064326] group-hover:text-white transition-colors';
+    'w-8 h-8 shrink-0 rounded-lg bg-[#064326]/12 dark:bg-[#F5B942]/15 text-[#064326] dark:text-[#F5B942] flex items-center justify-center group-hover:bg-[#064326] group-hover:text-[#F5B942] transition-colors';
 
   const sectionLabelClass =
-    'px-3 pt-3 pb-1 text-[11px] font-bold tracking-wide text-[#8c6514] dark:text-[#d4af37]/90';
+    'px-3 pt-3 pb-1 text-[11px] font-bold tracking-wide text-[#065f46] dark:text-[#F5B942]/90';
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden select-none" dir={dir}>
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/65 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="absolute inset-0 bg-black/70 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
       />
 
@@ -169,26 +177,26 @@ export const HamburgerDrawer: React.FC<Props> = ({
             dir === 'ltr'
               ? 'border-r-2 animate-in slide-in-from-left'
               : 'border-l-2 animate-in slide-in-from-right'
-          } border-[#d4af37] shadow-2xl flex flex-col justify-between duration-200 transition-colors overflow-hidden ${
+          } border-[#F5B942] shadow-2xl flex flex-col justify-between duration-200 transition-colors overflow-hidden ${
             isDark
-              ? 'bg-[#081910] text-emerald-50'
-              : 'bg-white text-[#11261b]'
+              ? 'bg-[#09150f] text-[#f0faf4]'
+              : 'bg-[#f0faf4] text-[#064326]'
           }`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Top Header */}
-          <div className="bg-[#064326] text-white p-4 border-b border-[#d4af37]/50 flex items-center justify-between shrink-0">
+          <div className="bg-gradient-to-l from-[#09150f] via-[#064326] to-[#09150f] text-white p-4 border-b border-[#F5B942]/60 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
               <img
                 src={`${import.meta.env.BASE_URL}kdf-logo-v4.webp?v=6`}
                 alt={t.appName}
-                className="w-10 h-10 rounded-xl shadow-md object-cover shrink-0"
+                className="w-10 h-10 rounded-xl shadow-md object-cover shrink-0 border border-[#F5B942]/75"
               />
               <div>
-                <h3 className="text-lg font-extrabold font-lalezar leading-tight">
+                <h3 className="text-lg font-extrabold font-lalezar leading-tight text-[#f0faf4]">
                   {t.appName}
                 </h3>
-                <p className="text-[10px] text-[#d4af37] font-sans font-semibold tracking-wide">
+                <p className="text-[10px] text-[#F5B942] font-dm font-semibold tracking-wide">
                   KHANQAH DAR-UL-FALAH
                 </p>
               </div>
@@ -196,7 +204,7 @@ export const HamburgerDrawer: React.FC<Props> = ({
 
             <button
               onClick={onClose}
-              className="p-2 rounded-lg text-[#d4af37] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-[#F5B942] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               title={t.drawerCloseTitle}
             >
               <X className="w-5 h-5" />
@@ -204,29 +212,29 @@ export const HamburgerDrawer: React.FC<Props> = ({
           </div>
 
           {/* Scrollable Listed Menu */}
-          <div className="flex-1 overflow-y-auto px-2 pb-4 divide-y divide-emerald-950/10 dark:divide-white/10">
+          <div className="flex-1 overflow-y-auto px-2 pb-4 divide-y divide-[#C49A45]/15">
             {/* Quick Controls Bar */}
             <div className="py-2.5 px-1 space-y-2">
               {/* 3-Way Smart Display Mode Selector (Auto / Light Normal / Dark) */}
               <div
                 className={`p-1.5 rounded-xl border space-y-1.5 ${
-                  isDark ? 'bg-[#0b2316] border-[#d4af37]/30' : 'bg-[#f4f7f6] border-emerald-900/15'
+                  isDark ? 'bg-[#0c2317] border-[#C49A45]/40' : 'bg-white border-[#C49A45]/35'
                 }`}
               >
                 <div className="flex items-center justify-between px-1 text-[10.5px] font-bold">
-                  <span className="text-[#064326] dark:text-[#d4af37] flex items-center gap-1">
+                  <span className="text-[#064326] dark:text-[#F5B942] flex items-center gap-1">
                     <SunMoon className="w-3.5 h-3.5" />
-                    <span>اسکرین موڈ (روشنی / کمرہ)</span>
+                    <span>{ex.drawerDisplaySection}</span>
                   </span>
                   <span className="text-[9.5px] opacity-75">
-                    {isDark ? 'ڈارک فعال' : 'نارمل فعال'}
+                    {isDark ? ex.drawerDisplayDesktop : ex.drawerDisplayMobile}
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-1">
                   {[
-                    { id: 'auto' as const, label: 'آٹو', icon: SunMoon },
-                    { id: 'light' as const, label: 'نارمل', icon: Sun },
-                    { id: 'dark' as const, label: 'ڈارک', icon: Moon },
+                    { id: 'auto' as const, label: ex.drawerDisplayAuto, icon: SunMoon },
+                    { id: 'light' as const, label: t.headerThemeLight, icon: Sun },
+                    { id: 'dark' as const, label: t.headerThemeDark, icon: Moon },
                   ].map((opt) => {
                     const IconComp = opt.icon;
                     const active = displayMode === opt.id;
@@ -241,10 +249,10 @@ export const HamburgerDrawer: React.FC<Props> = ({
                         }
                         className={`py-1.5 px-1 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 border transition-all cursor-pointer ${
                           active
-                            ? 'bg-[#064326] text-white border-[#d4af37] shadow-2xs'
+                            ? 'bg-[#064326] text-[#F5B942] border-[#F5B942] shadow-2xs'
                             : isDark
-                            ? 'bg-white/5 text-emerald-100 border-transparent hover:border-[#d4af37]/40'
-                            : 'bg-white text-[#064326] border-emerald-900/10 hover:bg-emerald-50'
+                            ? 'bg-white/5 text-[#f0faf4] border-transparent hover:border-[#C49A45]/45'
+                            : 'bg-[#f0faf4] text-[#064326] border-[#C49A45]/25 hover:bg-[#e2f2e9]'
                         }`}
                       >
                         <IconComp className="w-3.5 h-3.5 shrink-0" />
@@ -261,8 +269,8 @@ export const HamburgerDrawer: React.FC<Props> = ({
                   disabled={isRefreshingBlogger}
                   className={`w-full flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                     isDark
-                      ? 'bg-[#0e291b] border-[#d4af37]/30 text-emerald-200 hover:bg-[#143a27]'
-                      : 'bg-[#f4f7f6] border-emerald-900/15 text-[#064326] hover:bg-emerald-50'
+                      ? 'bg-[#0c2317] border-[#C49A45]/45 text-[#F5B942] hover:bg-[#113423]'
+                      : 'bg-white border-[#C49A45]/40 text-[#064326] hover:bg-[#e2f2e9]/60'
                   }`}
                 >
                   <RotateCw className={`w-3.5 h-3.5 ${isRefreshingBlogger ? 'animate-spin' : ''}`} />
@@ -275,13 +283,13 @@ export const HamburgerDrawer: React.FC<Props> = ({
                 href={OFFICIAL_APK_URL}
                 download="Khanqah-Darul-Falah.apk"
                 onClick={() => recordApkDownloadClick()}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white font-lalezar text-xs border border-[var(--kdf-accent,#d4af37)]/60 shadow-sm active:scale-95 transition-all"
+                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#064326] hover:opacity-95 text-[#f0faf4] font-lalezar text-xs border border-[#F5B942]/75 shadow-sm active:scale-95 transition-all"
               >
                 <div className="flex items-center gap-2">
-                  <Download className="w-4 h-4 text-[#d4af37]" />
+                  <Download className="w-4 h-4 text-[#F5B942]" />
                   <span>{t.drawerDownloadApk}</span>
                 </div>
-                <span className="text-[10px] bg-[#d4af37] text-[#051a0f] px-2 py-0.5 rounded font-sans font-bold">
+                <span className="text-[10px] bg-[#F5B942] text-[#09150f] px-2 py-0.5 rounded font-dm font-bold">
                   APK
                 </span>
               </a>
@@ -291,23 +299,23 @@ export const HamburgerDrawer: React.FC<Props> = ({
                 <div
                   className={`p-2.5 rounded-xl border space-y-1.5 ${
                     isDark
-                      ? 'bg-[#0b2316] border-[#d4af37]/40 text-emerald-50'
-                      : 'bg-[#f4f7f6] border-emerald-900/15 text-[#11261b]'
+                      ? 'bg-[#0c2317] border-[#C49A45]/45 text-[#f0faf4]'
+                      : 'bg-white border-[#C49A45]/35 text-[#064326]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                    <span className="flex items-center gap-1.5 text-[#064326] dark:text-[#d4af37]">
+                    <span className="flex items-center gap-1.5 text-[#064326] dark:text-[#F5B942]">
                       <Bell className="w-3.5 h-3.5 shrink-0" />
-                      <span>نئے بیانات و کتب نوٹیفکیشن</span>
+                      <span>{ex.drawerNotificationsTitle}</span>
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${
                         notifGranted
-                          ? 'bg-[#00c853] text-[#042110]'
-                          : 'bg-amber-500 text-[#111]'
+                          ? 'bg-[#25D366] text-white'
+                          : 'bg-[#F4A944] text-[#09150f]'
                       }`}
                     >
-                      {notifGranted ? 'آن ہے ✅' : 'اجازت دیں'}
+                      {notifGranted ? 'ON ✅' : 'Allow'}
                     </span>
                   </div>
 
@@ -316,25 +324,25 @@ export const HamburgerDrawer: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={() => getAndroidBridge()?.sendTestNotification?.()}
-                        className="flex-1 py-1.5 px-2 rounded-lg bg-[#064326] hover:bg-[#095c34] text-white text-[10.5px] font-bold border border-[#d4af37]/50 cursor-pointer active:scale-95 transition-all"
+                        className="flex-1 py-1.5 px-2 rounded-lg bg-[#064326] hover:bg-[#095c34] text-white text-[10.5px] font-bold border border-[#F5B942]/60 cursor-pointer active:scale-95 transition-all"
                       >
-                        🔔 ٹیسٹ پیغام بھیجیں
+                        🔔 {ex.drawerTestBeepBtn}
                       </button>
                       <button
                         type="button"
                         onClick={() => getAndroidBridge()?.openNotificationSettings?.()}
-                        className="py-1.5 px-2.5 rounded-lg border border-[#d4af37]/40 text-[10.5px] font-bold cursor-pointer hover:bg-black/10"
+                        className="py-1.5 px-2.5 rounded-lg border border-[#C49A45]/50 text-[10.5px] font-bold cursor-pointer hover:bg-black/10"
                       >
-                        سیٹنگز
+                        Settings
                       </button>
                     </div>
                   ) : (
                     <button
                       type="button"
                       onClick={() => getAndroidBridge()?.requestNotificationPermission?.()}
-                      className="w-full py-1.5 px-2.5 rounded-lg bg-[#d4af37] hover:bg-[#c5a028] text-[#051a0f] text-[11px] font-extrabold cursor-pointer active:scale-95 transition-all"
+                      className="w-full py-1.5 px-2.5 rounded-lg bg-[#F5B942] hover:brightness-105 text-[#09150f] text-[11px] font-extrabold cursor-pointer active:scale-95 transition-all"
                     >
-                      🔔 1 کلک میں نوٹیفکیشن آن کریں
+                      🔔 {ex.drawerNotificationsTitle}
                     </button>
                   )}
                 </div>
@@ -345,28 +353,28 @@ export const HamburgerDrawer: React.FC<Props> = ({
                 <div
                   className={`p-2 rounded-xl border space-y-1.5 ${
                     isDark
-                      ? 'bg-[#0b2316] border-[#d4af37]/30'
-                      : 'bg-[#f4f7f6] border-emerald-900/15'
+                      ? 'bg-[#0c2317] border-[#C49A45]/40'
+                      : 'bg-white border-[#C49A45]/35'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1 text-[11px] font-bold">
-                    <span className="flex items-center gap-1.5 text-[#064326] dark:text-[#d4af37]">
+                    <span className="flex items-center gap-1.5 text-[#064326] dark:text-[#F5B942]">
                       <Palette className="w-3.5 h-3.5" />
-                      <span>اسلامک بیک گراؤنڈ رنگ</span>
+                      <span>{ex.drawerIslamicTheme}</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => onChangeThemeOverride('auto')}
                       className={`px-2 py-0.5 rounded-md text-[10px] border transition-colors cursor-pointer ${
                         themeOverride === 'auto'
-                          ? 'bg-[#064326] text-white border-[#d4af37]'
-                          : 'border-emerald-700/25 opacity-75 hover:opacity-100'
+                          ? 'bg-[#064326] text-[#F5B942] border-[#F5B942]'
+                          : 'border-[#C49A45]/40 opacity-75 hover:opacity-100'
                       }`}
                     >
-                      آٹو (آفیشل)
+                      {ex.drawerDisplayAuto}
                     </button>
                   </div>
-                  <div className="grid grid-cols-5 gap-1.5">
+                  <div className="grid grid-cols-6 gap-1.5">
                     {ISLAMIC_THEMES.map((themeItem) => {
                       const isSelected =
                         themeOverride === themeItem.id ||
@@ -376,14 +384,14 @@ export const HamburgerDrawer: React.FC<Props> = ({
                           key={themeItem.id}
                           type="button"
                           onClick={() => onChangeThemeOverride(themeItem.id)}
-                          title={themeItem.nameUrdu}
+                          title={pickLocalizedText(lang, themeItem.nameUrdu, themeItem.nameEnglish)}
                           className={`h-7 rounded-lg border-2 flex items-center justify-center transition-all cursor-pointer ${
                             isSelected
-                              ? 'border-[#d4af37] scale-105 shadow-xs'
+                              ? 'border-[#F5B942] scale-105 shadow-xs'
                               : 'border-white/40 dark:border-black/40 opacity-85 hover:opacity-100'
                           }`}
                           style={{
-                            background: `linear-gradient(135deg, ${themeItem.primary} 55%, ${themeItem.lightBg} 55%)`,
+                            background: `linear-gradient(135deg, ${themeItem.primary} 55%, ${themeItem.accent} 55%)`,
                           }}
                         >
                           {isSelected && (
@@ -540,8 +548,26 @@ export const HamburgerDrawer: React.FC<Props> = ({
                     className={rowClass}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={iconBoxClass}><ShieldCheck className="w-4 h-4 text-[#d4af37]" /></span>
-                      <span className="font-bold truncate">پاک موبائل سیفٹی (گندے ایڈز و فحش بلاک)</span>
+                      <span className={iconBoxClass}><ShieldCheck className="w-4 h-4 text-[#F5B942]" /></span>
+                      <span className="font-bold truncate">{ex.drawerSafeMobileTitle}</span>
+                    </div>
+                    <ChevronLeft className={`w-4 h-4 opacity-40 group-hover:opacity-100 shrink-0 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+                  </button>
+                )}
+
+                {onOpenOfflineManager && (
+                  <button
+                    onClick={() => {
+                      onClose();
+                      onOpenOfflineManager();
+                    }}
+                    className={rowClass}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={iconBoxClass}><WifiOff className="w-4 h-4 text-[#F5B942]" /></span>
+                      <span className="font-bold truncate">
+                        {ex.offlineBtnLabel} {isOfflineActive ? `(${ex.offlineActiveBadge})` : ''}
+                      </span>
                     </div>
                     <ChevronLeft className={`w-4 h-4 opacity-40 group-hover:opacity-100 shrink-0 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
                   </button>
@@ -680,8 +706,8 @@ export const HamburgerDrawer: React.FC<Props> = ({
 
           {/* Bottom Social Media Links */}
           <div
-            className={`p-3 border-t border-[#d4af37]/30 space-y-1.5 shrink-0 ${
-              isDark ? 'bg-[#05120b]' : 'bg-[#f4f7f6]'
+            className={`p-3 border-t border-[#C49A45]/40 space-y-1.5 shrink-0 ${
+              isDark ? 'bg-[#03150c]' : 'bg-[#e2f2e9]'
             }`}
           >
             <div className="flex items-center justify-center gap-5">
@@ -695,7 +721,7 @@ export const HamburgerDrawer: React.FC<Props> = ({
                   }
                 }}
                 className="text-[#25D366] hover:scale-110 transition-transform p-1.5 cursor-pointer"
-                title="تمام واٹس ایپ گروپس اور چینل"
+                title={ex.floatingWaGroups}
               >
                 <MessageCircle className="w-5 h-5 fill-[#25D366]" />
               </button>
@@ -704,7 +730,7 @@ export const HamburgerDrawer: React.FC<Props> = ({
                 target="_blank"
                 rel="noreferrer"
                 className="text-[#FF0000] hover:scale-110 transition-transform p-1.5"
-                title="یوٹیوب"
+                title={ex.floatingYoutube}
               >
                 <Youtube className="w-5 h-5 fill-[#FF0000]" />
               </a>
@@ -713,20 +739,20 @@ export const HamburgerDrawer: React.FC<Props> = ({
                 target="_blank"
                 rel="noreferrer"
                 className="text-[#1877F2] hover:scale-110 transition-transform p-1.5"
-                title="فیس بک"
+                title={ex.floatingFacebook}
               >
                 <Facebook className="w-5 h-5 fill-[#1877F2]" />
               </a>
             </div>
             <div className="text-[10px] text-center space-y-1">
-              <p className="opacity-75 font-sans" dir="ltr">
+              <p className="opacity-80 font-dm" dir="ltr">
                 Khanqah Darul Falah © 2026 ·{' '}
                 <a
                   href={DEVELOPER_WHATSAPP_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-bold text-[#064326] dark:text-[#00ff99] underline decoration-[#d4af37]/70 underline-offset-2 hover:text-[#25D366]"
-                  title="واٹس ایپ پر رابطہ کریں"
+                  className="font-bold text-[#064326] dark:text-[#F5B942] underline decoration-[#C49A45] underline-offset-2 hover:text-[#25D366]"
+                  title={ex.contactSendWaBtn}
                 >
                   Developed by Abu-HamadGrfx
                 </a>

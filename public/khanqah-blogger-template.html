@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#09150f" />
+  <title>خانقاہ دارالفلاح — Khanqah Darul Falah Official Portal</title>
+  <meta name="description" content="Khanqah Darul Falah (خانقاہ دارالفلاح) — Hazrat Maulana Peer Muhammad Jamshed Naqshbandi Mujaddidi (D.B.). Bayanat, Islamic Books, Bannu Prayer Timetable & WhatsApp Links." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Noto+Sans+Arabic:wght@500;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09150f;
+      --surface: #0c2317;
+      --surface-2: #03150c;
+      --brown: #064326;
+      --gold: #F5B942;
+      --gold-ant: #C49A45;
+      --orange-gold: #F4A944;
+      --text: #f0faf4;
+      --muted: #e2f2e9;
+      --border: rgba(196, 154, 69, 0.35);
+    }
+    body.kdf-light {
+      --bg: #f0faf4;
+      --surface: #FFFFFF;
+      --surface-2: #e2f2e9;
+      --text: #064326;
+      --muted: #065f46;
+      --border: rgba(196, 154, 69, 0.45);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Tajawal', 'Noto Sans Arabic', 'DM Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Top Navbar */
+    .kdf-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: linear-gradient(90deg, #03150c 0%, #064326 50%, #09150f 100%);
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      padding: 10px 14px;
+    }
+    .kdf-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .kdf-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .kdf-logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-ant));
+      color: #09150f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(245,185,66,0.3);
+      flex-shrink: 0;
+    }
+    .kdf-brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .kdf-brand-sub {
+      font-size: 11px;
+      color: #f0faf4;
+      opacity: 0.85;
+      margin: 0;
+    }
+    .kdf-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .kdf-pill-btn {
+      background: rgba(255,255,255,0.08);
+      color: #f0faf4;
+      border: 1px solid rgba(245,185,66,0.45);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+    .kdf-pill-btn:hover, .kdf-pill-btn.active {
+      background: var(--gold);
+      color: #09150f;
+      border-color: var(--gold);
+    }
+    .kdf-select-lang {
+      background: #064326;
+      color: #f0faf4;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    /* Main Container */
+    .kdf-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 14px 110px;
+    }
+
+    /* Banner */
+    .kdf-banner {
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: linear-gradient(135deg, #03150c 0%, #064326 50%, #09150f 100%);
+      box-shadow: 0 14px 35px rgba(0,0,0,0.35);
+      margin-bottom: 14px;
+      position: relative;
+      text-align: center;
+    }
+    .kdf-banner img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Ticker */
+    .kdf-ticker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--gold-ant);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .kdf-ticker-badge {
+      background: linear-gradient(90deg, var(--gold), var(--orange-gold));
+      color: #09150f;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .kdf-ticker-text {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    /* Crystal Clock & Prayer Bar */
+    .kdf-clock-card {
+      background: linear-gradient(145deg, var(--surface), var(--surface-2));
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    }
+    .kdf-clock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .kdf-time-big {
+      font-family: 'DM Sans', monospace;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+      direction: ltr;
+    }
+    .kdf-date-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .kdf-bannu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+    .kdf-prayer-chip {
+      background: rgba(0,0,0,0.22);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    body.kdf-light .kdf-prayer-chip { background: #f0faf4; }
+    .kdf-prayer-chip .lbl { font-size: 11px; color: var(--gold); font-weight: 700; }
+    .kdf-prayer-chip .val { font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700; margin-top: 2px; direction: ltr; }
+
+    /* Search & Quick Actions */
+    .kdf-search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .kdf-input {
+      flex: 1;
+      min-width: 210px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .kdf-input:focus { border-color: var(--gold); }
+    .kdf-gold-btn {
+      background: linear-gradient(90deg, var(--gold), var(--orange-gold));
+      color: #09150f;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(245,185,66,0.28);
+    }
+    .kdf-brown-btn {
+      background: var(--brown);
+      color: #f0faf4;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Section Headings */
+    .kdf-sec-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    body.kdf-light .kdf-sec-title { color: #064326; }
+
+    /* Folders Grid */
+    .kdf-folders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kdf-folder-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: start;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kdf-folder-card:hover, .kdf-folder-card.active {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(245,185,66,0.18);
+    }
+    .kdf-folder-name { font-size: 15px; font-weight: 800; color: var(--gold); }
+    body.kdf-light .kdf-folder-name { color: #064326; }
+    .kdf-folder-meta { font-size: 12px; color: var(--muted); }
+
+    /* Track Rows */
+    .kdf-tracks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kdf-track-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .kdf-track-title {
+      font-size: 14px;
+      font-weight: 700;
+      flex: 1;
+      min-width: 190px;
+    }
+    .kdf-track-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .kdf-mini-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--brown);
+      color: #f0faf4;
+    }
+    .kdf-mini-btn.play {
+      background: var(--gold);
+      color: #09150f;
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+
+    /* Sticky Player */
+    .kdf-player-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 70;
+      background: linear-gradient(90deg, #03150c, #03150c);
+      border-top: 2px solid var(--gold);
+      padding: 8px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.45);
+    }
+    .kdf-player-bar.open { display: flex; }
+    .kdf-player-bar audio { height: 34px; max-width: 360px; flex: 1; }
+
+    /* Modal Backdrop */
+    .kdf-modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0,0,0,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .kdf-modal-bg.open { display: flex; }
+    .kdf-modal-box {
+      width: 100%;
+      max-width: 900px;
+      max-height: 90vh;
+      background: var(--bg);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .kdf-modal-hdr {
+      background: var(--brown);
+      padding: 12px 16px;
+      border-bottom: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #f0faf4;
+    }
+    .kdf-modal-body {
+      padding: 14px;
+      overflow: auto;
+      flex: 1;
+    }
+    .kdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: center;
+    }
+    .kdf-table th {
+      background: #064326;
+      color: #F5B942;
+      padding: 8px 6px;
+      border: 1px solid rgba(245,185,66,0.35);
+      white-space: nowrap;
+    }
+    .kdf-table td {
+      padding: 6px;
+      border: 1px solid rgba(196,154,69,0.25);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* Floating WhatsApp & Social Launcher (Right Bottom) */
+    .kdf-fab-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .kdf-fab-menu {
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .kdf-fab-menu.open { display: flex; }
+    .kdf-fab-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #09150f;
+      color: #f0faf4;
+      border: 1.5px solid var(--gold);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    }
+    .kdf-fab-main {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      border: 2.5px solid var(--gold);
+      color: #FFFFFF;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+    }
+    .kdf-wa-drawer {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 146px;
+      z-index: 85;
+      width: 280px;
+      max-width: calc(100vw - 32px);
+      background: #09150f;
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.6);
+    }
+    .kdf-wa-drawer.open { display: block; }
+    .kdf-wa-drawer a {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #03150c;
+      border: 1px solid rgba(245,185,66,0.3);
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f0faf4;
+    }
+    .kdf-wa-drawer a:hover { border-color: var(--gold); color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header class="kdf-header">
+    <div class="kdf-header-inner">
+      <div class="kdf-brand">
+        <div class="kdf-logo-badge">🕌</div>
+        <div>
+          <h1 class="kdf-brand-title" id="kdfAppTitle">خانقاہ دارالفلاح</h1>
+          <p class="kdf-brand-sub" id="kdfAppSub">شیخ الحدیث حضرت مولانا پیر محمد جمشید نقشبندی مجددی (دامت برکاتہم)</p>
+        </div>
+      </div>
+
+      <div class="kdf-nav-actions">
+        <select id="kdfLangSelect" class="kdf-select-lang" aria-label="Language">
+          <option value="ur">اردو</option>
+          <option value="en">English</option>
+          <option value="ps">پښتو</option>
+          <option value="ar">العربية</option>
+        </select>
+        <button type="button" class="kdf-pill-btn" id="kdfThemeBtn">☀️ / 🌙</button>
+        <button type="button" class="kdf-pill-btn" id="kdfOpenBannuBtn">📅 12-Month Timetable</button>
+        <a href="https://archive.org/download/khanqah-darul-falah/Khanqah-Darul-Falah.apk" download class="kdf-pill-btn" id="kdfApkBtn">📲 APK App</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="kdf-wrap">
+    <div class="kdf-banner">
+      <img src="https://archive.org/download/20260422_20260422_1213/%D8%B4%DB%8C%D8%AE%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D9%84%D9%88%DA%AF%D9%88%20%D9%84%DA%A9%DA%91%DB%8C%20%D9%88%D8%A7%D9%84%D8%A7.png" alt="Khanqah Darul Falah Banner" />
+    </div>
+
+    <div class="kdf-ticker">
+      <span class="kdf-ticker-badge" id="kdfTickerBadge">تازہ ترین اعلان</span>
+      <span class="kdf-ticker-text">خانقاہ دارالفلاح میں ہفتہ وار مجلسِ ذکر و اصلاحی بیان باقاعدگی سے منعقد ہوتا ہے — آفیشل ایپ اور بیانات سب سے زیادہ شیئر کریں۔</span>
+    </div>
+
+    <section class="kdf-clock-card">
+      <div class="kdf-clock-top">
+        <div>
+          <div class="kdf-time-big" id="kdfLiveClock">--:--:--</div>
+          <div class="kdf-date-sub" id="kdfLiveDates">...</div>
+        </div>
+        <button type="button" class="kdf-gold-btn" id="kdfOpenBannuBtn2">
+          📅 بنوں دائمی نقشہ اوقات نماز (12 مہینے)
+        </button>
+      </div>
+      <div class="kdf-bannu-grid" id="kdfTodayPrayers"></div>
+    </section>
+
+    <div class="kdf-search-row">
+      <input type="text" id="kdfSearchInput" class="kdf-input" placeholder="بیانات، کتب یا فولڈر تلاش کریں..." />
+      <button type="button" class="kdf-brown-btn" id="kdfSyncArchiveBtn">🔄 Archive Sync</button>
+    </div>
+
+    <h2 class="kdf-sec-title" id="kdfFoldersHeading">📂 آفیشل آڈیو فولڈرز</h2>
+    <div class="kdf-folders-grid" id="kdfFoldersGrid"></div>
+
+    <h2 class="kdf-sec-title">
+      <span id="kdfTracksHeading">🎙️ بیانات و دروسِ قرآن</span>
+      <span id="kdfTrackCountBadge" style="font-size:12px;color:var(--muted)"></span>
+    </h2>
+    <div class="kdf-tracks-list" id="kdfTracksList"></div>
+
+    <div id="kdfBooksSection" style="display:none">
+      <h2 class="kdf-sec-title" id="kdfBooksHeading">📚 اسلامی کتب لائبریری</h2>
+      <div class="kdf-folders-grid" id="kdfBooksGrid"></div>
+    </div>
+
+    <div id="kdfPostersSection" style="display:none">
+      <h2 class="kdf-sec-title" id="kdfPostersHeading">📰 اعلانات و اشتہارات</h2>
+      <div class="kdf-folders-grid" id="kdfPostersGrid"></div>
+    </div>
+  </main>
+
+  <!-- Sticky Audio Player -->
+  <div class="kdf-player-bar" id="kdfPlayerBar">
+    <div style="min-width:140px;max-width:300px;overflow:hidden">
+      <div id="kdfPlayerTitle" style="font-size:13px;font-weight:800;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+    </div>
+    <audio id="kdfAudioEl" controls autoplay></audio>
+    <button type="button" class="kdf-mini-btn" id="kdfPlayerClose">✕</button>
+  </div>
+
+  <!-- 12-Month Bannu Timetable Modal -->
+  <div class="kdf-modal-bg" id="kdfBannuModal">
+    <div class="kdf-modal-box">
+      <div class="kdf-modal-hdr">
+        <strong id="kdfBannuModalTitle">دائمی نقشہ اوقات نماز و روزہ — بنوں (12 مہینے)</strong>
+        <button type="button" class="kdf-mini-btn" id="kdfCloseBannuModal">✕</button>
+      </div>
+      <div class="kdf-modal-body">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="kdfBannuMonthTabs"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <button type="button" class="kdf-gold-btn" id="kdfDownloadCsvBtn">⬇️ Download Month (CSV / Excel)</button>
+          <button type="button" class="kdf-brown-btn" id="kdfDownloadAllCsvBtn">⬇️ Download All 12 Months</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="kdf-table" id="kdfBannuTable"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Bottom-Right WhatsApp & Social Launcher -->
+  <div class="kdf-wa-drawer" id="kdfWaDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--gold);font-weight:800;font-size:13px">
+      <span id="kdfWaDrawerTitle">💬 واٹس ایپ گروپس اور چینل</span>
+      <button type="button" class="kdf-mini-btn" id="kdfCloseWaDrawer">✕</button>
+    </div>
+    <div id="kdfWaDrawerList"></div>
+  </div>
+
+  <div class="kdf-fab-wrap">
+    <div class="kdf-fab-menu" id="kdfFabMenu">
+      <a href="https://youtube.com/@khanqahdarulfalah" target="_blank" rel="noopener noreferrer" class="kdf-fab-item" id="kdfFabYt">▶️ YouTube</a>
+      <a href="https://www.facebook.com/share/17bS278h3Z/" target="_blank" rel="noopener noreferrer" class="kdf-fab-item" id="kdfFabFb">📘 Facebook</a>
+      <a href="https://khanqahdarulfalah.blogspot.com/" target="_blank" rel="noopener noreferrer" class="kdf-fab-item" id="kdfFabWeb">🌐 Website</a>
+      <a href="https://whatsapp.com/channel/0029VaHFtAKDDmFU33nD360K" target="_blank" rel="noopener noreferrer" class="kdf-fab-item" id="kdfFabCh">📢 WhatsApp Channel</a>
+      <button type="button" class="kdf-fab-item" id="kdfFabWaBtn">👥 WhatsApp Groups</button>
+      <a href="https://api.whatsapp.com/send?phone=923369757393" target="_blank" rel="noopener noreferrer" class="kdf-fab-item" id="kdfFabDirect">💬 Direct WhatsApp</a>
+    </div>
+    <button type="button" class="kdf-fab-main" id="kdfFabMain" aria-label="WhatsApp & Social Menu">💬</button>
+  </div>
+
+  <script type="text/javascript">//<![CDATA[
+  (function(){
+    var FOLDERS = [{"id":"20251018_20251018_0949","title":"Telawat, Hamd o Naat Sharif","urdu":"تلاوت، حمد و نعت شریف","category":"Hamd","count":16},{"id":"noor-e-nisbat","title":"Sulook ila Allah ke Aasaan Usool","urdu":"نورِ نسبت (سلوک کے آسان طریقے)","category":"Sulook","count":9},{"id":"20250918_20250918_0142","title":"Sulook ila Allah","urdu":"سلوک الی اللہ","category":"Sulook","count":56},{"id":"13-2024_202510","title":"Haftawar Majlis-e-Zikr Bayanat","urdu":"ہفتہ وار مجلسِ ذکر بیانات","category":"Zikr","count":44},{"id":"22-2017_202509","title":"Islahi Majalis","urdu":"اصلاحی مجالس","category":"Islahi","count":7},{"id":"2_20250901","title":"Mehman Ulama-e-Kiram Bayanat","urdu":"خانقاہ دارالفلاح میں مہمان علماء کرام کے بیانات","category":"Islahi","count":7},{"id":"001_20251018","title":"Dars-e-Quran Jamia Arabia Darulhuda","urdu":"درسِ قرآن جامعہ عربیہ دارالہدیٰ میراخیل بنوں","category":"Dars","count":15},{"id":"143_20251113","title":"Dars-e-Quran Masjid Islamuddin","urdu":"درسِ قرآن مسجد اسلام دین نہرغوڑہ","category":"Dars","count":15},{"id":"20260205_20260205_1013","title":"Dastar-e-Fazilat 2026","urdu":"خانقاہ و مدرسہ دارالفلاح 2026 دوسرا جلسہ","category":"Islahi","count":16},{"id":"20260220_20260220_0620","title":"Ramzan ul Mubarak ke Aham Masail","urdu":"رمضان المبارک کے اہم مسائل","category":"Dars","count":0},{"id":"wa-0112_202511","title":"Shukook o Shubahat ka Izaala","urdu":"شکوک و شبہات کا ازالہ","category":"Islahi","count":0},{"id":"1-2_20250901","title":"Seerat-un-Nabi Dars 1-2","urdu":"سیرت النبی ﷺ درس نمبر 1-2","category":"Dars","count":0}];
+    var TRACKS = [{"id":"1","c":"noor-e-nisbat","t":"1-2parts بیعت کے بعد اہم اصول","u":"1-2parts بیعت کے بعد اہم اصول","url":"https://archive.org/download/noor-e-nisbat/1-2parts_%D8%A8%DB%8C%D8%B9%D8%AA%20%DA%A9%DB%92%20%D8%A8%D8%B9%D8%AF%20%D8%A7%DB%81%D9%85%20%D8%A7%D8%B5%D9%88%D9%84%20.mp3","fn":"1-2parts_بیعت کے بعد اہم اصول .mp3","sz":"5475117"},{"id":"2","c":"noor-e-nisbat","t":"1","u":"1","url":"https://archive.org/download/noor-e-nisbat/1.mp3","fn":"1.mp3","sz":"1012653"},{"id":"3","c":"noor-e-nisbat","t":"2","u":"2","url":"https://archive.org/download/noor-e-nisbat/2.mp3","fn":"2.mp3","sz":"1507629"},{"id":"4","c":"noor-e-nisbat","t":"2026.07.31-نورِ نسبت","u":"2026.07.31-نورِ نسبت","url":"https://archive.org/download/noor-e-nisbat/2026.07.31-%D9%86%D9%88%D8%B1%D9%90%20%D9%86%D8%B3%D8%A8%D8%AA%20.mp3","fn":"2026.07.31-نورِ نسبت .mp3","sz":"284706"},{"id":"5","c":"noor-e-nisbat","t":"3","u":"3","url":"https://archive.org/download/noor-e-nisbat/3.mp3","fn":"3.mp3","sz":"3893805"},{"id":"6","c":"noor-e-nisbat","t":"4","u":"4","url":"https://archive.org/download/noor-e-nisbat/4.mp3","fn":"4.mp3","sz":"1811373"},{"id":"7","c":"noor-e-nisbat","t":"5","u":"5","url":"https://archive.org/download/noor-e-nisbat/5.mp3","fn":"5.mp3","sz":"998829"},{"id":"8","c":"noor-e-nisbat","t":"6","u":"6","url":"https://archive.org/download/noor-e-nisbat/6.mp3","fn":"6.mp3","sz":"1293741"},{"id":"9","c":"noor-e-nisbat","t":"اج کی مجلس ذکر وقوف قلبی[اصلاح و تربیت گروپ]","u":"اج کی مجلس ذکر وقوف قلبی[اصلاح و تربیت گروپ]","url":"https://archive.org/download/noor-e-nisbat/%D8%A7%D8%AC%20%DA%A9%DB%8C%20%D9%85%D8%AC%D9%84%D8%B3%20%D8%B0%DA%A9%D8%B1%20%D9%88%D9%82%D9%88%D9%81%20%D9%82%D9%84%D8%A8%DB%8C%5B%D8%A7%D8%B5%D9%84%D8%A7%D8%AD%20%D9%88%20%D8%AA%D8%B1%D8%A8%DB%8C%D8%AA%20%DA%AF%D8%B1%D9%88%D9%BE%5D.mp3","fn":"اج کی مجلس ذکر وقوف قلبی[اصلاح و تربیت گروپ].mp3","sz":"1897476"},{"id":"10","c":"20250918_20250918_0142","t":"اتباع سنت کا آخری بیان","u":"اتباع سنت کا آخری بیان","url":"https://archive.org/download/20250918_20250918_0142/%20%D8%A7%D8%AA%D8%A8%D8%A7%D8%B9%20%D8%B3%D9%86%D8%AA%20%DA%A9%D8%A7%20%D8%A2%D8%AE%D8%B1%DB%8C%20%D8%A8%DB%8C%D8%A7%D9%86%20.mp3","fn":" اتباع سنت کا آخری بیان .mp3","sz":"2093997"},{"id":"11","c":"20250918_20250918_0142","t":"اتباع سنت کا بیان آخر سے پہلے","u":"اتباع سنت کا بیان آخر سے پہلے","url":"https://archive.org/download/20250918_20250918_0142/%20%D8%A7%D8%AA%D8%A8%D8%A7%D8%B9%20%D8%B3%D9%86%D8%AA%20%DA%A9%D8%A7%20%D8%A8%DB%8C%D8%A7%D9%86%20%D8%A2%D8%AE%D8%B1%20%D8%B3%DB%92%20%D9%BE%DB%81%D9%84%DB%92%20.mp3","fn":" اتباع سنت کا بیان آخر سے پہلے .mp3","sz":"1788717"},{"id":"12","c":"20250918_20250918_0142","t":"ذکرِ قلبی ایک اعظیم نعمت ہے","u":"ذکرِ قلبی ایک اعظیم نعمت ہے","url":"https://archive.org/download/20250918_20250918_0142/%20%D8%B0%DA%A9%D8%B1%D9%90%20%D9%82%D9%84%D8%A8%DB%8C%20%D8%A7%DB%8C%DA%A9%20%D8%A7%D8%B9%D8%B8%DB%8C%D9%85%20%D9%86%D8%B9%D9%85%D8%AA%20%DB%81%DB%92%20.mp3","fn":" ذکرِ قلبی ایک اعظیم نعمت ہے .mp3","sz":"1693258"},{"id":"13","c":"20250918_20250918_0142","t":"رابطہ شیخ ضروری ہے اور ریکٹ","u":"رابطہ شیخ ضروری ہے اور ریکٹ","url":"https://archive.org/download/20250918_20250918_0142/%20%D8%B1%D8%A7%D8%A8%D8%B7%DB%81%20%D8%B4%DB%8C%D8%AE%20%D8%B6%D8%B1%D9%88%D8%B1%DB%8C%20%DB%81%DB%92%20%D8%A7%D9%88%D8%B1%20%D8%B1%DB%8C%DA%A9%D9%B9%20.mp3","fn":" رابطہ شیخ ضروری ہے اور ریکٹ .mp3","sz":"993554"},{"id":"14","c":"20250918_20250918_0142","t":"پہلا آخری سبق دل کی نگرانی","u":"پہلا آخری سبق دل کی نگرانی","url":"https://archive.org/download/20250918_20250918_0142/%20%D9%BE%DB%81%D9%84%D8%A7%20%D8%A2%D8%AE%D8%B1%DB%8C%20%D8%B3%D8%A8%D9%82%20%D8%AF%D9%84%20%DA%A9%DB%8C%20%D9%86%DA%AF%D8%B1%D8%A7%D9%86%DB%8C%20.mp3","fn":" پہلا آخری سبق دل کی نگرانی .mp3","sz":"580810"},{"id":"15","c":"20250918_20250918_0142","t":"(ذکرِ قلبی جاری ہونا)","u":"(ذکرِ قلبی جاری ہونا)","url":"https://archive.org/download/20250918_20250918_0142/%28%D8%B0%DA%A9%D8%B1%D9%90%20%D9%82%D9%84%D8%A8%DB%8C%20%D8%AC%D8%A7%D8%B1%DB%8C%20%DB%81%D9%88%D9%86%D8%A7%29.mp3","fn":"(ذکرِ قلبی جاری ہونا).mp3","sz":"2003338"},{"id":"16","c":"20250918_20250918_0142","t":"(نظر کی حفاظت)","u":"(نظر کی حفاظت)","url":"https://archive.org/download/20250918_20250918_0142/%28%D9%86%D8%B8%D8%B1%20%DA%A9%DB%8C%20%D8%AD%D9%81%D8%A7%D8%B8%D8%AA%29.mp3","fn":"(نظر کی حفاظت).mp3","sz":"1315018"},{"id":"17","c":"20250918_20250918_0142","t":"(پہلے زمانے کی سفر اور آج کی سفر میں فرق ہے)","u":"(پہلے زمانے کی سفر اور آج کی سفر میں فرق ہے)","url":"https://archive.org/download/20250918_20250918_0142/%28%D9%BE%DB%81%D9%84%DB%92%20%D8%B2%D9%85%D8%A7%D9%86%DB%92%20%DA%A9%DB%8C%20%D8%B3%D9%81%D8%B1%20%D8%A7%D9%88%D8%B1%20%D8%A2%D8%AC%20%DA%A9%DB%8C%20%D8%B3%D9%81%D8%B1%20%D9%85%DB%8C%DA%BA%20%D9%81%D8%B1%D9%82%20%DB%81%DB%92%29.mp3","fn":"(پہلے زمانے کی سفر اور آج کی سفر میں فرق ہے).mp3","sz":"1492618"},{"id":"18","c":"20250918_20250918_0142","t":"(کشف کی اقسام)","u":"(کشف کی اقسام)","url":"https://archive.org/download/20250918_20250918_0142/%28%DA%A9%D8%B4%D9%81%20%DA%A9%DB%8C%20%D8%A7%D9%82%D8%B3%D8%A7%D9%85%29.mp3","fn":"(کشف کی اقسام).mp3","sz":"543370"},{"id":"19","c":"20250918_20250918_0142","t":"01","u":"01","url":"https://archive.org/download/20250918_20250918_0142/01.mp3","fn":"01.mp3","sz":"215229"},{"id":"20","c":"20250918_20250918_0142","t":"AUD-20260125-WA0003","u":"AUD-20260125-WA0003","url":"https://archive.org/download/20250918_20250918_0142/AUD-20260125-WA0003.mp3","fn":"AUD-20260125-WA0003.mp3","sz":"232473"},{"id":"21","c":"20250918_20250918_0142","t":"AUD-20260125-WA0004","u":"AUD-20260125-WA0004","url":"https://archive.org/download/20250918_20250918_0142/AUD-20260125-WA0004.mp3","fn":"AUD-20260125-WA0004.mp3","sz":"163392"},{"id":"22","c":"20250918_20250918_0142","t":"AUD-20260125-WA0005","u":"AUD-20260125-WA0005","url":"https://archive.org/download/20250918_20250918_0142/AUD-20260125-WA0005.mp3","fn":"AUD-20260125-WA0005.mp3","sz":"268308"},{"id":"23","c":"20250918_20250918_0142","t":"AUD-20260125-WA0006","u":"AUD-20260125-WA0006","url":"https://archive.org/download/20250918_20250918_0142/AUD-20260125-WA0006.mp3","fn":"AUD-20260125-WA0006.mp3","sz":"144050"},{"id":"24","c":"20250918_20250918_0142","t":"AUD-20260125-WA0007","u":"AUD-20260125-WA0007","url":"https://archive.org/download/20250918_20250918_0142/AUD-20260125-WA0007.mp3","fn":"AUD-20260125-WA0007.mp3","sz":"471475"},{"id":"25","c":"20250918_20250918_0142","t":"AUD-20260125-WA0008","u":"AUD-20260125-WA0008","url":"https://archive.org/download/20250918_20250918_0142/AUD-20260125-WA0008.mp3","fn":"AUD-20260125-WA0008.mp3","sz":"132077"},{"id":"26","c":"20250918_20250918_0142","t":"AUD-20260125-WA0009","u":"AUD-20260125-WA0009","url":"https://archive.org/download/20250918_20250918_0142/AUD-20260125-WA0009.mp3","fn":"AUD-20260125-WA0009.mp3","sz":"37320"},{"id":"27","c":"20250918_20250918_0142","t":"AUD-20260125-WA0010","u":"AUD-20260125-WA0010","url":"https://archive.org/download/20250918_20250918_0142/AUD-20260125-WA0010.mp3","fn":"AUD-20260125-WA0010.mp3","sz":"237091"},{"id":"28","c":"20250918_20250918_0142","t":"AUD-20260125-WA0011","u":"AUD-20260125-WA0011","url":"https://archive.org/download/20250918_20250918_0142/AUD-20260125-WA0011.mp3","fn":"AUD-20260125-WA0011.mp3","sz":"156999"},{"id":"29","c":"20250918_20250918_0142","t":"AUD-20260125-WA0012","u":"AUD-20260125-WA0012","url":"https://archive.org/download/20250918_20250918_0142/AUD-20260125-WA0012.mp3","fn":"AUD-20260125-WA0012.mp3","sz":"137700"},{"id":"30","c":"20250918_20250918_0142","t":"اتباع سنت","u":"اتباع سنت","url":"https://archive.org/download/20250918_20250918_0142/%D8%A7%D8%AA%D8%A8%D8%A7%D8%B9%20%D8%B3%D9%86%D8%AA%20.mp3","fn":"اتباع سنت .mp3","sz":"1172868"},{"id":"31","c":"20250918_20250918_0142","t":"اتباع سنت 5","u":"اتباع سنت 5","url":"https://archive.org/download/20250918_20250918_0142/%D8%A7%D8%AA%D8%A8%D8%A7%D8%B9%20%D8%B3%D9%86%D8%AA%205.mp3","fn":"اتباع سنت 5.mp3","sz":"63594"},{"id":"32","c":"20250918_20250918_0142","t":"اذان سننے کے بعد نماز کے لیے اسے","u":"اذان سننے کے بعد نماز کے لیے اسے","url":"https://archive.org/download/20250918_20250918_0142/%D8%A7%D8%B0%D8%A7%D9%86%20%D8%B3%D9%86%D9%86%DB%92%20%DA%A9%DB%92%20%D8%A8%D8%B9%D8%AF%20%D9%86%D9%85%D8%A7%D8%B2%20%DA%A9%DB%92%20%D9%84%DB%8C%DB%92%20%D8%A7%D8%B3%DB%92%20.mp3","fn":"اذان سننے کے بعد نماز کے لیے اسے .mp3","sz":"220329"},{"id":"33","c":"20250918_20250918_0142","t":"بعض لوگ امام کے لیے امامہ بان کرنا ضروری قرار دیتا ہے یہ کس طرح ہے حضرت شیخ سے","u":"بعض لوگ امام کے لیے امامہ بان کرنا ضروری قرار دیتا ہے یہ کس طرح ہے حضرت شیخ سے","url":"https://archive.org/download/20250918_20250918_0142/%D8%A8%D8%B9%D8%B6%20%D9%84%D9%88%DA%AF%20%D8%A7%D9%85%D8%A7%D9%85%20%DA%A9%DB%92%20%D9%84%DB%8C%DB%92%20%D8%A7%D9%85%D8%A7%D9%85%DB%81%20%D8%A8%D8%A7%D9%86%20%DA%A9%D8%B1%D9%86%D8%A7%20%D8%B6%D8%B1%D9%88%D8%B1%DB%8C%20%D9%82%D8%B1%D8%A7%D8%B1%20%D8%AF%DB%8C%D8%AA%D8%A7%20%DB%81%DB%92%20%DB%8C%DB%81%20%DA%A9%D8%B3%20%D8%B7%D8%B1%D8%AD%20%DB%81%DB%92%20%D8%AD%D8%B6%D8%B1%D8%AA%20%D8%B4%DB%8C%D8%AE%20%D8%B3%DB%92.mp3","fn":"بعض لوگ امام کے لیے امامہ بان کرنا ضروری قرار دیتا ہے یہ کس طرح ہے حضرت شیخ سے.mp3","sz":"105690"},{"id":"34","c":"20250918_20250918_0142","t":"تیسرا قدم مراقبہ کی صحیح طریقہ","u":"تیسرا قدم مراقبہ کی صحیح طریقہ","url":"https://archive.org/download/20250918_20250918_0142/%D8%AA%DB%8C%D8%B3%D8%B1%D8%A7%20%D9%82%D8%AF%D9%85%20%D9%85%D8%B1%D8%A7%D9%82%D8%A8%DB%81%20%DA%A9%DB%8C%20%D8%B5%D8%AD%DB%8C%D8%AD%20%D8%B7%D8%B1%DB%8C%D9%82%DB%81.mp3","fn":"تیسرا قدم مراقبہ کی صحیح طریقہ.mp3","sz":"707338"},{"id":"35","c":"20250918_20250918_0142","t":"جس چیز پر لگے ہو اس کو اچھی اور اطمینان سے کریں","u":"جس چیز پر لگے ہو اس کو اچھی اور اطمینان سے کریں","url":"https://archive.org/download/20250918_20250918_0142/%D8%AC%D8%B3%20%DA%86%DB%8C%D8%B2%20%D9%BE%D8%B1%20%D9%84%DA%AF%DB%92%20%DB%81%D9%88%20%D8%A7%D8%B3%20%DA%A9%D9%88%20%D8%A7%DA%86%DA%BE%DB%8C%20%D8%A7%D9%88%D8%B1%20%D8%A7%D8%B7%D9%85%DB%8C%D9%86%D8%A7%D9%86%20%D8%B3%DB%92%20%DA%A9%D8%B1%DB%8C%DA%BA%20.mp3","fn":"جس چیز پر لگے ہو اس کو اچھی اور اطمینان سے کریں .mp3","sz":"446794"},{"id":"36","c":"20250918_20250918_0142","t":"جلدی جلدی وضو کرنا ایسا ہے","u":"جلدی جلدی وضو کرنا ایسا ہے","url":"https://archive.org/download/20250918_20250918_0142/%D8%AC%D9%84%D8%AF%DB%8C%20%D8%AC%D9%84%D8%AF%DB%8C%20%D9%88%D8%B6%D9%88%20%DA%A9%D8%B1%D9%86%D8%A7%20%D8%A7%DB%8C%D8%B3%D8%A7%20%DB%81%DB%92.mp3","fn":"جلدی جلدی وضو کرنا ایسا ہے.mp3","sz":"139200"},{"id":"37","c":"20250918_20250918_0142","t":"ذکر کیلئے سنجیدگی ضروری","u":"ذکر کیلئے سنجیدگی ضروری","url":"https://archive.org/download/20250918_20250918_0142/%D8%B0%DA%A9%D8%B1%20%DA%A9%DB%8C%D9%84%D8%A6%DB%92%20%D8%B3%D9%86%D8%AC%DB%8C%D8%AF%DA%AF%DB%8C%20%D8%B6%D8%B1%D9%88%D8%B1%DB%8C.mp3","fn":"ذکر کیلئے سنجیدگی ضروری.mp3","sz":"2168074"},{"id":"38","c":"20250918_20250918_0142","t":"ذکرِ قلبی کا طریقہ","u":"ذکرِ قلبی کا طریقہ","url":"https://archive.org/download/20250918_20250918_0142/%D8%B0%DA%A9%D8%B1%D9%90%20%D9%82%D9%84%D8%A8%DB%8C%20%DA%A9%D8%A7%20%D8%B7%D8%B1%DB%8C%D9%82%DB%81.mp3","fn":"ذکرِ قلبی کا طریقہ.mp3","sz":"1574771"},{"id":"39","c":"20250918_20250918_0142","t":"رات کی آخری پہر میں تہجد","u":"رات کی آخری پہر میں تہجد","url":"https://archive.org/download/20250918_20250918_0142/%D8%B1%D8%A7%D8%AA%20%DA%A9%DB%8C%20%D8%A2%D8%AE%D8%B1%DB%8C%20%D9%BE%DB%81%D8%B1%20%D9%85%DB%8C%DA%BA%20%D8%AA%DB%81%D8%AC%D8%AF.mp3","fn":"رات کی آخری پہر میں تہجد.mp3","sz":"161996"},{"id":"40","c":"20250918_20250918_0142","t":"راستے میں چلنے کی سنت","u":"راستے میں چلنے کی سنت","url":"https://archive.org/download/20250918_20250918_0142/%D8%B1%D8%A7%D8%B3%D8%AA%DB%92%20%D9%85%DB%8C%DA%BA%20%DA%86%D9%84%D9%86%DB%92%20%DA%A9%DB%8C%20%D8%B3%D9%86%D8%AA%20.mp3","fn":"راستے میں چلنے کی سنت .mp3","sz":"202853"},{"id":"41","c":"20250918_20250918_0142","t":"سالقین کی طرف سے حضرت اقدس کو افضلہ افزائی پیغام اور اس پر عمل سنت جاری","u":"سالقین کی طرف سے حضرت اقدس کو افضلہ افزائی پیغام اور اس پر عمل سنت جاری","url":"https://archive.org/download/20250918_20250918_0142/%D8%B3%D8%A7%D9%84%D9%82%DB%8C%D9%86%20%DA%A9%DB%8C%20%D8%B7%D8%B1%D9%81%20%D8%B3%DB%92%20%D8%AD%D8%B6%D8%B1%D8%AA%20%D8%A7%D9%82%D8%AF%D8%B3%20%DA%A9%D9%88%20%D8%A7%D9%81%D8%B6%D9%84%DB%81%20%D8%A7%D9%81%D8%B2%D8%A7%D8%A6%DB%8C%20%D9%BE%DB%8C%D8%BA%D8%A7%D9%85%20%D8%A7%D9%88%D8%B1%20%D8%A7%D8%B3%20%D9%BE%D8%B1%20%D8%B9%D9%85%D9%84%20%D8%B3%D9%86%D8%AA%20%D8%AC%D8%A7%D8%B1%DB%8C.mp3","fn":"سالقین کی طرف سے حضرت اقدس کو افضلہ افزائی پیغام اور اس پر عمل سنت جاری.mp3","sz":"171009"},{"id":"42","c":"20250918_20250918_0142","t":"سلوک کی راہ آسان","u":"سلوک کی راہ آسان","url":"https://archive.org/download/20250918_20250918_0142/%D8%B3%D9%84%D9%88%DA%A9%20%DA%A9%DB%8C%20%D8%B1%D8%A7%DB%81%20%D8%A2%D8%B3%D8%A7%D9%86.mp3","fn":"سلوک کی راہ آسان.mp3","sz":"628810"},{"id":"43","c":"20250918_20250918_0142","t":"سنت کا خیال کرنا جب مسجد کی طرف چلے تو چھوٹی چھوٹی قدر اٹھا کے چلے","u":"سنت کا خیال کرنا جب مسجد کی طرف چلے تو چھوٹی چھوٹی قدر اٹھا کے چلے","url":"https://archive.org/download/20250918_20250918_0142/%D8%B3%D9%86%D8%AA%20%DA%A9%D8%A7%20%D8%AE%DB%8C%D8%A7%D9%84%20%DA%A9%D8%B1%D9%86%D8%A7%20%D8%AC%D8%A8%20%D9%85%D8%B3%D8%AC%D8%AF%20%DA%A9%DB%8C%20%D8%B7%D8%B1%D9%81%20%DA%86%D9%84%DB%92%20%D8%AA%D9%88%20%DA%86%DA%BE%D9%88%D9%B9%DB%8C%20%DA%86%DA%BE%D9%88%D9%B9%DB%8C%20%D9%82%D8%AF%D8%B1%20%D8%A7%D9%B9%DA%BE%D8%A7%20%DA%A9%DB%92%20%DA%86%D9%84%DB%92.mp3","fn":"سنت کا خیال کرنا جب مسجد کی طرف چلے تو چھوٹی چھوٹی قدر اٹھا کے چلے.mp3","sz":"171598"},{"id":"44","c":"20250918_20250918_0142","t":"سنتوں میں سے یہ ہے کہ گھر والے کے ساتھ کام کاج میں کچھ نہ کچھ ہاتھ بٹائے","u":"سنتوں میں سے یہ ہے کہ گھر والے کے ساتھ کام کاج میں کچھ نہ کچھ ہاتھ بٹائے","url":"https://archive.org/download/20250918_20250918_0142/%D8%B3%D9%86%D8%AA%D9%88%DA%BA%20%D9%85%DB%8C%DA%BA%20%D8%B3%DB%92%20%DB%8C%DB%81%20%DB%81%DB%92%20%DA%A9%DB%81%20%DA%AF%DA%BE%D8%B1%20%D9%88%D8%A7%D9%84%DB%92%20%DA%A9%DB%92%20%D8%B3%D8%A7%D8%AA%DA%BE%20%DA%A9%D8%A7%D9%85%20%DA%A9%D8%A7%D8%AC%20%D9%85%DB%8C%DA%BA%20%DA%A9%DA%86%DA%BE%20%D9%86%DB%81%20%DA%A9%DA%86%DA%BE%20%DB%81%D8%A7%D8%AA%DA%BE%20%D8%A8%D9%B9%D8%A7%D8%A6%DB%92.mp3","fn":"سنتوں میں سے یہ ہے کہ گھر والے کے ساتھ کام کاج میں کچھ نہ کچھ ہاتھ بٹائے.mp3","sz":"242502"},{"id":"45","c":"20250918_20250918_0142","t":"سنتوں پر عمل کرنے کے لیے","u":"سنتوں پر عمل کرنے کے لیے","url":"https://archive.org/download/20250918_20250918_0142/%D8%B3%D9%86%D8%AA%D9%88%DA%BA%20%D9%BE%D8%B1%20%D8%B9%D9%85%D9%84%20%DA%A9%D8%B1%D9%86%DB%92%20%DA%A9%DB%92%20%D9%84%DB%8C%DB%92.mp3","fn":"سنتوں پر عمل کرنے کے لیے.mp3","sz":"212195"},{"id":"46","c":"20250918_20250918_0142","t":"سنتوں کی بیان 2","u":"سنتوں کی بیان 2","url":"https://archive.org/download/20250918_20250918_0142/%D8%B3%D9%86%D8%AA%D9%88%DA%BA%20%DA%A9%DB%8C%20%D8%A8%DB%8C%D8%A7%D9%86%202.mp3","fn":"سنتوں کی بیان 2.mp3","sz":"252814"},{"id":"47","c":"20250918_20250918_0142","t":"سنتوں کی بیان جاری","u":"سنتوں کی بیان جاری","url":"https://archive.org/download/20250918_20250918_0142/%D8%B3%D9%86%D8%AA%D9%88%DA%BA%20%DA%A9%DB%8C%20%D8%A8%DB%8C%D8%A7%D9%86%20%D8%AC%D8%A7%D8%B1%DB%8C.mp3","fn":"سنتوں کی بیان جاری.mp3","sz":"220583"},{"id":"48","c":"20250918_20250918_0142","t":"سنّت کی نیّت 2025-10-12","u":"سنّت کی نیّت 2025-10-12","url":"https://archive.org/download/20250918_20250918_0142/%D8%B3%D9%86%D9%91%D8%AA%20%DA%A9%DB%8C%20%D9%86%DB%8C%D9%91%D8%AA%202025-10-12.mp3","fn":"سنّت کی نیّت 2025-10-12.mp3","sz":"888667"},{"id":"49","c":"20250918_20250918_0142","t":"ظہر کے بعد سورت المزمل","u":"ظہر کے بعد سورت المزمل","url":"https://archive.org/download/20250918_20250918_0142/%D8%B8%DB%81%D8%B1%20%DA%A9%DB%92%20%D8%A8%D8%B9%D8%AF%20%D8%B3%D9%88%D8%B1%D8%AA%20%D8%A7%D9%84%D9%85%D8%B2%D9%85%D9%84.mp3","fn":"ظہر کے بعد سورت المزمل.mp3","sz":"201759"},{"id":"50","c":"20250918_20250918_0142","t":"فجر سے اشراق تک کے معاملات","u":"فجر سے اشراق تک کے معاملات","url":"https://archive.org/download/20250918_20250918_0142/%D9%81%D8%AC%D8%B1%20%D8%B3%DB%92%20%D8%A7%D8%B4%D8%B1%D8%A7%D9%82%20%D8%AA%DA%A9%20%DA%A9%DB%92%20%D9%85%D8%B9%D8%A7%D9%85%D9%84%D8%A7%D8%AA.mp3","fn":"فجر سے اشراق تک کے معاملات.mp3","sz":"151844"},{"id":"51","c":"20250918_20250918_0142","t":"قلب سے رخ نکل جانا","u":"قلب سے رخ نکل جانا","url":"https://archive.org/download/20250918_20250918_0142/%D9%82%D9%84%D8%A8%20%D8%B3%DB%92%20%D8%B1%D8%AE%20%D9%86%DA%A9%D9%84%20%D8%AC%D8%A7%D9%86%D8%A7.mp3","fn":"قلب سے رخ نکل جانا.mp3","sz":"3742858"},{"id":"52","c":"20250918_20250918_0142","t":"مختلف حدیث کا خلاصہ اور نچوڑ بیان کرتے ہیں مکمل تفصیل بیان نہیں کرتے","u":"مختلف حدیث کا خلاصہ اور نچوڑ بیان کرتے ہیں مکمل تفصیل بیان نہیں کرتے","url":"https://archive.org/download/20250918_20250918_0142/%D9%85%D8%AE%D8%AA%D9%84%D9%81%20%D8%AD%D8%AF%DB%8C%D8%AB%20%DA%A9%D8%A7%20%D8%AE%D9%84%D8%A7%D8%B5%DB%81%20%D8%A7%D9%88%D8%B1%20%D9%86%DA%86%D9%88%DA%91%20%D8%A8%DB%8C%D8%A7%D9%86%20%DA%A9%D8%B1%D8%AA%DB%92%20%DB%81%DB%8C%DA%BA%20%D9%85%DA%A9%D9%85%D9%84%20%D8%AA%D9%81%D8%B5%DB%8C%D9%84%20%D8%A8%DB%8C%D8%A7%D9%86%20%D9%86%DB%81%DB%8C%DA%BA%20%DA%A9%D8%B1%D8%AA%DB%92.mp3","fn":"مختلف حدیث کا خلاصہ اور نچوڑ بیان کرتے ہیں مکمل تفصیل بیان نہیں کرتے.mp3","sz":"244056"},{"id":"53","c":"20250918_20250918_0142","t":"مسجد میں سے ان باتوں کا خاص خیال رکھنا چاہیے","u":"مسجد میں سے ان باتوں کا خاص خیال رکھنا چاہیے","url":"https://archive.org/download/20250918_20250918_0142/%D9%85%D8%B3%D8%AC%D8%AF%20%D9%85%DB%8C%DA%BA%20%D8%B3%DB%92%20%D8%A7%D9%86%20%D8%A8%D8%A7%D8%AA%D9%88%DA%BA%20%DA%A9%D8%A7%20%D8%AE%D8%A7%D8%B5%20%D8%AE%DB%8C%D8%A7%D9%84%20%D8%B1%DA%A9%DA%BE%D9%86%D8%A7%20%DA%86%D8%A7%DB%81%DB%8C%DB%92.mp3","fn":"مسجد میں سے ان باتوں کا خاص خیال رکھنا چاہیے.mp3","sz":"140748"},{"id":"54","c":"20250918_20250918_0142","t":"مسنون دعاؤں کی اہتمام","u":"مسنون دعاؤں کی اہتمام","url":"https://archive.org/download/20250918_20250918_0142/%D9%85%D8%B3%D9%86%D9%88%D9%86%20%D8%AF%D8%B9%D8%A7%D8%A4%DA%BA%20%DA%A9%DB%8C%20%D8%A7%DB%81%D8%AA%D9%85%D8%A7%D9%85.mp3","fn":"مسنون دعاؤں کی اہتمام.mp3","sz":"632233"},{"id":"55","c":"20250918_20250918_0142","t":"مسنون دعائیں بھولنے کا علاج","u":"مسنون دعائیں بھولنے کا علاج","url":"https://archive.org/download/20250918_20250918_0142/%D9%85%D8%B3%D9%86%D9%88%D9%86%20%D8%AF%D8%B9%D8%A7%D8%A6%DB%8C%DA%BA%20%D8%A8%DA%BE%D9%88%D9%84%D9%86%DB%92%20%DA%A9%D8%A7%20%D8%B9%D9%84%D8%A7%D8%AC%20.mp3","fn":"مسنون دعائیں بھولنے کا علاج .mp3","sz":"7289385"},{"id":"56","c":"20250918_20250918_0142","t":"نور نسبت کے حصول کے آسان اور بنیادی اصول","u":"نور نسبت کے حصول کے آسان اور بنیادی اصول","url":"https://archive.org/download/20250918_20250918_0142/%D9%86%D9%88%D8%B1%20%D9%86%D8%B3%D8%A8%D8%AA%20%DA%A9%DB%92%20%D8%AD%D8%B5%D9%88%D9%84%20%DA%A9%DB%92%20%D8%A2%D8%B3%D8%A7%D9%86%20%D8%A7%D9%88%D8%B1%20%D8%A8%D9%86%DB%8C%D8%A7%D8%AF%DB%8C%20%D8%A7%D8%B5%D9%88%D9%84%20.mp3","fn":"نور نسبت کے حصول کے آسان اور بنیادی اصول .mp3","sz":"1244117"},{"id":"57","c":"20250918_20250918_0142","t":"نور نسبت کے حصول کے آسان طریقے( اذان و اقامت)","u":"نور نسبت کے حصول کے آسان طریقے( اذان و اقامت)","url":"https://archive.org/download/20250918_20250918_0142/%D9%86%D9%88%D8%B1%20%D9%86%D8%B3%D8%A8%D8%AA%20%DA%A9%DB%92%20%D8%AD%D8%B5%D9%88%D9%84%20%DA%A9%DB%92%20%D8%A2%D8%B3%D8%A7%D9%86%20%D8%B7%D8%B1%DB%8C%D9%82%DB%92%28%20%D8%A7%D8%B0%D8%A7%D9%86%20%D9%88%20%D8%A7%D9%82%D8%A7%D9%85%D8%AA%29.mp3","fn":"نور نسبت کے حصول کے آسان طریقے( اذان و اقامت).mp3","sz":"2823213"},{"id":"58","c":"20250918_20250918_0142","t":"نہایت خشو کے ساتھ نماز پڑھنا چاہیے","u":"نہایت خشو کے ساتھ نماز پڑھنا چاہیے","url":"https://archive.org/download/20250918_20250918_0142/%D9%86%DB%81%D8%A7%DB%8C%D8%AA%20%D8%AE%D8%B4%D9%88%20%DA%A9%DB%92%20%D8%B3%D8%A7%D8%AA%DA%BE%20%D9%86%D9%85%D8%A7%D8%B2%20%D9%BE%DA%91%DA%BE%D9%86%D8%A7%20%DA%86%D8%A7%DB%81%DB%8C%DB%92.mp3","fn":"نہایت خشو کے ساتھ نماز پڑھنا چاہیے.mp3","sz":"228627"},{"id":"59","c":"20250918_20250918_0142","t":"وقوفِ قلبی بہت اہم","u":"وقوفِ قلبی بہت اہم","url":"https://archive.org/download/20250918_20250918_0142/%D9%88%D9%82%D9%88%D9%81%D9%90%20%D9%82%D9%84%D8%A8%DB%8C%20%D8%A8%DB%81%D8%AA%20%D8%A7%DB%81%D9%85.mp3","fn":"وقوفِ قلبی بہت اہم.mp3","sz":"493684"},{"id":"60","c":"20250918_20250918_0142","t":"پہلا سبق بیٹھنے کی عادت","u":"پہلا سبق بیٹھنے کی عادت","url":"https://archive.org/download/20250918_20250918_0142/%D9%BE%DB%81%D9%84%D8%A7%20%D8%B3%D8%A8%D9%82%20%D8%A8%DB%8C%D9%B9%DA%BE%D9%86%DB%92%20%DA%A9%DB%8C%20%D8%B9%D8%A7%D8%AF%D8%AA.mp3","fn":"پہلا سبق بیٹھنے کی عادت.mp3","sz":"2312842"},{"id":"61","c":"20250918_20250918_0142","t":"چوتھا قدم شیطان کی وساوس","u":"چوتھا قدم شیطان کی وساوس","url":"https://archive.org/download/20250918_20250918_0142/%DA%86%D9%88%D8%AA%DA%BE%D8%A7%20%D9%82%D8%AF%D9%85%20%D8%B4%DB%8C%D8%B7%D8%A7%D9%86%20%DA%A9%DB%8C%20%D9%88%D8%B3%D8%A7%D9%88%D8%B3.mp3","fn":"چوتھا قدم شیطان کی وساوس.mp3","sz":"1321738"},{"id":"62","c":"20250918_20250918_0142","t":"گناہ نہ کرنے کی پکا نیت اور ارادہ کرنا","u":"گناہ نہ کرنے کی پکا نیت اور ارادہ کرنا","url":"https://archive.org/download/20250918_20250918_0142/%DA%AF%D9%86%D8%A7%DB%81%20%D9%86%DB%81%20%DA%A9%D8%B1%D9%86%DB%92%20%DA%A9%DB%8C%20%D9%BE%DA%A9%D8%A7%20%D9%86%DB%8C%D8%AA%20%D8%A7%D9%88%D8%B1%20%D8%A7%D8%B1%D8%A7%D8%AF%DB%81%20%DA%A9%D8%B1%D9%86%D8%A7.mp3","fn":"گناہ نہ کرنے کی پکا نیت اور ارادہ کرنا.mp3","sz":"212655"},{"id":"63","c":"20250918_20250918_0142","t":"ہمارا وقت اللہ کے ذکر میں لگے رہنا اور یہ کوشش کرنی","u":"ہمارا وقت اللہ کے ذکر میں لگے رہنا اور یہ کوشش کرنی","url":"https://archive.org/download/20250918_20250918_0142/%DB%81%D9%85%D8%A7%D8%B1%D8%A7%20%D9%88%D9%82%D8%AA%20%D8%A7%D9%84%D9%84%DB%81%20%DA%A9%DB%92%20%D8%B0%DA%A9%D8%B1%20%D9%85%DB%8C%DA%BA%20%D9%84%DA%AF%DB%92%20%D8%B1%DB%81%D9%86%D8%A7%20%D8%A7%D9%88%D8%B1%20%DB%8C%DB%81%20%DA%A9%D9%88%D8%B4%D8%B4%20%DA%A9%D8%B1%D9%86%DB%8C.mp3","fn":"ہمارا وقت اللہ کے ذکر میں لگے رہنا اور یہ کوشش کرنی.mp3","sz":"222857"},{"id":"64","c":"20250918_20250918_0142","t":"ہمت اور صلحین","u":"ہمت اور صلحین","url":"https://archive.org/download/20250918_20250918_0142/%DB%81%D9%85%D8%AA%20%D8%A7%D9%88%D8%B1%20%D8%B5%D9%84%D8%AD%DB%8C%D9%86.mp3","fn":"ہمت اور صلحین.mp3","sz":"175432"},{"id":"65","c":"20250918_20250918_0142","t":"یہ بھی حضور صلی اللہ علیہ وسلم کی سنتوں میں سے ہے کہ چھوٹے پر رحم کرے اور بڑوں کی عزت کرے","u":"یہ بھی حضور صلی اللہ علیہ وسلم کی سنتوں میں سے ہے کہ چھوٹے پر رحم کرے اور بڑوں کی عزت کرے","url":"https://archive.org/download/20250918_20250918_0142/%DB%8C%DB%81%20%D8%A8%DA%BE%DB%8C%20%D8%AD%D8%B6%D9%88%D8%B1%20%D8%B5%D9%84%DB%8C%20%D8%A7%D9%84%D9%84%DB%81%20%D8%B9%D9%84%DB%8C%DB%81%20%D9%88%D8%B3%D9%84%D9%85%20%DA%A9%DB%8C%20%D8%B3%D9%86%D8%AA%D9%88%DA%BA%20%D9%85%DB%8C%DA%BA%20%D8%B3%DB%92%20%DB%81%DB%92%20%DA%A9%DB%81%20%DA%86%DA%BE%D9%88%D9%B9%DB%92%20%D9%BE%D8%B1%20%D8%B1%D8%AD%D9%85%20%DA%A9%D8%B1%DB%92%20%D8%A7%D9%88%D8%B1%20%D8%A8%DA%91%D9%88%DA%BA%20%DA%A9%DB%8C%20%D8%B9%D8%B2%D8%AA%20%DA%A9%D8%B1%DB%92.mp3","fn":"یہ بھی حضور صلی اللہ علیہ وسلم کی سنتوں میں سے ہے کہ چھوٹے پر رحم کرے اور بڑوں کی عزت کرے.mp3","sz":"392443"},{"id":"66","c":"13-2024_202510","t":"دل کو اللہ کے نام کا رگڑا لگاؤ [بمقام: خانقاہ دارالفلاح]","u":"دل کو اللہ کے نام کا رگڑا لگاؤ [بمقام: خانقاہ دارالفلاح]","url":"https://archive.org/download/13-2024_202510/%20%D8%AF%D9%84%20%DA%A9%D9%88%20%D8%A7%D9%84%D9%84%DB%81%20%DA%A9%DB%92%20%D9%86%D8%A7%D9%85%20%DA%A9%D8%A7%20%D8%B1%DA%AF%DA%91%D8%A7%20%D9%84%DA%AF%D8%A7%D8%A4%20%5B%D8%A8%D9%85%D9%82%D8%A7%D9%85%3A%20%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81%20%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD%5D.mp3","fn":" دل کو اللہ کے نام کا رگڑا لگاؤ [بمقام: خانقاہ دارالفلاح].mp3","sz":"23910862"},{"id":"67","c":"13-2024_202510","t":"1","u":"1","url":"https://archive.org/download/13-2024_202510/1.mp3","fn":"1.mp3","sz":"1012653"},{"id":"68","c":"13-2024_202510","t":"10نومبر بروز اتوار خانقاہ","u":"10نومبر بروز اتوار خانقاہ","url":"https://archive.org/download/13-2024_202510/10%D9%86%D9%88%D9%85%D8%A8%D8%B1_%D8%A8%D8%B1%D9%88%D8%B2_%D8%A7%D8%AA%D9%88%D8%A7%D8%B1_%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81.mp3","fn":"10نومبر_بروز_اتوار_خانقاہ.mp3","sz":"23274238"},{"id":"69","c":"13-2024_202510","t":"11 مئی 2025 ہفتہ وار","u":"11 مئی 2025 ہفتہ وار","url":"https://archive.org/download/13-2024_202510/11_%D9%85%D8%A6%DB%8C_2025_%DB%81%D9%81%D8%AA%DB%81_%D9%88%D8%A7%D8%B1.mp3","fn":"11_مئی_2025_ہفتہ_وار.mp3","sz":"9839661"},{"id":"70","c":"13-2024_202510","t":"15 دسمبر 2024 بروز اتوار خانقاہ","u":"15 دسمبر 2024 بروز اتوار خانقاہ","url":"https://archive.org/download/13-2024_202510/15_%D8%AF%D8%B3%D9%85%D8%A8%D8%B1_2024_%D8%A8%D8%B1%D9%88%D8%B2_%D8%A7%D8%AA%D9%88%D8%A7%D8%B1_%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81.mp3","fn":"15_دسمبر_2024_بروز_اتوار_خانقاہ.mp3","sz":"6815744"},{"id":"71","c":"13-2024_202510","t":"1 دسمبر 2024  بروز اتوار ہفتہ وار مجلسِ ذکر ۔خانقاہ","u":"1 دسمبر 2024  بروز اتوار ہفتہ وار مجلسِ ذکر ۔خانقاہ","url":"https://archive.org/download/13-2024_202510/1_%D8%AF%D8%B3%D9%85%D8%A8%D8%B1_2024__%D8%A8%D8%B1%D9%88%D8%B2_%D8%A7%D8%AA%D9%88%D8%A7%D8%B1_%DB%81%D9%81%D8%AA%DB%81_%D9%88%D8%A7%D8%B1_%D9%85%D8%AC%D9%84%D8%B3%D9%90_%D8%B0%DA%A9%D8%B1_%DB%94%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_.mp3","fn":"1_دسمبر_2024__بروز_اتوار_ہفتہ_وار_مجلسِ_ذکر_۔خانقاہ_.mp3","sz":"19157805"},{"id":"72","c":"13-2024_202510","t":"2024 11 17 ہفتہ وار مجلسِ ذکر","u":"2024 11 17 ہفتہ وار مجلسِ ذکر","url":"https://archive.org/download/13-2024_202510/2024_11_17_%DB%81%D9%81%D8%AA%DB%81_%D9%88%D8%A7%D8%B1_%D9%85%D8%AC%D9%84%D8%B3%D9%90_%D8%B0%DA%A9%D8%B1_.mp3","fn":"2024_11_17_ہفتہ_وار_مجلسِ_ذکر_.mp3","sz":"20329535"},{"id":"73","c":"13-2024_202510","t":"2024۔12۔15 خانقاہ دارالفلاح","u":"2024۔12۔15 خانقاہ دارالفلاح","url":"https://archive.org/download/13-2024_202510/2024%DB%9412%DB%9415%20%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81%20%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD%20.mp3","fn":"2024۔12۔15 خانقاہ دارالفلاح .mp3","sz":"11389869"},{"id":"74","c":"13-2024_202510","t":"2024۔12۔30۔ خانقاہ دارالفلاح ( کثرتِ ذکر)","u":"2024۔12۔30۔ خانقاہ دارالفلاح ( کثرتِ ذکر)","url":"https://archive.org/download/13-2024_202510/2024%DB%9412%DB%9430%DB%94%20%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81%20%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD%20%28%20%DA%A9%D8%AB%D8%B1%D8%AA%D9%90%20%D8%B0%DA%A9%D8%B1%29.mp3","fn":"2024۔12۔30۔ خانقاہ دارالفلاح ( کثرتِ ذکر).mp3","sz":"8613112"},{"id":"75","c":"13-2024_202510","t":"2025.06.29","u":"2025.06.29","url":"https://archive.org/download/13-2024_202510/2025.06.29_.mp3","fn":"2025.06.29_.mp3","sz":"21113420"},{"id":"76","c":"13-2024_202510","t":"2025.10.26 حاسد ،کینہ ،ریا","u":"2025.10.26 حاسد ،کینہ ،ریا","url":"https://archive.org/download/13-2024_202510/2025.10.26_%D8%AD%D8%A7%D8%B3%D8%AF%20%D8%8C%DA%A9%DB%8C%D9%86%DB%81%20%D8%8C%D8%B1%DB%8C%D8%A7.mp3","fn":"2025.10.26_حاسد ،کینہ ،ریا.mp3","sz":"8022979"},{"id":"77","c":"13-2024_202510","t":"20250928 اخلاص نیّت","u":"20250928 اخلاص نیّت","url":"https://archive.org/download/13-2024_202510/20250928_%D8%A7%D8%AE%D9%84%D8%A7%D8%B5%20%D9%86%DB%8C%D9%91%D8%AA.mp3","fn":"20250928_اخلاص نیّت.mp3","sz":"9068462"},{"id":"78","c":"13-2024_202510","t":"20260322 ہفتہ وار مجلس ذکر","u":"20260322 ہفتہ وار مجلس ذکر","url":"https://archive.org/download/13-2024_202510/20260322_%DB%81%D9%81%D8%AA%DB%81%20%D9%88%D8%A7%D8%B1%20%D9%85%D8%AC%D9%84%D8%B3%20%D8%B0%DA%A9%D8%B1%20.mp3","fn":"20260322_ہفتہ وار مجلس ذکر .mp3","sz":"4783864"},{"id":"79","c":"13-2024_202510","t":"20 اکتوبر 2024 مجلسِ ذکر خانقاہ دارالفلاح میراخیل  (1) (1)","u":"20 اکتوبر 2024 مجلسِ ذکر خانقاہ دارالفلاح میراخیل  (1) (1)","url":"https://archive.org/download/13-2024_202510/20_%D8%A7%DA%A9%D8%AA%D9%88%D8%A8%D8%B1_2024_%D9%85%D8%AC%D9%84%D8%B3%D9%90_%D8%B0%DA%A9%D8%B1_%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD_%D9%85%DB%8C%D8%B1%D8%A7%D8%AE%DB%8C%D9%84__%281%29_%281%29.mp3","fn":"20_اکتوبر_2024_مجلسِ_ذکر_خانقاہ_دارالفلاح_میراخیل__(1)_(1).mp3","sz":"13885996"},{"id":"80","c":"13-2024_202510","t":"22 دسمبر 2024خانقاہ","u":"22 دسمبر 2024خانقاہ","url":"https://archive.org/download/13-2024_202510/22_%D8%AF%D8%B3%D9%85%D8%A8%D8%B1_2024%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_.mp3","fn":"22_دسمبر_2024خانقاہ_.mp3","sz":"8758109"},{"id":"81","c":"13-2024_202510","t":"3 آگست 2025","u":"3 آگست 2025","url":"https://archive.org/download/13-2024_202510/3%20%D8%A2%DA%AF%D8%B3%D8%AA%202025.mp3","fn":"3 آگست 2025.mp3","sz":"15540712"},{"id":"82","c":"13-2024_202510","t":"3 نومبر 2024 ہفتہ وار مجلسِ ذکر","u":"3 نومبر 2024 ہفتہ وار مجلسِ ذکر","url":"https://archive.org/download/13-2024_202510/3_%D9%86%D9%88%D9%85%D8%A8%D8%B1_2024_%DB%81%D9%81%D8%AA%DB%81_%D9%88%D8%A7%D8%B1_%D9%85%D8%AC%D9%84%D8%B3%D9%90_%D8%B0%DA%A9%D8%B1.mp3","fn":"3_نومبر_2024_ہفتہ_وار_مجلسِ_ذکر.mp3","sz":"22722604"},{"id":"83","c":"13-2024_202510","t":"6 ستمبر 2026  سکونِ قلب [مسجد اسلام دین نہر غوڑہ میراخیل]","u":"6 ستمبر 2026  سکونِ قلب [مسجد اسلام دین نہر غوڑہ میراخیل]","url":"https://archive.org/download/13-2024_202510/6%20%D8%B3%D8%AA%D9%85%D8%A8%D8%B1%202026%20%20%D8%B3%DA%A9%D9%88%D9%86%D9%90%20%D9%82%D9%84%D8%A8%20%5B%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%20%D9%86%DB%81%D8%B1%20%D8%BA%D9%88%DA%91%DB%81%20%D9%85%DB%8C%D8%B1%D8%A7%D8%AE%DB%8C%D9%84%5D.mp3","fn":"6 ستمبر 2026  سکونِ قلب [مسجد اسلام دین نہر غوڑہ میراخیل].mp3","sz":"12745900"},{"id":"84","c":"13-2024_202510","t":"AUD-20250106-WA0000","u":"AUD-20250106-WA0000","url":"https://archive.org/download/13-2024_202510/AUD-20250106-WA0000.mp3","fn":"AUD-20250106-WA0000.mp3","sz":"13015619"},{"id":"85","c":"13-2024_202510","t":"A  وقوفِ قلبی کی تعارف","u":"A  وقوفِ قلبی کی تعارف","url":"https://archive.org/download/13-2024_202510/A_%20%D9%88%D9%82%D9%88%D9%81%D9%90%20%D9%82%D9%84%D8%A8%DB%8C%20%DA%A9%DB%8C%20%D8%AA%D8%B9%D8%A7%D8%B1%D9%81%20.mp3","fn":"A_ وقوفِ قلبی کی تعارف .mp3","sz":"4158381"},{"id":"86","c":"13-2024_202510","t":"[خانقاہ و مدرسہ دارالفلاح]05جولائی 2026","u":"[خانقاہ و مدرسہ دارالفلاح]05جولائی 2026","url":"https://archive.org/download/13-2024_202510/%5B%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81%20%D9%88%20%D9%85%D8%AF%D8%B1%D8%B3%DB%81%20%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD%5D05%D8%AC%D9%88%D9%84%D8%A7%D8%A6%DB%8C%202026.mp3","fn":"[خانقاہ و مدرسہ دارالفلاح]05جولائی 2026.mp3","sz":"16136584"},{"id":"87","c":"13-2024_202510","t":"[مسجد اسلام دین ] ہفتہ وار مجلسِ ذکر-2026.08.02-","u":"[مسجد اسلام دین ] ہفتہ وار مجلسِ ذکر-2026.08.02-","url":"https://archive.org/download/13-2024_202510/%5B%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%20%5D%20%DB%81%D9%81%D8%AA%DB%81%20%D9%88%D8%A7%D8%B1%20%D9%85%D8%AC%D9%84%D8%B3%D9%90%20%D8%B0%DA%A9%D8%B1-2026.08.02-.mp3","fn":"[مسجد اسلام دین ] ہفتہ وار مجلسِ ذکر-2026.08.02-.mp3","sz":"2330442"},{"id":"88","c":"13-2024_202510","t":"13 اکتوبر 2024 مجلسِ ذکر خانقاہ","u":"13 اکتوبر 2024 مجلسِ ذکر خانقاہ","url":"https://archive.org/download/13-2024_202510/_13_%D8%A7%DA%A9%D8%AA%D9%88%D8%A8%D8%B1_2024_%D9%85%D8%AC%D9%84%D8%B3%D9%90_%D8%B0%DA%A9%D8%B1_%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_.mp3","fn":"_13_اکتوبر_2024_مجلسِ_ذکر_خانقاہ_.mp3","sz":"15888940"},{"id":"89","c":"13-2024_202510","t":"2025۔09۔21  خانقاہ دارالفلاح (2)","u":"2025۔09۔21  خانقاہ دارالفلاح (2)","url":"https://archive.org/download/13-2024_202510/_2025%DB%9409%DB%9421_%20%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81%20%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD%20%282%29.mp3","fn":"_2025۔09۔21_ خانقاہ دارالفلاح (2).mp3","sz":"9945989"},{"id":"90","c":"13-2024_202510","t":"22 دسمبر 2024 خانقاہ","u":"22 دسمبر 2024 خانقاہ","url":"https://archive.org/download/13-2024_202510/_22_%D8%AF%D8%B3%D9%85%D8%A8%D8%B1_2024_%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_.mp3","fn":"_22_دسمبر_2024_خانقاہ_.mp3","sz":"8778285"},{"id":"91","c":"13-2024_202510","t":"25 مئی 2025 خانقاہ دارالفلاح ریا","u":"25 مئی 2025 خانقاہ دارالفلاح ریا","url":"https://archive.org/download/13-2024_202510/_25_%D9%85%D8%A6%DB%8C_2025_%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD_%D8%B1%DB%8C%D8%A7.mp3","fn":"_25_مئی_2025_خانقاہ_دارالفلاح_ریا.mp3","sz":"9713709"},{"id":"92","c":"13-2024_202510","t":"29 دسمبر 2024 خانقاہ (2)","u":"29 دسمبر 2024 خانقاہ (2)","url":"https://archive.org/download/13-2024_202510/_29_%D8%AF%D8%B3%D9%85%D8%A8%D8%B1_2024_%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_%282%29.mp3","fn":"_29_دسمبر_2024_خانقاہ_(2).mp3","sz":"8443629"},{"id":"93","c":"13-2024_202510","t":"بیعت کے کلمات","u":"بیعت کے کلمات","url":"https://archive.org/download/13-2024_202510/_%D8%A8%DB%8C%D8%B9%D8%AA_%DA%A9%DB%92_%DA%A9%D9%84%D9%85%D8%A7%D8%AA_.mp3","fn":"_بیعت_کے_کلمات_.mp3","sz":"5174188"},{"id":"94","c":"13-2024_202510","t":"مجھے خدایا معاف کر دے","u":"مجھے خدایا معاف کر دے","url":"https://archive.org/download/13-2024_202510/_%D9%85%D8%AC%DA%BE%DB%92_%D8%AE%D8%AF%D8%A7%DB%8C%D8%A7_%D9%85%D8%B9%D8%A7%D9%81_%DA%A9%D8%B1_%D8%AF%DB%92_.mp3","fn":"_مجھے_خدایا_معاف_کر_دے_.mp3","sz":"5857581"},{"id":"95","c":"13-2024_202510","t":"ہفتہ واری مجلسِ ذکر 26.01.2025","u":"ہفتہ واری مجلسِ ذکر 26.01.2025","url":"https://archive.org/download/13-2024_202510/_%DB%81%D9%81%D8%AA%DB%81_%D9%88%D8%A7%D8%B1%DB%8C_%D9%85%D8%AC%D9%84%D8%B3%D9%90_%D8%B0%DA%A9%D8%B1_26.01.2025.mp3","fn":"_ہفتہ_واری_مجلسِ_ذکر_26.01.2025.mp3","sz":"8194989"},{"id":"96","c":"13-2024_202510","t":"انسان کی تخلیق آزمائش اور امتحان","u":"انسان کی تخلیق آزمائش اور امتحان","url":"https://archive.org/download/13-2024_202510/%D8%A7%D9%86%D8%B3%D8%A7%D9%86_%DA%A9%DB%8C_%D8%AA%D8%AE%D9%84%DB%8C%D9%82_%D8%A2%D8%B2%D9%85%D8%A7%D8%A6%D8%B4_%D8%A7%D9%88%D8%B1_%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86_.mp3","fn":"انسان_کی_تخلیق_آزمائش_اور_امتحان_.mp3","sz":"3693234"},{"id":"97","c":"13-2024_202510","t":"اوراد وظائف کی پابندی 29 ستمبر 2024","u":"اوراد وظائف کی پابندی 29 ستمبر 2024","url":"https://archive.org/download/13-2024_202510/%D8%A7%D9%88%D8%B1%D8%A7%D8%AF%20%D9%88%D8%B8%D8%A7%D8%A6%D9%81%20%DA%A9%DB%8C%20%D9%BE%D8%A7%D8%A8%D9%86%D8%AF%DB%8C_29_%D8%B3%D8%AA%D9%85%D8%A8%D8%B1_2024.mp3","fn":"اوراد وظائف کی پابندی_29_ستمبر_2024.mp3","sz":"11217580"},{"id":"98","c":"13-2024_202510","t":"جذب اور سلوک[بمقام: خانقاہ دارالفلاح]","u":"جذب اور سلوک[بمقام: خانقاہ دارالفلاح]","url":"https://archive.org/download/13-2024_202510/%D8%AC%D8%B0%D8%A8%20%D8%A7%D9%88%D8%B1%20%D8%B3%D9%84%D9%88%DA%A9%5B%D8%A8%D9%85%D9%82%D8%A7%D9%85%3A%20%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81%20%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD%5D.mp3","fn":"جذب اور سلوک[بمقام: خانقاہ دارالفلاح].mp3","sz":"13625294"},{"id":"99","c":"13-2024_202510","t":"حسنِ اخلاق ہفتہ وار 30-اگست-2026 [مسجد اسلام دین نہر غوڑہ میراخیل بنوں]","u":"حسنِ اخلاق ہفتہ وار 30-اگست-2026 [مسجد اسلام دین نہر غوڑہ میراخیل بنوں]","url":"https://archive.org/download/13-2024_202510/%D8%AD%D8%B3%D9%86%D9%90%20%D8%A7%D8%AE%D9%84%D8%A7%D9%82%20%DB%81%D9%81%D8%AA%DB%81%20%D9%88%D8%A7%D8%B1%2030-%D8%A7%DA%AF%D8%B3%D8%AA-2026%20%5B%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%20%D9%86%DB%81%D8%B1%20%D8%BA%D9%88%DA%91%DB%81%20%D9%85%DB%8C%D8%B1%D8%A7%D8%AE%DB%8C%D9%84%20%D8%A8%D9%86%D9%88%DA%BA%5D.mp3","fn":"حسنِ اخلاق ہفتہ وار 30-اگست-2026 [مسجد اسلام دین نہر غوڑہ میراخیل بنوں].mp3","sz":"17298604"},{"id":"100","c":"13-2024_202510","t":"خانقاہ میں ختمِ قرآن","u":"خانقاہ میں ختمِ قرآن","url":"https://archive.org/download/13-2024_202510/%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_%D9%85%DB%8C%DA%BA_%D8%AE%D8%AA%D9%85%D9%90_%D9%82%D8%B1%D8%A2%D9%86.mp3","fn":"خانقاہ_میں_ختمِ_قرآن.mp3","sz":"9728493"},{"id":"101","c":"13-2024_202510","t":"ختم خواجگان","u":"ختم خواجگان","url":"https://archive.org/download/13-2024_202510/%D8%AE%D8%AA%D9%85_%D8%AE%D9%88%D8%A7%D8%AC%DA%AF%D8%A7%D9%86.mp3","fn":"ختم_خواجگان.mp3","sz":"12841005"},{"id":"102","c":"13-2024_202510","t":"سورت الواقع کی برکات","u":"سورت الواقع کی برکات","url":"https://archive.org/download/13-2024_202510/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%88%D8%A7%D9%82%D8%B9_%DA%A9%DB%8C_%D8%A8%D8%B1%DA%A9%D8%A7%D8%AA.mp3","fn":"سورت_الواقع_کی_برکات.mp3","sz":"12245037"},{"id":"103","c":"13-2024_202510","t":"مدرسہ و خانقاہ دارالفلاح میں خصوصی خطاب (1)","u":"مدرسہ و خانقاہ دارالفلاح میں خصوصی خطاب (1)","url":"https://archive.org/download/13-2024_202510/%D9%85%D8%AF%D8%B1%D8%B3%DB%81_%D9%88_%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD_%D9%85%DB%8C%DA%BA_%D8%AE%D8%B5%D9%88%D8%B5%DB%8C_%D8%AE%D8%B7%D8%A7%D8%A8_%281%29.mp3","fn":"مدرسہ_و_خانقاہ_دارالفلاح_میں_خصوصی_خطاب_(1).mp3","sz":"4185590"},{"id":"104","c":"13-2024_202510","t":"نفس کا فریب اور اعمال کی تباہی [خانقاہ دارالفلاح ]","u":"نفس کا فریب اور اعمال کی تباہی [خانقاہ دارالفلاح ]","url":"https://archive.org/download/13-2024_202510/%D9%86%D9%81%D8%B3%20%DA%A9%D8%A7%20%D9%81%D8%B1%DB%8C%D8%A8%20%D8%A7%D9%88%D8%B1%20%D8%A7%D8%B9%D9%85%D8%A7%D9%84%20%DA%A9%DB%8C%20%D8%AA%D8%A8%D8%A7%DB%81%DB%8C%20%5B%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81%20%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD%20%5D.mp3","fn":"نفس کا فریب اور اعمال کی تباہی [خانقاہ دارالفلاح ].mp3","sz":"19631295"},{"id":"105","c":"13-2024_202510","t":"ھفتہ","u":"ھفتہ","url":"https://archive.org/download/13-2024_202510/%DA%BE%D9%81%D8%AA%DB%81.mp3","fn":"ھفتہ.mp3","sz":"14882777"},{"id":"106","c":"13-2024_202510","t":"ہفتہ وار مجلسِ ذکر 19.10.2025","u":"ہفتہ وار مجلسِ ذکر 19.10.2025","url":"https://archive.org/download/13-2024_202510/%DB%81%D9%81%D8%AA%DB%81%20%D9%88%D8%A7%D8%B1%20%D9%85%D8%AC%D9%84%D8%B3%D9%90%20%D8%B0%DA%A9%D8%B1%2019.10.2025.mp3","fn":"ہفتہ وار مجلسِ ذکر 19.10.2025.mp3","sz":"7524181"},{"id":"107","c":"13-2024_202510","t":"ہفتہ وار مجلسِ ذکر 6. اکتوبر 2024 (1)","u":"ہفتہ وار مجلسِ ذکر 6. اکتوبر 2024 (1)","url":"https://archive.org/download/13-2024_202510/%DB%81%D9%81%D8%AA%DB%81_%D9%88%D8%A7%D8%B1_%D9%85%D8%AC%D9%84%D8%B3%D9%90_%D8%B0%DA%A9%D8%B1_6._%D8%A7%DA%A9%D8%AA%D9%88%D8%A8%D8%B1_2024_%281%29.mp3","fn":"ہفتہ_وار_مجلسِ_ذکر_6._اکتوبر_2024_(1).mp3","sz":"19143981"},{"id":"108","c":"13-2024_202510","t":"ہفتہ واری مجلسِ 23 فروری 2025 خانقاہ","u":"ہفتہ واری مجلسِ 23 فروری 2025 خانقاہ","url":"https://archive.org/download/13-2024_202510/%DB%81%D9%81%D8%AA%DB%81_%D9%88%D8%A7%D8%B1%DB%8C_%D9%85%D8%AC%D9%84%D8%B3%D9%90_23_%D9%81%D8%B1%D9%88%D8%B1%DB%8C_2025_%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_.mp3","fn":"ہفتہ_واری_مجلسِ_23_فروری_2025_خانقاہ_.mp3","sz":"7150125"},{"id":"109","c":"13-2024_202510","t":"ہفتہ واری مجلسِ ذکر 09022025","u":"ہفتہ واری مجلسِ ذکر 09022025","url":"https://archive.org/download/13-2024_202510/%DB%81%D9%81%D8%AA%DB%81_%D9%88%D8%A7%D8%B1%DB%8C_%D9%85%D8%AC%D9%84%D8%B3%D9%90_%D8%B0%DA%A9%D8%B1_09022025.mp3","fn":"ہفتہ_واری_مجلسِ_ذکر_09022025.mp3","sz":"6862317"},{"id":"110","c":"001_20251018","t":"001","u":"001","url":"https://archive.org/download/001_20251018/001.mp3","fn":"001.mp3","sz":"8272028"},{"id":"111","c":"001_20251018","t":"بسم اللّٰہ الرحمٰن الرحیم","u":"بسم اللّٰہ الرحمٰن الرحیم","url":"https://archive.org/download/001_20251018/%D8%A8%D8%B3%D9%85_%D8%A7%D9%84%D9%84%D9%91%D9%B0%DB%81_%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%B0%D9%86_%D8%A7%D9%84%D8%B1%D8%AD%DB%8C%D9%85_.mp3","fn":"بسم_اللّٰہ_الرحمٰن_الرحیم_.mp3","sz":"2293543"},{"id":"112","c":"001_20251018","t":"دارالہدیٰ میراخیل میں درس قرآن","u":"دارالہدیٰ میراخیل میں درس قرآن","url":"https://archive.org/download/001_20251018/%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%DB%81%D8%AF%DB%8C%D9%B0_%D9%85%DB%8C%D8%B1%D8%A7%D8%AE%DB%8C%D9%84_%D9%85%DB%8C%DA%BA_%D8%AF%D8%B1%D8%B3_%D9%82%D8%B1%D8%A2%D9%86.mp3","fn":"دارالہدیٰ_میراخیل_میں_درس_قرآن.mp3","sz":"47879"},{"id":"113","c":"001_20251018","t":"سورت الاحلاص","u":"سورت الاحلاص","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D8%A7%D8%AD%D9%84%D8%A7%D8%B5.mp3","fn":"سورت_الاحلاص.mp3","sz":"1913843"},{"id":"114","c":"001_20251018","t":"سورت الفاتحہ1","u":"سورت الفاتحہ1","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D8%AD%DB%811.mp3","fn":"سورت_الفاتحہ1.mp3","sz":"2243097"},{"id":"115","c":"001_20251018","t":"سورت الفاتحہ2","u":"سورت الفاتحہ2","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D8%AD%DB%812.mp3","fn":"سورت_الفاتحہ2.mp3","sz":"1854384"},{"id":"116","c":"001_20251018","t":"سورت الفاتحہ 3","u":"سورت الفاتحہ 3","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D8%AD%DB%81_3.mp3","fn":"سورت_الفاتحہ_3.mp3","sz":"2219007"},{"id":"117","c":"001_20251018","t":"سورت الفلق ،سورت الناس","u":"سورت الفلق ،سورت الناس","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%81%D9%84%D9%82_%D8%8C%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%86%D8%A7%D8%B3_.mp3","fn":"سورت_الفلق_،سورت_الناس_.mp3","sz":"2579256"},{"id":"118","c":"001_20251018","t":"سورت الفیل","u":"سورت الفیل","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%81%DB%8C%D9%84.mp3","fn":"سورت_الفیل.mp3","sz":"1672277"},{"id":"119","c":"001_20251018","t":"سورت القریش","u":"سورت القریش","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%82%D8%B1%DB%8C%D8%B4.mp3","fn":"سورت_القریش.mp3","sz":"1630136"},{"id":"120","c":"001_20251018","t":"سورت اللھب","u":"سورت اللھب","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%84%DA%BE%D8%A8.mp3","fn":"سورت_اللھب.mp3","sz":"1357355"},{"id":"121","c":"001_20251018","t":"سورت الماعون","u":"سورت الماعون","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%85%D8%A7%D8%B9%D9%88%D9%86.mp3","fn":"سورت_الماعون.mp3","sz":"2594697"},{"id":"122","c":"001_20251018","t":"سورت النصر","u":"سورت النصر","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%D9%86%D8%B5%D8%B1.mp3","fn":"سورت_النصر.mp3","sz":"1763607"},{"id":"123","c":"001_20251018","t":"سورت الکافرون","u":"سورت الکافرون","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%DA%A9%D8%A7%D9%81%D8%B1%D9%88%D9%86.mp3","fn":"سورت_الکافرون.mp3","sz":"1908529"},{"id":"124","c":"001_20251018","t":"سورت الکوثر","u":"سورت الکوثر","url":"https://archive.org/download/001_20251018/%D8%B3%D9%88%D8%B1%D8%AA_%D8%A7%D9%84%DA%A9%D9%88%D8%AB%D8%B1.mp3","fn":"سورت_الکوثر.mp3","sz":"1779893"},{"id":"125","c":"20260205_20260205_1013","t":"تقسیم انعامات مولانا محمد آفنان صاحب","u":"تقسیم انعامات مولانا محمد آفنان صاحب","url":"https://archive.org/download/20260205_20260205_1013/%D8%AA%D9%82%D8%B3%DB%8C%D9%85%20%D8%A7%D9%86%D8%B9%D8%A7%D9%85%D8%A7%D8%AA%20%D9%85%D9%88%D9%84%D8%A7%D9%86%D8%A7%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A2%D9%81%D9%86%D8%A7%D9%86%20%D8%B5%D8%A7%D8%AD%D8%A8.mp3","fn":"تقسیم انعامات مولانا محمد آفنان صاحب.mp3","sz":"1353561"},{"id":"126","c":"20260205_20260205_1013","t":"حافظ عارف اللہ صاحب","u":"حافظ عارف اللہ صاحب","url":"https://archive.org/download/20260205_20260205_1013/%D8%AD%D8%A7%D9%81%D8%B8%20%D8%B9%D8%A7%D8%B1%D9%81%20%D8%A7%D9%84%D9%84%DB%81%20%D8%B5%D8%A7%D8%AD%D8%A8.mp3","fn":"حافظ عارف اللہ صاحب.mp3","sz":"5725205"},{"id":"127","c":"20260205_20260205_1013","t":"حافظ محمد فیضان صاحب تلاوت","u":"حافظ محمد فیضان صاحب تلاوت","url":"https://archive.org/download/20260205_20260205_1013/%D8%AD%D8%A7%D9%81%D8%B8%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%81%DB%8C%D8%B6%D8%A7%D9%86%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D8%AA%D9%84%D8%A7%D9%88%D8%AA.mp3","fn":"حافظ محمد فیضان صاحب تلاوت.mp3","sz":"2594004"},{"id":"128","c":"20260205_20260205_1013","t":"حافظ وحید اللہ شاہ صاحب تلاوت قرآن","u":"حافظ وحید اللہ شاہ صاحب تلاوت قرآن","url":"https://archive.org/download/20260205_20260205_1013/%D8%AD%D8%A7%D9%81%D8%B8%20%D9%88%D8%AD%DB%8C%D8%AF%20%D8%A7%D9%84%D9%84%DB%81%20%D8%B4%D8%A7%DB%81%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D8%AA%D9%84%D8%A7%D9%88%D8%AA%20%D9%82%D8%B1%D8%A2%D9%86.mp3","fn":"حافظ وحید اللہ شاہ صاحب تلاوت قرآن.mp3","sz":"3116199"},{"id":"129","c":"20260205_20260205_1013","t":"دستاربندی نظم","u":"دستاربندی نظم","url":"https://archive.org/download/20260205_20260205_1013/%D8%AF%D8%B3%D8%AA%D8%A7%D8%B1%D8%A8%D9%86%D8%AF%DB%8C%20%D9%86%D8%B8%D9%85.mp3","fn":"دستاربندی نظم.mp3","sz":"5506717"},{"id":"130","c":"20260205_20260205_1013","t":"دعا","u":"دعا","url":"https://archive.org/download/20260205_20260205_1013/%D8%AF%D8%B9%D8%A7.mp3","fn":"دعا.mp3","sz":"1888653"},{"id":"131","c":"20260205_20260205_1013","t":"قاری بلال اینڈ محمد نوید صاحب نظم","u":"قاری بلال اینڈ محمد نوید صاحب نظم","url":"https://archive.org/download/20260205_20260205_1013/%D9%82%D8%A7%D8%B1%DB%8C%20%D8%A8%D9%84%D8%A7%D9%84%20%D8%A7%DB%8C%D9%86%DA%88%20%D9%85%D8%AD%D9%85%D8%AF%20%D9%86%D9%88%DB%8C%D8%AF%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D9%86%D8%B8%D9%85.mp3","fn":"قاری بلال اینڈ محمد نوید صاحب نظم.mp3","sz":"8985600"},{"id":"132","c":"20260205_20260205_1013","t":"قاری عرفان صاحب نظم","u":"قاری عرفان صاحب نظم","url":"https://archive.org/download/20260205_20260205_1013/%D9%82%D8%A7%D8%B1%DB%8C%20%D8%B9%D8%B1%D9%81%D8%A7%D9%86%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D9%86%D8%B8%D9%85.mp3","fn":"قاری عرفان صاحب نظم.mp3","sz":"5313620"},{"id":"133","c":"20260205_20260205_1013","t":"مفتی نصیب الرحمن صاحب","u":"مفتی نصیب الرحمن صاحب","url":"https://archive.org/download/20260205_20260205_1013/%D9%85%D9%81%D8%AA%DB%8C%20%D9%86%D8%B5%DB%8C%D8%A8%20%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%20%D8%B5%D8%A7%D8%AD%D8%A8.mp3","fn":"مفتی نصیب الرحمن صاحب.mp3","sz":"10408751"},{"id":"134","c":"20260205_20260205_1013","t":"مولانا انعام اللہ صاحب","u":"مولانا انعام اللہ صاحب","url":"https://archive.org/download/20260205_20260205_1013/%D9%85%D9%88%D9%84%D8%A7%D9%86%D8%A7%20%D8%A7%D9%86%D8%B9%D8%A7%D9%85%20%D8%A7%D9%84%D9%84%DB%81%20%D8%B5%D8%A7%D8%AD%D8%A8.mp3","fn":"مولانا انعام اللہ صاحب.mp3","sz":"12794253"},{"id":"135","c":"20260205_20260205_1013","t":"مولانا حسین احمد صاحب","u":"مولانا حسین احمد صاحب","url":"https://archive.org/download/20260205_20260205_1013/%D9%85%D9%88%D9%84%D8%A7%D9%86%D8%A7%20%D8%AD%D8%B3%DB%8C%D9%86%20%D8%A7%D8%AD%D9%85%D8%AF%20%D8%B5%D8%A7%D8%AD%D8%A8.mp3","fn":"مولانا حسین احمد صاحب.mp3","sz":"15634599"},{"id":"136","c":"20260205_20260205_1013","t":"مولانا رفیع اللہ شاہ صاحب","u":"مولانا رفیع اللہ شاہ صاحب","url":"https://archive.org/download/20260205_20260205_1013/%D9%85%D9%88%D9%84%D8%A7%D9%86%D8%A7%20%D8%B1%D9%81%DB%8C%D8%B9%20%D8%A7%D9%84%D9%84%DB%81%20%D8%B4%D8%A7%DB%81%20%D8%B5%D8%A7%D8%AD%D8%A8.mp3","fn":"مولانا رفیع اللہ شاہ صاحب.mp3","sz":"11517492"},{"id":"137","c":"20260205_20260205_1013","t":"مولانا عبد الغفار صاحب","u":"مولانا عبد الغفار صاحب","url":"https://archive.org/download/20260205_20260205_1013/%D9%85%D9%88%D9%84%D8%A7%D9%86%D8%A7%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%BA%D9%81%D8%A7%D8%B1%20%D8%B5%D8%A7%D8%AD%D8%A8.mp3","fn":"مولانا عبد الغفار صاحب.mp3","sz":"25846536"},{"id":"138","c":"20260205_20260205_1013","t":"نعت شریف صبر سومرہ وی","u":"نعت شریف صبر سومرہ وی","url":"https://archive.org/download/20260205_20260205_1013/%D9%86%D8%B9%D8%AA%20%D8%B4%D8%B1%DB%8C%D9%81%20%D8%B5%D8%A8%D8%B1%20%D8%B3%D9%88%D9%85%D8%B1%DB%81%20%D9%88%DB%8C.mp3","fn":"نعت شریف صبر سومرہ وی.mp3","sz":"1828780"},{"id":"139","c":"20260205_20260205_1013","t":"نعت","u":"نعت","url":"https://archive.org/download/20260205_20260205_1013/%D9%86%D8%B9%D8%AA.mp3","fn":"نعت.mp3","sz":"5295438"},{"id":"140","c":"20260205_20260205_1013","t":"پہلا شروعات","u":"پہلا شروعات","url":"https://archive.org/download/20260205_20260205_1013/%D9%BE%DB%81%D9%84%D8%A7%20%D8%B4%D8%B1%D9%88%D8%B9%D8%A7%D8%AA.mp3","fn":"پہلا شروعات.mp3","sz":"1163912"},{"id":"141","c":"22-2017_202509","t":"حضرت ابو حازم رضی اللہ تعالی عنہ سلیمان بنِ عبدالملک کو نصیحت","u":"حضرت ابو حازم رضی اللہ تعالی عنہ سلیمان بنِ عبدالملک کو نصیحت","url":"https://archive.org/download/22-2017_202509/%20%D8%AD%D8%B6%D8%B1%D8%AA%20%D8%A7%D8%A8%D9%88%20%D8%AD%D8%A7%D8%B2%D9%85%20%D8%B1%D8%B6%DB%8C%20%D8%A7%D9%84%D9%84%DB%81%20%D8%AA%D8%B9%D8%A7%D9%84%DB%8C%20%D8%B9%D9%86%DB%81%20%D8%B3%D9%84%DB%8C%D9%85%D8%A7%D9%86%20%D8%A8%D9%86%D9%90%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%85%D9%84%DA%A9%20%DA%A9%D9%88%20%D9%86%D8%B5%DB%8C%D8%AD%D8%AA.mp3","fn":" حضرت ابو حازم رضی اللہ تعالی عنہ سلیمان بنِ عبدالملک کو نصیحت.mp3","sz":"8834733"},{"id":"142","c":"22-2017_202509","t":"حسن خیل بیان","u":"حسن خیل بیان","url":"https://archive.org/download/22-2017_202509/%D8%AD%D8%B3%D9%86_%D8%AE%DB%8C%D9%84_%D8%A8%DB%8C%D8%A7%D9%86.mp3","fn":"حسن_خیل_بیان.mp3","sz":"24463980"},{"id":"143","c":"22-2017_202509","t":"دعا سوموار 21 اکتوبر 2024 میرعالمی کلہ","u":"دعا سوموار 21 اکتوبر 2024 میرعالمی کلہ","url":"https://archive.org/download/22-2017_202509/%D8%AF%D8%B9%D8%A7_%D8%B3%D9%88%D9%85%D9%88%D8%A7%D8%B1_21_%D8%A7%DA%A9%D8%AA%D9%88%D8%A8%D8%B1_2024_%D9%85%DB%8C%D8%B1%D8%B9%D8%A7%D9%84%D9%85%DB%8C_%DA%A9%D9%84%DB%81.mp3","fn":"دعا_سوموار_21_اکتوبر_2024_میرعالمی_کلہ.mp3","sz":"10844332"},{"id":"144","c":"22-2017_202509","t":"سوموار 21 اکتوبر 2024 میرالمی کلہ (1)","u":"سوموار 21 اکتوبر 2024 میرالمی کلہ (1)","url":"https://archive.org/download/22-2017_202509/%D8%B3%D9%88%D9%85%D9%88%D8%A7%D8%B1_21_%D8%A7%DA%A9%D8%AA%D9%88%D8%A8%D8%B1_2024_%D9%85%DB%8C%D8%B1%D8%A7%D9%84%D9%85%DB%8C_%DA%A9%D9%84%DB%81_%281%29.mp3","fn":"سوموار_21_اکتوبر_2024_میرالمی_کلہ_(1).mp3","sz":"45863596"},{"id":"145","c":"22-2017_202509","t":"محبت الٰہی سب چیزوں پر غالب","u":"محبت الٰہی سب چیزوں پر غالب","url":"https://archive.org/download/22-2017_202509/%D9%85%D8%AD%D8%A8%D8%AA_%D8%A7%D9%84%D9%B0%DB%81%DB%8C_%D8%B3%D8%A8_%DA%86%DB%8C%D8%B2%D9%88%DA%BA_%D9%BE%D8%B1_%D8%BA%D8%A7%D9%84%D8%A8.mp3","fn":"محبت_الٰہی_سب_چیزوں_پر_غالب.mp3","sz":"27261534"},{"id":"146","c":"22-2017_202509","t":"نکاح 22 جولائی 2017","u":"نکاح 22 جولائی 2017","url":"https://archive.org/download/22-2017_202509/%D9%86%DA%A9%D8%A7%D8%AD_22_%D8%AC%D9%88%D9%84%D8%A7%D8%A6%DB%8C_2017.mp3","fn":"نکاح_22_جولائی_2017.mp3","sz":"32730845"},{"id":"147","c":"22-2017_202509","t":"کلماتِ فاطمہ","u":"کلماتِ فاطمہ","url":"https://archive.org/download/22-2017_202509/%DA%A9%D9%84%D9%85%D8%A7%D8%AA%D9%90_%D9%81%D8%A7%D8%B7%D9%85%DB%81.mp3","fn":"کلماتِ_فاطمہ.mp3","sz":"820269"},{"id":"148","c":"143_20251113","t":"سوره البقره ایت نمبر 143","u":"سوره البقره ایت نمبر 143","url":"https://archive.org/download/143_20251113/%20%D8%B3%D9%88%D8%B1%D9%87%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D9%87%20%D8%A7%DB%8C%D8%AA%20%D9%86%D9%85%D8%A8%D8%B1%20143.mp3","fn":" سوره البقره ایت نمبر 143.mp3","sz":"14547885"},{"id":"149","c":"143_20251113","t":"سورۃ البقرہ آیت نمبر 142-3 (1)","u":"سورۃ البقرہ آیت نمبر 142-3 (1)","url":"https://archive.org/download/143_20251113/%20%D8%B3%D9%88%D8%B1%DB%83%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%DB%81%20%D8%A2%DB%8C%D8%AA%20%D9%86%D9%85%D8%A8%D8%B1%20142-3%20%281%29.mp3","fn":" سورۃ البقرہ آیت نمبر 142-3 (1).mp3","sz":"10638765"},{"id":"150","c":"143_20251113","t":"سورۃ البقرۃ آیت نمبر 142","u":"سورۃ البقرۃ آیت نمبر 142","url":"https://archive.org/download/143_20251113/%20%D8%B3%D9%88%D8%B1%DB%83%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%DB%83%20%D8%A2%DB%8C%D8%AA%20%D9%86%D9%85%D8%A8%D8%B1%20142.mp3","fn":" سورۃ البقرۃ آیت نمبر 142.mp3","sz":"7096749"},{"id":"151","c":"143_20251113","t":"AUD-20250129-WA0011","u":"AUD-20250129-WA0011","url":"https://archive.org/download/143_20251113/AUD-20250129-WA0011.mp3","fn":"AUD-20250129-WA0011.mp3","sz":"6237676"},{"id":"152","c":"143_20251113","t":"AUD-20250129-WA0022","u":"AUD-20250129-WA0022","url":"https://archive.org/download/143_20251113/AUD-20250129-WA0022.mp3","fn":"AUD-20250129-WA0022.mp3","sz":"8725612"},{"id":"153","c":"143_20251113","t":"AUD-20250315-WA0151","u":"AUD-20250315-WA0151","url":"https://archive.org/download/143_20251113/AUD-20250315-WA0151.mp3","fn":"AUD-20250315-WA0151.mp3","sz":"9723446"},{"id":"154","c":"143_20251113","t":"درسِ قرآن حصہ نمبر 36","u":"درسِ قرآن حصہ نمبر 36","url":"https://archive.org/download/143_20251113/%D8%AF%D8%B1%D8%B3%D9%90_%D9%82%D8%B1%D8%A2%D9%86_%D8%AD%D8%B5%DB%81_%D9%86%D9%85%D8%A8%D8%B1_36.mp3","fn":"درسِ_قرآن_حصہ_نمبر_36.mp3","sz":"9425397"},{"id":"155","c":"143_20251113","t":"درسِ قرآن حصہ نمبر 42","u":"درسِ قرآن حصہ نمبر 42","url":"https://archive.org/download/143_20251113/%D8%AF%D8%B1%D8%B3%D9%90_%D9%82%D8%B1%D8%A2%D9%86_%D8%AD%D8%B5%DB%81_%D9%86%D9%85%D8%A8%D8%B1_42.mp3","fn":"درسِ_قرآن_حصہ_نمبر_42.mp3","sz":"6833260"},{"id":"156","c":"143_20251113","t":"درسِ قرآن حصہ نمبر 44","u":"درسِ قرآن حصہ نمبر 44","url":"https://archive.org/download/143_20251113/%D8%AF%D8%B1%D8%B3%D9%90_%D9%82%D8%B1%D8%A2%D9%86_%D8%AD%D8%B5%DB%81_%D9%86%D9%85%D8%A8%D8%B1_44.mp3","fn":"درسِ_قرآن_حصہ_نمبر_44.mp3","sz":"9425411"},{"id":"157","c":"143_20251113","t":"سورۃ البقر ایت نمبر 224 [درس قران مسجد اسلام دین]","u":"سورۃ البقر ایت نمبر 224 [درس قران مسجد اسلام دین]","url":"https://archive.org/download/143_20251113/%D8%B3%D9%88%D8%B1%DB%83%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%20%D8%A7%DB%8C%D8%AA%20%D9%86%D9%85%D8%A8%D8%B1%20224%20%5B%D8%AF%D8%B1%D8%B3%20%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%5D.mp3","fn":"سورۃ البقر ایت نمبر 224 [درس قران مسجد اسلام دین].mp3","sz":"5459611"},{"id":"158","c":"143_20251113","t":"سورۃ البقرہ ایت نمبر 222 بروز بدھ 16 ستمبر 2026 [ درس قران مسجد اسلام دین]","u":"سورۃ البقرہ ایت نمبر 222 بروز بدھ 16 ستمبر 2026 [ درس قران مسجد اسلام دین]","url":"https://archive.org/download/143_20251113/%D8%B3%D9%88%D8%B1%DB%83%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%DB%81%20%D8%A7%DB%8C%D8%AA%20%D9%86%D9%85%D8%A8%D8%B1%20222%20%D8%A8%D8%B1%D9%88%D8%B2%20%D8%A8%D8%AF%DA%BE%2016%20%D8%B3%D8%AA%D9%85%D8%A8%D8%B1%202026%20%5B%20%D8%AF%D8%B1%D8%B3%20%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%5D.mp3","fn":"سورۃ البقرہ ایت نمبر 222 بروز بدھ 16 ستمبر 2026 [ درس قران مسجد اسلام دین].mp3","sz":"13516755"},{"id":"159","c":"143_20251113","t":"سورۃ البقرہ ایت نمبر 223 [درس قران مسجد اسلام دین]","u":"سورۃ البقرہ ایت نمبر 223 [درس قران مسجد اسلام دین]","url":"https://archive.org/download/143_20251113/%D8%B3%D9%88%D8%B1%DB%83%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%DB%81%20%D8%A7%DB%8C%D8%AA%20%D9%86%D9%85%D8%A8%D8%B1%20223%20%5B%D8%AF%D8%B1%D8%B3%20%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%5D.mp3","fn":"سورۃ البقرہ ایت نمبر 223 [درس قران مسجد اسلام دین].mp3","sz":"4963468"},{"id":"160","c":"143_20251113","t":"سورۃ البقرہ ایت نمبر 226 [درس قران مسجد اسلام دین]","u":"سورۃ البقرہ ایت نمبر 226 [درس قران مسجد اسلام دین]","url":"https://archive.org/download/143_20251113/%D8%B3%D9%88%D8%B1%DB%83%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%DB%81%20%D8%A7%DB%8C%D8%AA%20%D9%86%D9%85%D8%A8%D8%B1%20226%20%5B%D8%AF%D8%B1%D8%B3%20%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%5D.mp3","fn":"سورۃ البقرہ ایت نمبر 226 [درس قران مسجد اسلام دین].mp3","sz":"6831296"},{"id":"161","c":"143_20251113","t":"سورۃ البقرہ ایت نمبر 227 [درس قران مسجد اسلام دین]","u":"سورۃ البقرہ ایت نمبر 227 [درس قران مسجد اسلام دین]","url":"https://archive.org/download/143_20251113/%D8%B3%D9%88%D8%B1%DB%83%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%DB%81%20%D8%A7%DB%8C%D8%AA%20%D9%86%D9%85%D8%A8%D8%B1%20227%20%5B%D8%AF%D8%B1%D8%B3%20%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%5D.mp3","fn":"سورۃ البقرہ ایت نمبر 227 [درس قران مسجد اسلام دین].mp3","sz":"9054838"},{"id":"162","c":"143_20251113","t":"سورۃ البقرہ. ایت نمبر 225 [درس قران مسجد اسلام دین]","u":"سورۃ البقرہ. ایت نمبر 225 [درس قران مسجد اسلام دین]","url":"https://archive.org/download/143_20251113/%D8%B3%D9%88%D8%B1%DB%83%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%DB%81.%20%D8%A7%DB%8C%D8%AA%20%D9%86%D9%85%D8%A8%D8%B1%20225%20%5B%D8%AF%D8%B1%D8%B3%20%D9%82%D8%B1%D8%A7%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%5D.mp3","fn":"سورۃ البقرہ. ایت نمبر 225 [درس قران مسجد اسلام دین].mp3","sz":"6964674"},{"id":"163","c":"20251018_20251018_0949","t":"[مسجد اسلام دین ](اپنے من میں ڈوب کر پاجس سوراغ زندگی)مناجات","u":"[مسجد اسلام دین ](اپنے من میں ڈوب کر پاجس سوراغ زندگی)مناجات","url":"https://archive.org/download/20251018_20251018_0949/%20%5B%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%20%5D%28%D8%A7%D9%BE%D9%86%DB%92%20%D9%85%D9%86%20%D9%85%DB%8C%DA%BA%20%DA%88%D9%88%D8%A8%20%DA%A9%D8%B1%20%D9%BE%D8%A7%D8%AC%D8%B3%20%D8%B3%D9%88%D8%B1%D8%A7%D8%BA%20%D8%B2%D9%86%D8%AF%DA%AF%DB%8C%29%D9%85%D9%86%D8%A7%D8%AC%D8%A7%D8%AA.mp3","fn":" [مسجد اسلام دین ](اپنے من میں ڈوب کر پاجس سوراغ زندگی)مناجات.mp3","sz":"1571500"},{"id":"164","c":"20251018_20251018_0949","t":"[مسجد اسلام دین ]مناجات ( کریم کرام کر کہ بڑے عذاب میں ہوں )","u":"[مسجد اسلام دین ]مناجات ( کریم کرام کر کہ بڑے عذاب میں ہوں )","url":"https://archive.org/download/20251018_20251018_0949/%20%5B%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%20%5D%D9%85%D9%86%D8%A7%D8%AC%D8%A7%D8%AA%20%28%20%DA%A9%D8%B1%DB%8C%D9%85%20%DA%A9%D8%B1%D8%A7%D9%85%20%DA%A9%D8%B1%20%DA%A9%DB%81%20%D8%A8%DA%91%DB%92%20%D8%B9%D8%B0%D8%A7%D8%A8%20%D9%85%DB%8C%DA%BA%20%DB%81%D9%88%DA%BA%20%29.mp3","fn":" [مسجد اسلام دین ]مناجات ( کریم کرام کر کہ بڑے عذاب میں ہوں ).mp3","sz":"566188"},{"id":"165","c":"20251018_20251018_0949","t":"20251023  (تلاوت) پانک زائی  بائست خیل بنوں","u":"20251023  (تلاوت) پانک زائی  بائست خیل بنوں","url":"https://archive.org/download/20251018_20251018_0949/20251023_%20%28%D8%AA%D9%84%D8%A7%D9%88%D8%AA%29%20%D9%BE%D8%A7%D9%86%DA%A9%20%D8%B2%D8%A7%D8%A6%DB%8C%20%20%D8%A8%D8%A7%D8%A6%D8%B3%D8%AA%20%D8%AE%DB%8C%D9%84%20%D8%A8%D9%86%D9%88%DA%BA%20%20.mp3","fn":"20251023_ (تلاوت) پانک زائی  بائست خیل بنوں  .mp3","sz":"1034284"},{"id":"166","c":"20251018_20251018_0949","t":"Der Khog D Leke sath Lakkha Gabin  De Sata Naseer Marwat New Nett(MP3 160K)","u":"Der Khog D Leke sath Lakkha Gabin  De Sata Naseer Marwat New Nett(MP3 160K)","url":"https://archive.org/download/20251018_20251018_0949/Der_Khog_D_Leke_sath_Lakkha_Gabin__De_Sata_Naseer_Marwat_New_Nett%28MP3_160K%29_.mp3","fn":"Der_Khog_D_Leke_sath_Lakkha_Gabin__De_Sata_Naseer_Marwat_New_Nett(MP3_160K)_.mp3","sz":"4969709"},{"id":"167","c":"20251018_20251018_0949","t":"Hafez UL Qari Zahir Ullah SB  Telawat.(مسجد اسلام دین)","u":"Hafez UL Qari Zahir Ullah SB  Telawat.(مسجد اسلام دین)","url":"https://archive.org/download/20251018_20251018_0949/Hafez_UL_Qari_Zahir_Ullah_SB__Telawat.%28%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D8%B3%D9%84%D8%A7%D9%85_%D8%AF%DB%8C%D9%86%29.mp3","fn":"Hafez_UL_Qari_Zahir_Ullah_SB__Telawat.(مسجد_اسلام_دین).mp3","sz":"2042556"},{"id":"168","c":"20251018_20251018_0949","t":"مجھے خدایا معاف کر دے","u":"مجھے خدایا معاف کر دے","url":"https://archive.org/download/20251018_20251018_0949/_%D9%85%D8%AC%DA%BE%DB%92_%D8%AE%D8%AF%D8%A7%DB%8C%D8%A7_%D9%85%D8%B9%D8%A7%D9%81_%DA%A9%D8%B1_%D8%AF%DB%92_.mp3","fn":"_مجھے_خدایا_معاف_کر_دے_.mp3","sz":"5857581"},{"id":"169","c":"20251018_20251018_0949","t":"میں گناہ گار ہوں نعت (1)","u":"میں گناہ گار ہوں نعت (1)","url":"https://archive.org/download/20251018_20251018_0949/_%D9%85%DB%8C%DA%BA_%DA%AF%D9%86%D8%A7%DB%81_%DA%AF%D8%A7%D8%B1_%DB%81%D9%88%DA%BA_%D9%86%D8%B9%D8%AA_%281%29.mp3","fn":"_میں_گناہ_گار_ہوں_نعت_(1).mp3","sz":"3614253"},{"id":"170","c":"20251018_20251018_0949","t":"baba  (1)","u":"baba  (1)","url":"https://archive.org/download/20251018_20251018_0949/baba__%281%29.mp3","fn":"baba__(1).mp3","sz":"9398123"},{"id":"171","c":"20251018_20251018_0949","t":"الشیخ پیر محمد جمشید صاحب نقشبندی نظم","u":"الشیخ پیر محمد جمشید صاحب نقشبندی نظم","url":"https://archive.org/download/20251018_20251018_0949/%D8%A7%D9%84%D8%B4%DB%8C%D8%AE%20%D9%BE%DB%8C%D8%B1%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%AC%D9%85%D8%B4%DB%8C%D8%AF%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%DB%8C%20%D9%86%D8%B8%D9%85.mp3","fn":"الشیخ پیر محمد جمشید صاحب نقشبندی نظم.mp3","sz":"6757735"},{"id":"172","c":"20251018_20251018_0949","t":"اللّٰہ وہ دل دے جو تیرے عشق کا گھر ہو","u":"اللّٰہ وہ دل دے جو تیرے عشق کا گھر ہو","url":"https://archive.org/download/20251018_20251018_0949/%D8%A7%D9%84%D9%84%D9%91%D9%B0%DB%81_%D9%88%DB%81_%D8%AF%D9%84_%D8%AF%DB%92_%D8%AC%D9%88_%D8%AA%DB%8C%D8%B1%DB%92_%D8%B9%D8%B4%D9%82_%DA%A9%D8%A7_%DA%AF%DA%BE%D8%B1_%DB%81%D9%88.mp3","fn":"اللّٰہ_وہ_دل_دے_جو_تیرے_عشق_کا_گھر_ہو.mp3","sz":"786472"},{"id":"173","c":"20251018_20251018_0949","t":"قاری فرمان اللہ صاحب تلاوت","u":"قاری فرمان اللہ صاحب تلاوت","url":"https://archive.org/download/20251018_20251018_0949/%D9%82%D8%A7%D8%B1%DB%8C_%D9%81%D8%B1%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D9%84%DB%81_%D8%B5%D8%A7%D8%AD%D8%A8_%D8%AA%D9%84%D8%A7%D9%88%D8%AA.mp3","fn":"قاری_فرمان_اللہ_صاحب_تلاوت.mp3","sz":"3602101"},{"id":"174","c":"20251018_20251018_0949","t":"معاف مے کڑے اللہ توبہ توبہ مے دا (1)","u":"معاف مے کڑے اللہ توبہ توبہ مے دا (1)","url":"https://archive.org/download/20251018_20251018_0949/%D9%85%D8%B9%D8%A7%D9%81_%D9%85%DB%92_%DA%A9%DA%91%DB%92_%D8%A7%D9%84%D9%84%DB%81_%D8%AA%D9%88%D8%A8%DB%81_%D8%AA%D9%88%D8%A8%DB%81_%D9%85%DB%92_%D8%AF%D8%A7_%281%29.mp3","fn":"معاف_مے_کڑے_اللہ_توبہ_توبہ_مے_دا_(1).mp3","sz":"3829106"},{"id":"175","c":"20251018_20251018_0949","t":"مناجات بے زبان ۔۔۔۔۔[مناجات مسجد اسلام دین نہر غوڑہ میراخیل]","u":"مناجات بے زبان ۔۔۔۔۔[مناجات مسجد اسلام دین نہر غوڑہ میراخیل]","url":"https://archive.org/download/20251018_20251018_0949/%D9%85%D9%86%D8%A7%D8%AC%D8%A7%D8%AA%20%D8%A8%DB%92%20%D8%B2%D8%A8%D8%A7%D9%86%20%DB%94%DB%94%DB%94%DB%94%DB%94%5B%D9%85%D9%86%D8%A7%D8%AC%D8%A7%D8%AA%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%20%D9%86%DB%81%D8%B1%20%D8%BA%D9%88%DA%91%DB%81%20%D9%85%DB%8C%D8%B1%D8%A7%D8%AE%DB%8C%D9%84%5D.mp3","fn":"مناجات بے زبان ۔۔۔۔۔[مناجات مسجد اسلام دین نہر غوڑہ میراخیل].mp3","sz":"1256236"},{"id":"176","c":"20251018_20251018_0949","t":"نعت شریف (مدرسہ و خانقاہ دارالفلاح ملک آڈہ میراخیل بنوں)","u":"نعت شریف (مدرسہ و خانقاہ دارالفلاح ملک آڈہ میراخیل بنوں)","url":"https://archive.org/download/20251018_20251018_0949/%D9%86%D8%B9%D8%AA_%D8%B4%D8%B1%DB%8C%D9%81_%28%D9%85%D8%AF%D8%B1%D8%B3%DB%81_%D9%88_%D8%AE%D8%A7%D9%86%D9%82%D8%A7%DB%81_%D8%AF%D8%A7%D8%B1%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD_%D9%85%D9%84%DA%A9_%D8%A2%DA%88%DB%81_%D9%85%DB%8C%D8%B1%D8%A7%D8%AE%DB%8C%D9%84_%D8%A8%D9%86%D9%88%DA%BA%29.mp3","fn":"نعت_شریف_(مدرسہ_و_خانقاہ_دارالفلاح_ملک_آڈہ_میراخیل_بنوں).mp3","sz":"9767853"},{"id":"177","c":"20251018_20251018_0949","t":"نور نسبت کے حصول کے آسان اور بنیادی اصول[نورنسبت کےحصول]","u":"نور نسبت کے حصول کے آسان اور بنیادی اصول[نورنسبت کےحصول]","url":"https://archive.org/download/20251018_20251018_0949/%D9%86%D9%88%D8%B1%20%D9%86%D8%B3%D8%A8%D8%AA%20%DA%A9%DB%92%20%D8%AD%D8%B5%D9%88%D9%84%20%DA%A9%DB%92%20%D8%A2%D8%B3%D8%A7%D9%86%20%D8%A7%D9%88%D8%B1%20%D8%A8%D9%86%DB%8C%D8%A7%D8%AF%DB%8C%20%D8%A7%D8%B5%D9%88%D9%84%5B%D9%86%D9%88%D8%B1%D9%86%D8%B3%D8%A8%D8%AA%20%DA%A9%DB%92%D8%AD%D8%B5%D9%88%D9%84%5D%20.mp3","fn":"نور نسبت کے حصول کے آسان اور بنیادی اصول[نورنسبت کےحصول] .mp3","sz":"1244117"},{"id":"178","c":"20251018_20251018_0949","t":"کسی اہل دل کی صحبت جو ملی کسی کو آ ختر (1)","u":"کسی اہل دل کی صحبت جو ملی کسی کو آ ختر (1)","url":"https://archive.org/download/20251018_20251018_0949/%DA%A9%D8%B3%DB%8C_%D8%A7%DB%81%D9%84_%D8%AF%D9%84_%DA%A9%DB%8C_%D8%B5%D8%AD%D8%A8%D8%AA_%D8%AC%D9%88_%D9%85%D9%84%DB%8C_%DA%A9%D8%B3%DB%8C_%DA%A9%D9%88_%D8%A2_%D8%AE%D8%AA%D8%B1_%281%29.mp3","fn":"کسی_اہل_دل_کی_صحبت_جو_ملی_کسی_کو_آ_ختر_(1).mp3","sz":"12832704"},{"id":"179","c":"2_20250901","t":"2025.09.24  حافظ عبد الغفار صاحب وامیر آئمہ مساجد بنوں","u":"2025.09.24  حافظ عبد الغفار صاحب وامیر آئمہ مساجد بنوں","url":"https://archive.org/download/2_20250901/2025.09.24_%20%D8%AD%D8%A7%D9%81%D8%B8%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%BA%D9%81%D8%A7%D8%B1%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D9%88%D8%A7%D9%85%DB%8C%D8%B1%20%D8%A2%D8%A6%D9%85%DB%81%20%D9%85%D8%B3%D8%A7%D8%AC%D8%AF%20%D8%A8%D9%86%D9%88%DA%BA%20.mp3","fn":"2025.09.24_ حافظ عبد الغفار صاحب وامیر آئمہ مساجد بنوں .mp3","sz":"18524459"},{"id":"180","c":"2_20250901","t":"حافظ قاری محمد یوسف صاحب دامت برکاتہم [درس قران افتتاح مسجد اسلام دین میراخیل بنوں]","u":"حافظ قاری محمد یوسف صاحب دامت برکاتہم [درس قران افتتاح مسجد اسلام دین میراخیل بنوں]","url":"https://archive.org/download/2_20250901/%D8%AD%D8%A7%D9%81%D8%B8%20%D9%82%D8%A7%D8%B1%DB%8C%20%D9%85%D8%AD%D9%85%D8%AF%20%DB%8C%D9%88%D8%B3%D9%81%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D8%AF%D8%A7%D9%85%D8%AA%20%D8%A8%D8%B1%DA%A9%D8%A7%D8%AA%DB%81%D9%85%20%5B%D8%AF%D8%B1%D8%B3%20%D9%82%D8%B1%D8%A7%D9%86%20%D8%A7%D9%81%D8%AA%D8%AA%D8%A7%D8%AD%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%AF%DB%8C%D9%86%20%D9%85%DB%8C%D8%B1%D8%A7%D8%AE%DB%8C%D9%84%20%D8%A8%D9%86%D9%88%DA%BA%5D.mp3","fn":"حافظ قاری محمد یوسف صاحب دامت برکاتہم [درس قران افتتاح مسجد اسلام دین میراخیل بنوں].mp3","sz":"45913132"},{"id":"181","c":"2_20250901","t":"حافظ سلیمان صاحب شبِ اصلاحی 10 اکتوبر 2024","u":"حافظ سلیمان صاحب شبِ اصلاحی 10 اکتوبر 2024","url":"https://archive.org/download/2_20250901/%D8%AD%D8%A7%D9%81%D8%B8_%D8%B3%D9%84%DB%8C%D9%85%D8%A7%D9%86_%D8%B5%D8%A7%D8%AD%D8%A8_%D8%B4%D8%A8%D9%90_%D8%A7%D8%B5%D9%84%D8%A7%D8%AD%DB%8C_10_%D8%A7%DA%A9%D8%AA%D9%88%D8%A8%D8%B1_2024.mp3","fn":"حافظ_سلیمان_صاحب_شبِ_اصلاحی_10_اکتوبر_2024.mp3","sz":"65341869"},{"id":"182","c":"2_20250901","t":"حضرت قاری محمد اکرم صاحب دامت برکاتہم العالیہ","u":"حضرت قاری محمد اکرم صاحب دامت برکاتہم العالیہ","url":"https://archive.org/download/2_20250901/%D8%AD%D8%B6%D8%B1%D8%AA%20%D9%82%D8%A7%D8%B1%DB%8C%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%DA%A9%D8%B1%D9%85%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D8%AF%D8%A7%D9%85%D8%AA%20%D8%A8%D8%B1%DA%A9%D8%A7%D8%AA%DB%81%D9%85%20%D8%A7%D9%84%D8%B9%D8%A7%D9%84%DB%8C%DB%81%20.mp3","fn":"حضرت قاری محمد اکرم صاحب دامت برکاتہم العالیہ .mp3","sz":"35620203"},{"id":"183","c":"2_20250901","t":"حضرت مولانا حافظ منہاج الدین صاحب نقشبندی مجددی دامت برکاتہم العالیہ","u":"حضرت مولانا حافظ منہاج الدین صاحب نقشبندی مجددی دامت برکاتہم العالیہ","url":"https://archive.org/download/2_20250901/%D8%AD%D8%B6%D8%B1%D8%AA_%D9%85%D9%88%D9%84%D8%A7%D9%86%D8%A7_%D8%AD%D8%A7%D9%81%D8%B8_%D9%85%D9%86%DB%81%D8%A7%D8%AC_%D8%A7%D9%84%D8%AF%DB%8C%D9%86_%D8%B5%D8%A7%D8%AD%D8%A8_%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%DB%8C_%D9%85%D8%AC%D8%AF%D8%AF%DB%8C_%D8%AF%D8%A7%D9%85%D8%AA_%D8%A8%D8%B1%DA%A9%D8%A7%D8%AA%DB%81%D9%85_%D8%A7%D9%84%D8%B9%D8%A7%D9%84%DB%8C%DB%81.mp3","fn":"حضرت_مولانا_حافظ_منہاج_الدین_صاحب_نقشبندی_مجددی_دامت_برکاتہم_العالیہ.mp3","sz":"13228077"},{"id":"184","c":"2_20250901","t":"شیخ محمد ادریس صاحب","u":"شیخ محمد ادریس صاحب","url":"https://archive.org/download/2_20250901/%D8%B4%DB%8C%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D8%AF%D8%B1%DB%8C%D8%B3%20%D8%B5%D8%A7%D8%AD%D8%A8.mp3","fn":"شیخ محمد ادریس صاحب.mp3","sz":"9820446"},{"id":"185","c":"2_20250901","t":"مولانا حسین احمد صاحب نقشبندی مجددی","u":"مولانا حسین احمد صاحب نقشبندی مجددی","url":"https://archive.org/download/2_20250901/%D9%85%D9%88%D9%84%D8%A7%D9%86%D8%A7_%D8%AD%D8%B3%DB%8C%D9%86_%D8%A7%D8%AD%D9%85%D8%AF_%D8%B5%D8%A7%D8%AD%D8%A8_%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%DB%8C_%D9%85%D8%AC%D8%AF%D8%AF%DB%8C_.mp3","fn":"مولانا_حسین_احمد_صاحب_نقشبندی_مجددی_.mp3","sz":"42174765"}];
+    var BOOKS = [];
+    var POSTERS = [];
+    var BANNU = [{"id":1,"u":"جنوری","e":"January","days":[{"day":1,"seharEnd":"5:47","fajr":"5:52","sunrise":"7:20","ishraq":"7:32","dhuhr":"12:20","asrShafi":"3:04","asrHanafi":"3:44","maghrib":"5:26","isha":"6:50"},{"day":2,"seharEnd":"5:47","fajr":"5:52","sunrise":"7:20","ishraq":"7:32","dhuhr":"12:21","asrShafi":"3:04","asrHanafi":"3:45","maghrib":"5:26","isha":"6:51"},{"day":3,"seharEnd":"5:47","fajr":"5:52","sunrise":"7:20","ishraq":"7:32","dhuhr":"12:21","asrShafi":"3:05","asrHanafi":"3:46","maghrib":"5:27","isha":"6:51"},{"day":4,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:21","ishraq":"7:33","dhuhr":"12:22","asrShafi":"3:06","asrHanafi":"3:47","maghrib":"5:28","isha":"6:52"},{"day":5,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:21","ishraq":"7:33","dhuhr":"12:22","asrShafi":"3:07","asrHanafi":"3:47","maghrib":"5:29","isha":"6:53"},{"day":6,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:21","ishraq":"7:33","dhuhr":"12:23","asrShafi":"3:07","asrHanafi":"3:48","maghrib":"5:29","isha":"6:54"},{"day":7,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:21","ishraq":"7:33","dhuhr":"12:23","asrShafi":"3:08","asrHanafi":"3:49","maghrib":"5:30","isha":"6:54"},{"day":8,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:21","ishraq":"7:33","dhuhr":"12:24","asrShafi":"3:09","asrHanafi":"3:50","maghrib":"5:31","isha":"6:55"},{"day":9,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:21","ishraq":"7:33","dhuhr":"12:24","asrShafi":"3:10","asrHanafi":"3:51","maghrib":"5:32","isha":"6:56"},{"day":10,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:21","ishraq":"7:33","dhuhr":"12:24","asrShafi":"3:10","asrHanafi":"3:52","maghrib":"5:33","isha":"6:57"},{"day":11,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:21","ishraq":"7:33","dhuhr":"12:25","asrShafi":"3:11","asrHanafi":"3:52","maghrib":"5:34","isha":"6:57"},{"day":12,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:21","ishraq":"7:32","dhuhr":"12:25","asrShafi":"3:12","asrHanafi":"3:53","maghrib":"5:35","isha":"6:58"},{"day":13,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:20","ishraq":"7:32","dhuhr":"12:26","asrShafi":"3:13","asrHanafi":"3:54","maghrib":"5:36","isha":"6:59"},{"day":14,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:20","ishraq":"7:32","dhuhr":"12:26","asrShafi":"3:14","asrHanafi":"3:55","maghrib":"5:36","isha":"7:00"},{"day":15,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:20","ishraq":"7:32","dhuhr":"12:26","asrShafi":"3:14","asrHanafi":"3:56","maghrib":"5:37","isha":"7:00"},{"day":16,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:20","ishraq":"7:32","dhuhr":"12:27","asrShafi":"3:15","asrHanafi":"3:57","maghrib":"5:38","isha":"7:01"},{"day":17,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:20","ishraq":"7:31","dhuhr":"12:27","asrShafi":"3:16","asrHanafi":"3:58","maghrib":"5:39","isha":"7:02"},{"day":18,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:19","ishraq":"7:31","dhuhr":"12:27","asrShafi":"3:17","asrHanafi":"3:59","maghrib":"5:40","isha":"7:03"},{"day":19,"seharEnd":"5:48","fajr":"5:53","sunrise":"7:19","ishraq":"7:31","dhuhr":"12:28","asrShafi":"3:18","asrHanafi":"4:00","maghrib":"5:41","isha":"7:04"},{"day":20,"seharEnd":"5:47","fajr":"5:52","sunrise":"7:19","ishraq":"7:30","dhuhr":"12:28","asrShafi":"3:19","asrHanafi":"4:01","maghrib":"5:42","isha":"7:04"},{"day":21,"seharEnd":"5:47","fajr":"5:52","sunrise":"7:18","ishraq":"7:30","dhuhr":"12:28","asrShafi":"3:19","asrHanafi":"4:02","maghrib":"5:43","isha":"7:05"},{"day":22,"seharEnd":"5:47","fajr":"5:52","sunrise":"7:18","ishraq":"7:30","dhuhr":"12:29","asrShafi":"3:20","asrHanafi":"4:02","maghrib":"5:44","isha":"7:06"},{"day":23,"seharEnd":"5:47","fajr":"5:52","sunrise":"7:18","ishraq":"7:29","dhuhr":"12:29","asrShafi":"3:21","asrHanafi":"4:03","maghrib":"5:45","isha":"7:07"},{"day":24,"seharEnd":"5:46","fajr":"5:51","sunrise":"7:17","ishraq":"7:29","dhuhr":"12:29","asrShafi":"3:22","asrHanafi":"4:04","maghrib":"5:46","isha":"7:08"},{"day":25,"seharEnd":"5:46","fajr":"5:51","sunrise":"7:17","ishraq":"7:28","dhuhr":"12:29","asrShafi":"3:24","asrHanafi":"4:05","maghrib":"5:47","isha":"7:09"},{"day":26,"seharEnd":"5:46","fajr":"5:51","sunrise":"7:16","ishraq":"7:28","dhuhr":"12:30","asrShafi":"3:24","asrHanafi":"4:06","maghrib":"5:48","isha":"7:09"},{"day":27,"seharEnd":"5:45","fajr":"5:50","sunrise":"7:16","ishraq":"7:27","dhuhr":"12:30","asrShafi":"3:24","asrHanafi":"4:07","maghrib":"5:49","isha":"7:10"},{"day":28,"seharEnd":"5:45","fajr":"5:50","sunrise":"7:15","ishraq":"7:27","dhuhr":"12:30","asrShafi":"3:25","asrHanafi":"4:08","maghrib":"5:49","isha":"7:10"},{"day":29,"seharEnd":"5:44","fajr":"5:49","sunrise":"7:15","ishraq":"7:26","dhuhr":"12:30","asrShafi":"3:26","asrHanafi":"4:09","maghrib":"5:50","isha":"7:12"},{"day":30,"seharEnd":"5:44","fajr":"5:49","sunrise":"7:14","ishraq":"7:25","dhuhr":"12:30","asrShafi":"3:27","asrHanafi":"4:10","maghrib":"5:51","isha":"7:13"},{"day":31,"seharEnd":"5:44","fajr":"5:48","sunrise":"7:13","ishraq":"7:25","dhuhr":"12:30","asrShafi":"3:28","asrHanafi":"4:11","maghrib":"5:52","isha":"7:13"}]},{"id":2,"u":"فروری","e":"February","days":[{"day":1,"seharEnd":"5:43","fajr":"5:48","sunrise":"7:13","ishraq":"7:24","dhuhr":"12:31","asrShafi":"3:28","asrHanafi":"4:12","maghrib":"5:53","isha":"7:14"},{"day":2,"seharEnd":"5:42","fajr":"5:47","sunrise":"7:12","ishraq":"7:23","dhuhr":"12:31","asrShafi":"3:29","asrHanafi":"4:13","maghrib":"5:54","isha":"7:15"},{"day":3,"seharEnd":"5:42","fajr":"5:47","sunrise":"7:11","ishraq":"7:23","dhuhr":"12:31","asrShafi":"3:30","asrHanafi":"4:14","maghrib":"5:55","isha":"7:16"},{"day":4,"seharEnd":"5:41","fajr":"5:46","sunrise":"7:10","ishraq":"7:22","dhuhr":"12:31","asrShafi":"3:31","asrHanafi":"4:15","maghrib":"5:56","isha":"7:17"},{"day":5,"seharEnd":"5:41","fajr":"5:46","sunrise":"7:10","ishraq":"7:21","dhuhr":"12:31","asrShafi":"3:31","asrHanafi":"4:15","maghrib":"5:57","isha":"7:18"},{"day":6,"seharEnd":"5:40","fajr":"5:45","sunrise":"7:09","ishraq":"7:20","dhuhr":"12:31","asrShafi":"3:32","asrHanafi":"4:16","maghrib":"5:58","isha":"7:18"},{"day":7,"seharEnd":"5:39","fajr":"5:44","sunrise":"7:08","ishraq":"7:19","dhuhr":"12:31","asrShafi":"3:33","asrHanafi":"4:17","maghrib":"5:59","isha":"7:19"},{"day":8,"seharEnd":"5:38","fajr":"5:43","sunrise":"7:07","ishraq":"7:18","dhuhr":"12:31","asrShafi":"3:34","asrHanafi":"4:18","maghrib":"6:00","isha":"7:20"},{"day":9,"seharEnd":"5:38","fajr":"5:43","sunrise":"7:06","ishraq":"7:18","dhuhr":"12:31","asrShafi":"3:34","asrHanafi":"4:19","maghrib":"6:01","isha":"7:21"},{"day":10,"seharEnd":"5:37","fajr":"5:42","sunrise":"7:06","ishraq":"7:17","dhuhr":"12:31","asrShafi":"3:35","asrHanafi":"4:20","maghrib":"6:02","isha":"7:22"},{"day":11,"seharEnd":"5:36","fajr":"5:41","sunrise":"7:05","ishraq":"7:16","dhuhr":"12:31","asrShafi":"3:36","asrHanafi":"4:21","maghrib":"6:03","isha":"7:22"},{"day":12,"seharEnd":"5:35","fajr":"5:40","sunrise":"7:04","ishraq":"7:15","dhuhr":"12:31","asrShafi":"3:36","asrHanafi":"4:22","maghrib":"6:03","isha":"7:23"},{"day":13,"seharEnd":"5:35","fajr":"5:40","sunrise":"7:03","ishraq":"7:14","dhuhr":"12:31","asrShafi":"3:37","asrHanafi":"4:22","maghrib":"6:04","isha":"7:24"},{"day":14,"seharEnd":"5:34","fajr":"5:39","sunrise":"7:02","ishraq":"7:13","dhuhr":"12:31","asrShafi":"3:38","asrHanafi":"4:23","maghrib":"6:05","isha":"7:25"},{"day":15,"seharEnd":"5:33","fajr":"5:38","sunrise":"7:01","ishraq":"7:12","dhuhr":"12:31","asrShafi":"3:38","asrHanafi":"4:24","maghrib":"6:06","isha":"7:26"},{"day":16,"seharEnd":"5:32","fajr":"5:37","sunrise":"7:00","ishraq":"7:11","dhuhr":"12:31","asrShafi":"3:39","asrHanafi":"4:25","maghrib":"6:07","isha":"7:26"},{"day":17,"seharEnd":"5:31","fajr":"5:36","sunrise":"6:59","ishraq":"7:10","dhuhr":"12:31","asrShafi":"3:40","asrHanafi":"4:26","maghrib":"6:08","isha":"7:27"},{"day":18,"seharEnd":"5:30","fajr":"5:35","sunrise":"6:58","ishraq":"7:09","dhuhr":"12:31","asrShafi":"3:40","asrHanafi":"4:27","maghrib":"6:09","isha":"7:28"},{"day":19,"seharEnd":"5:29","fajr":"5:34","sunrise":"6:57","ishraq":"7:08","dhuhr":"12:31","asrShafi":"3:41","asrHanafi":"4:27","maghrib":"6:10","isha":"7:29"},{"day":20,"seharEnd":"5:28","fajr":"5:33","sunrise":"6:56","ishraq":"7:07","dhuhr":"12:31","asrShafi":"3:41","asrHanafi":"4:28","maghrib":"6:10","isha":"7:30"},{"day":21,"seharEnd":"5:27","fajr":"5:32","sunrise":"6:55","ishraq":"7:06","dhuhr":"12:31","asrShafi":"3:42","asrHanafi":"4:29","maghrib":"6:11","isha":"7:30"},{"day":22,"seharEnd":"5:26","fajr":"5:31","sunrise":"6:54","ishraq":"7:04","dhuhr":"12:31","asrShafi":"3:43","asrHanafi":"4:30","maghrib":"6:12","isha":"7:31"},{"day":23,"seharEnd":"5:25","fajr":"5:30","sunrise":"6:52","ishraq":"7:03","dhuhr":"12:30","asrShafi":"3:43","asrHanafi":"4:30","maghrib":"6:13","isha":"7:32"},{"day":24,"seharEnd":"5:24","fajr":"5:29","sunrise":"6:51","ishraq":"7:02","dhuhr":"12:30","asrShafi":"3:44","asrHanafi":"4:31","maghrib":"6:14","isha":"7:33"},{"day":25,"seharEnd":"5:23","fajr":"5:28","sunrise":"6:50","ishraq":"7:01","dhuhr":"12:30","asrShafi":"3:44","asrHanafi":"4:32","maghrib":"6:15","isha":"7:33"},{"day":26,"seharEnd":"5:22","fajr":"5:27","sunrise":"6:49","ishraq":"7:00","dhuhr":"12:30","asrShafi":"3:45","asrHanafi":"4:33","maghrib":"6:15","isha":"7:34"},{"day":27,"seharEnd":"5:21","fajr":"5:26","sunrise":"6:48","ishraq":"6:59","dhuhr":"12:30","asrShafi":"3:45","asrHanafi":"4:33","maghrib":"6:16","isha":"7:35"},{"day":28,"seharEnd":"5:20","fajr":"5:25","sunrise":"6:47","ishraq":"6:58","dhuhr":"12:30","asrShafi":"3:46","asrHanafi":"4:34","maghrib":"6:17","isha":"7:36"},{"day":29,"seharEnd":"5:18","fajr":"5:23","sunrise":"6:46","ishraq":"6:56","dhuhr":"12:30","asrShafi":"3:46","asrHanafi":"4:35","maghrib":"6:18","isha":"7:37"}]},{"id":3,"u":"مارچ","e":"March","days":[{"day":1,"seharEnd":"5:17","fajr":"5:22","sunrise":"6:44","ishraq":"6:56","dhuhr":"12:29","asrShafi":"3:47","asrHanafi":"4:35","maghrib":"6:18","isha":"7:37"},{"day":2,"seharEnd":"5:16","fajr":"5:21","sunrise":"6:43","ishraq":"6:55","dhuhr":"12:29","asrShafi":"3:47","asrHanafi":"4:36","maghrib":"6:19","isha":"7:38"},{"day":3,"seharEnd":"5:15","fajr":"5:20","sunrise":"6:42","ishraq":"6:54","dhuhr":"12:29","asrShafi":"3:47","asrHanafi":"4:37","maghrib":"6:20","isha":"7:39"},{"day":4,"seharEnd":"5:14","fajr":"5:19","sunrise":"6:41","ishraq":"6:53","dhuhr":"12:29","asrShafi":"3:48","asrHanafi":"4:37","maghrib":"6:20","isha":"7:40"},{"day":5,"seharEnd":"5:12","fajr":"5:17","sunrise":"6:39","ishraq":"6:51","dhuhr":"12:28","asrShafi":"3:48","asrHanafi":"4:38","maghrib":"6:21","isha":"7:40"},{"day":6,"seharEnd":"5:11","fajr":"5:16","sunrise":"6:38","ishraq":"6:50","dhuhr":"12:28","asrShafi":"3:49","asrHanafi":"4:38","maghrib":"6:22","isha":"7:41"},{"day":7,"seharEnd":"5:10","fajr":"5:15","sunrise":"6:37","ishraq":"6:49","dhuhr":"12:28","asrShafi":"3:49","asrHanafi":"4:39","maghrib":"6:23","isha":"7:42"},{"day":8,"seharEnd":"5:09","fajr":"5:14","sunrise":"6:36","ishraq":"6:48","dhuhr":"12:28","asrShafi":"3:49","asrHanafi":"4:40","maghrib":"6:23","isha":"7:43"},{"day":9,"seharEnd":"5:07","fajr":"5:12","sunrise":"6:34","ishraq":"6:46","dhuhr":"12:27","asrShafi":"3:50","asrHanafi":"4:40","maghrib":"6:24","isha":"7:44"},{"day":10,"seharEnd":"5:06","fajr":"5:11","sunrise":"6:33","ishraq":"6:45","dhuhr":"12:27","asrShafi":"3:50","asrHanafi":"4:41","maghrib":"6:25","isha":"7:44"},{"day":11,"seharEnd":"5:05","fajr":"5:10","sunrise":"6:32","ishraq":"6:44","dhuhr":"12:27","asrShafi":"3:50","asrHanafi":"4:41","maghrib":"6:26","isha":"7:45"},{"day":12,"seharEnd":"5:03","fajr":"5:08","sunrise":"6:31","ishraq":"6:43","dhuhr":"12:27","asrShafi":"3:51","asrHanafi":"4:42","maghrib":"6:27","isha":"7:46"},{"day":13,"seharEnd":"5:02","fajr":"5:07","sunrise":"6:29","ishraq":"6:41","dhuhr":"12:26","asrShafi":"3:51","asrHanafi":"4:43","maghrib":"6:27","isha":"7:47"},{"day":14,"seharEnd":"5:01","fajr":"5:06","sunrise":"6:28","ishraq":"6:40","dhuhr":"12:26","asrShafi":"3:51","asrHanafi":"4:43","maghrib":"6:28","isha":"7:48"},{"day":15,"seharEnd":"4:59","fajr":"5:04","sunrise":"6:27","ishraq":"6:39","dhuhr":"12:26","asrShafi":"3:52","asrHanafi":"4:44","maghrib":"6:29","isha":"7:48"},{"day":16,"seharEnd":"4:58","fajr":"5:03","sunrise":"6:25","ishraq":"6:37","dhuhr":"12:26","asrShafi":"3:52","asrHanafi":"4:44","maghrib":"6:29","isha":"7:49"},{"day":17,"seharEnd":"4:57","fajr":"5:02","sunrise":"6:24","ishraq":"6:36","dhuhr":"12:25","asrShafi":"3:52","asrHanafi":"4:45","maghrib":"6:30","isha":"7:50"},{"day":18,"seharEnd":"4:55","fajr":"5:00","sunrise":"6:23","ishraq":"6:35","dhuhr":"12:25","asrShafi":"3:52","asrHanafi":"4:45","maghrib":"6:31","isha":"7:51"},{"day":19,"seharEnd":"4:54","fajr":"4:59","sunrise":"6:21","ishraq":"6:33","dhuhr":"12:25","asrShafi":"3:53","asrHanafi":"4:46","maghrib":"6:32","isha":"7:52"},{"day":20,"seharEnd":"4:52","fajr":"4:57","sunrise":"6:20","ishraq":"6:32","dhuhr":"12:24","asrShafi":"3:53","asrHanafi":"4:46","maghrib":"6:32","isha":"7:52"},{"day":21,"seharEnd":"4:51","fajr":"4:56","sunrise":"6:19","ishraq":"6:31","dhuhr":"12:24","asrShafi":"3:53","asrHanafi":"4:47","maghrib":"6:33","isha":"7:53"},{"day":22,"seharEnd":"4:50","fajr":"4:55","sunrise":"6:17","ishraq":"6:29","dhuhr":"12:24","asrShafi":"3:53","asrHanafi":"4:47","maghrib":"6:34","isha":"7:54"},{"day":23,"seharEnd":"4:48","fajr":"4:53","sunrise":"6:16","ishraq":"6:28","dhuhr":"12:24","asrShafi":"3:54","asrHanafi":"4:48","maghrib":"6:35","isha":"7:55"},{"day":24,"seharEnd":"4:47","fajr":"4:52","sunrise":"6:15","ishraq":"6:27","dhuhr":"12:23","asrShafi":"3:54","asrHanafi":"4:48","maghrib":"6:35","isha":"7:56"},{"day":25,"seharEnd":"4:45","fajr":"4:50","sunrise":"6:13","ishraq":"6:25","dhuhr":"12:23","asrShafi":"3:54","asrHanafi":"4:48","maghrib":"6:36","isha":"7:56"},{"day":26,"seharEnd":"4:44","fajr":"4:49","sunrise":"6:12","ishraq":"6:24","dhuhr":"12:23","asrShafi":"3:54","asrHanafi":"4:49","maghrib":"6:36","isha":"7:57"},{"day":27,"seharEnd":"4:43","fajr":"4:48","sunrise":"6:11","ishraq":"6:23","dhuhr":"12:22","asrShafi":"3:54","asrHanafi":"4:49","maghrib":"6:37","isha":"7:58"},{"day":28,"seharEnd":"4:41","fajr":"4:46","sunrise":"6:09","ishraq":"6:21","dhuhr":"12:22","asrShafi":"3:54","asrHanafi":"4:50","maghrib":"6:38","isha":"7:59"},{"day":29,"seharEnd":"4:40","fajr":"4:45","sunrise":"6:08","ishraq":"6:20","dhuhr":"12:22","asrShafi":"3:55","asrHanafi":"4:50","maghrib":"6:39","isha":"8:00"},{"day":30,"seharEnd":"4:38","fajr":"4:43","sunrise":"6:07","ishraq":"6:19","dhuhr":"12:21","asrShafi":"3:55","asrHanafi":"4:51","maghrib":"6:39","isha":"8:01"},{"day":31,"seharEnd":"4:37","fajr":"4:42","sunrise":"6:06","ishraq":"6:18","dhuhr":"12:21","asrShafi":"3:55","asrHanafi":"4:51","maghrib":"6:40","isha":"8:02"}]},{"id":4,"u":"اپریل","e":"April","days":[{"day":1,"seharEnd":"4:35","fajr":"4:40","sunrise":"6:04","ishraq":"6:15","dhuhr":"12:21","asrShafi":"3:55","asrHanafi":"4:51","maghrib":"6:41","isha":"8:02"},{"day":2,"seharEnd":"4:34","fajr":"4:39","sunrise":"6:03","ishraq":"6:14","dhuhr":"12:21","asrShafi":"3:55","asrHanafi":"4:52","maghrib":"6:41","isha":"8:03"},{"day":3,"seharEnd":"4:32","fajr":"4:37","sunrise":"6:02","ishraq":"6:12","dhuhr":"12:20","asrShafi":"3:55","asrHanafi":"4:52","maghrib":"6:42","isha":"8:04"},{"day":4,"seharEnd":"4:31","fajr":"4:36","sunrise":"6:00","ishraq":"6:11","dhuhr":"12:20","asrShafi":"3:55","asrHanafi":"4:53","maghrib":"6:43","isha":"8:05"},{"day":5,"seharEnd":"4:29","fajr":"4:34","sunrise":"5:59","ishraq":"6:10","dhuhr":"12:20","asrShafi":"3:55","asrHanafi":"4:53","maghrib":"6:44","isha":"8:06"},{"day":6,"seharEnd":"4:28","fajr":"4:33","sunrise":"5:58","ishraq":"6:08","dhuhr":"12:19","asrShafi":"3:55","asrHanafi":"4:53","maghrib":"6:44","isha":"8:07"},{"day":7,"seharEnd":"4:26","fajr":"4:31","sunrise":"5:56","ishraq":"6:07","dhuhr":"12:19","asrShafi":"3:55","asrHanafi":"4:54","maghrib":"6:45","isha":"8:08"},{"day":8,"seharEnd":"4:25","fajr":"4:30","sunrise":"5:55","ishraq":"6:06","dhuhr":"12:19","asrShafi":"3:56","asrHanafi":"4:54","maghrib":"6:46","isha":"8:09"},{"day":9,"seharEnd":"4:24","fajr":"4:29","sunrise":"5:54","ishraq":"6:05","dhuhr":"12:19","asrShafi":"3:56","asrHanafi":"4:55","maghrib":"6:47","isha":"8:10"},{"day":10,"seharEnd":"4:22","fajr":"4:27","sunrise":"5:53","ishraq":"6:03","dhuhr":"12:18","asrShafi":"3:56","asrHanafi":"4:55","maghrib":"6:47","isha":"8:10"},{"day":11,"seharEnd":"4:21","fajr":"4:26","sunrise":"5:51","ishraq":"6:02","dhuhr":"12:18","asrShafi":"3:56","asrHanafi":"4:55","maghrib":"6:48","isha":"8:11"},{"day":12,"seharEnd":"4:19","fajr":"4:24","sunrise":"5:50","ishraq":"6:01","dhuhr":"12:18","asrShafi":"3:56","asrHanafi":"4:56","maghrib":"6:48","isha":"8:12"},{"day":13,"seharEnd":"4:18","fajr":"4:23","sunrise":"5:49","ishraq":"6:00","dhuhr":"12:18","asrShafi":"3:56","asrHanafi":"4:56","maghrib":"6:49","isha":"8:13"},{"day":14,"seharEnd":"4:16","fajr":"4:21","sunrise":"5:48","ishraq":"5:59","dhuhr":"12:17","asrShafi":"3:56","asrHanafi":"4:56","maghrib":"6:50","isha":"8:14"},{"day":15,"seharEnd":"4:15","fajr":"4:20","sunrise":"5:47","ishraq":"5:57","dhuhr":"12:17","asrShafi":"3:56","asrHanafi":"4:57","maghrib":"6:51","isha":"8:15"},{"day":16,"seharEnd":"4:13","fajr":"4:18","sunrise":"5:45","ishraq":"5:56","dhuhr":"12:17","asrShafi":"3:56","asrHanafi":"4:57","maghrib":"6:51","isha":"8:16"},{"day":17,"seharEnd":"4:12","fajr":"4:17","sunrise":"5:44","ishraq":"5:55","dhuhr":"12:17","asrShafi":"3:56","asrHanafi":"4:58","maghrib":"6:52","isha":"8:17"},{"day":18,"seharEnd":"4:11","fajr":"4:16","sunrise":"5:43","ishraq":"5:54","dhuhr":"12:16","asrShafi":"3:56","asrHanafi":"4:58","maghrib":"6:53","isha":"8:18"},{"day":19,"seharEnd":"4:09","fajr":"4:14","sunrise":"5:42","ishraq":"5:53","dhuhr":"12:16","asrShafi":"3:56","asrHanafi":"4:58","maghrib":"6:54","isha":"8:19"},{"day":20,"seharEnd":"4:08","fajr":"4:13","sunrise":"5:41","ishraq":"5:52","dhuhr":"12:16","asrShafi":"3:56","asrHanafi":"4:59","maghrib":"6:54","isha":"8:20"},{"day":21,"seharEnd":"4:06","fajr":"4:11","sunrise":"5:40","ishraq":"5:51","dhuhr":"12:16","asrShafi":"3:56","asrHanafi":"4:59","maghrib":"6:55","isha":"8:21"},{"day":22,"seharEnd":"4:05","fajr":"4:10","sunrise":"5:38","ishraq":"5:49","dhuhr":"12:16","asrShafi":"3:56","asrHanafi":"4:59","maghrib":"6:56","isha":"8:22"},{"day":23,"seharEnd":"4:04","fajr":"4:09","sunrise":"5:37","ishraq":"5:48","dhuhr":"12:15","asrShafi":"3:56","asrHanafi":"5:00","maghrib":"6:57","isha":"8:23"},{"day":24,"seharEnd":"4:02","fajr":"4:07","sunrise":"5:36","ishraq":"5:47","dhuhr":"12:15","asrShafi":"3:56","asrHanafi":"5:00","maghrib":"6:57","isha":"8:24"},{"day":25,"seharEnd":"4:01","fajr":"4:06","sunrise":"5:35","ishraq":"5:46","dhuhr":"12:15","asrShafi":"3:56","asrHanafi":"5:00","maghrib":"6:58","isha":"8:25"},{"day":26,"seharEnd":"4:00","fajr":"4:05","sunrise":"5:34","ishraq":"5:45","dhuhr":"12:15","asrShafi":"3:56","asrHanafi":"5:01","maghrib":"6:59","isha":"8:26"},{"day":27,"seharEnd":"3:58","fajr":"4:03","sunrise":"5:33","ishraq":"5:44","dhuhr":"12:15","asrShafi":"3:56","asrHanafi":"5:01","maghrib":"7:00","isha":"8:27"},{"day":28,"seharEnd":"3:57","fajr":"4:02","sunrise":"5:32","ishraq":"5:43","dhuhr":"12:15","asrShafi":"3:56","asrHanafi":"5:01","maghrib":"7:00","isha":"8:28"},{"day":29,"seharEnd":"3:56","fajr":"4:01","sunrise":"5:31","ishraq":"5:42","dhuhr":"12:14","asrShafi":"3:56","asrHanafi":"5:02","maghrib":"7:01","isha":"8:29"},{"day":30,"seharEnd":"3:54","fajr":"3:59","sunrise":"5:30","ishraq":"5:41","dhuhr":"12:14","asrShafi":"3:56","asrHanafi":"5:02","maghrib":"7:02","isha":"8:30"}]},{"id":5,"u":"مئی","e":"May","days":[{"day":1,"seharEnd":"3:53","fajr":"3:58","sunrise":"5:29","ishraq":"5:40","dhuhr":"12:14","asrShafi":"3:56","asrHanafi":"5:02","maghrib":"7:03","isha":"8:31"},{"day":2,"seharEnd":"3:52","fajr":"3:57","sunrise":"5:28","ishraq":"5:39","dhuhr":"12:14","asrShafi":"3:56","asrHanafi":"5:03","maghrib":"7:03","isha":"8:32"},{"day":3,"seharEnd":"3:50","fajr":"3:55","sunrise":"5:27","ishraq":"5:38","dhuhr":"12:14","asrShafi":"3:56","asrHanafi":"5:03","maghrib":"7:04","isha":"8:33"},{"day":4,"seharEnd":"3:49","fajr":"3:54","sunrise":"5:26","ishraq":"5:37","dhuhr":"12:14","asrShafi":"3:56","asrHanafi":"5:04","maghrib":"7:04","isha":"8:34"},{"day":5,"seharEnd":"3:48","fajr":"3:53","sunrise":"5:25","ishraq":"5:37","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:04","maghrib":"7:05","isha":"8:36"},{"day":6,"seharEnd":"3:47","fajr":"3:52","sunrise":"5:24","ishraq":"5:36","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:04","maghrib":"7:06","isha":"8:37"},{"day":7,"seharEnd":"3:46","fajr":"3:51","sunrise":"5:24","ishraq":"5:35","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:05","maghrib":"7:07","isha":"8:38"},{"day":8,"seharEnd":"3:45","fajr":"3:50","sunrise":"5:23","ishraq":"5:34","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:05","maghrib":"7:07","isha":"8:39"},{"day":9,"seharEnd":"3:43","fajr":"3:48","sunrise":"5:22","ishraq":"5:33","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:05","maghrib":"7:08","isha":"8:40"},{"day":10,"seharEnd":"3:42","fajr":"3:47","sunrise":"5:21","ishraq":"5:32","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:06","maghrib":"7:09","isha":"8:41"},{"day":11,"seharEnd":"3:41","fajr":"3:46","sunrise":"5:20","ishraq":"5:32","dhuhr":"12:13","asrShafi":"3:57","asrHanafi":"5:06","maghrib":"7:10","isha":"8:42"},{"day":12,"seharEnd":"3:40","fajr":"3:45","sunrise":"5:20","ishraq":"5:31","dhuhr":"12:13","asrShafi":"3:57","asrHanafi":"5:06","maghrib":"7:10","isha":"8:43"},{"day":13,"seharEnd":"3:39","fajr":"3:44","sunrise":"5:19","ishraq":"5:30","dhuhr":"12:13","asrShafi":"3:57","asrHanafi":"5:07","maghrib":"7:11","isha":"8:44"},{"day":14,"seharEnd":"3:38","fajr":"3:43","sunrise":"5:18","ishraq":"5:30","dhuhr":"12:13","asrShafi":"3:57","asrHanafi":"5:07","maghrib":"7:12","isha":"8:45"},{"day":15,"seharEnd":"3:37","fajr":"3:42","sunrise":"5:17","ishraq":"5:29","dhuhr":"12:13","asrShafi":"3:57","asrHanafi":"5:07","maghrib":"7:13","isha":"8:46"},{"day":16,"seharEnd":"3:36","fajr":"3:41","sunrise":"5:17","ishraq":"5:28","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:08","maghrib":"7:13","isha":"8:47"},{"day":17,"seharEnd":"3:35","fajr":"3:40","sunrise":"5:16","ishraq":"5:28","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:08","maghrib":"7:14","isha":"8:48"},{"day":18,"seharEnd":"3:34","fajr":"3:39","sunrise":"5:15","ishraq":"5:27","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:08","maghrib":"7:15","isha":"8:49"},{"day":19,"seharEnd":"3:33","fajr":"3:38","sunrise":"5:15","ishraq":"5:26","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:09","maghrib":"7:16","isha":"8:50"},{"day":20,"seharEnd":"3:32","fajr":"3:37","sunrise":"5:14","ishraq":"5:26","dhuhr":"12:14","asrShafi":"3:57","asrHanafi":"5:09","maghrib":"7:16","isha":"8:51"},{"day":21,"seharEnd":"3:32","fajr":"3:37","sunrise":"5:14","ishraq":"5:25","dhuhr":"12:14","asrShafi":"3:58","asrHanafi":"5:10","maghrib":"7:17","isha":"8:52"},{"day":22,"seharEnd":"3:31","fajr":"3:36","sunrise":"5:13","ishraq":"5:25","dhuhr":"12:14","asrShafi":"3:58","asrHanafi":"5:10","maghrib":"7:17","isha":"8:53"},{"day":23,"seharEnd":"3:30","fajr":"3:35","sunrise":"5:13","ishraq":"5:24","dhuhr":"12:14","asrShafi":"3:58","asrHanafi":"5:10","maghrib":"7:18","isha":"8:54"},{"day":24,"seharEnd":"3:29","fajr":"3:34","sunrise":"5:12","ishraq":"5:24","dhuhr":"12:14","asrShafi":"3:58","asrHanafi":"5:11","maghrib":"7:19","isha":"8:55"},{"day":25,"seharEnd":"3:28","fajr":"3:33","sunrise":"5:12","ishraq":"5:23","dhuhr":"12:14","asrShafi":"3:58","asrHanafi":"5:11","maghrib":"7:20","isha":"8:56"},{"day":26,"seharEnd":"3:28","fajr":"3:33","sunrise":"5:11","ishraq":"5:23","dhuhr":"12:14","asrShafi":"3:58","asrHanafi":"5:11","maghrib":"7:20","isha":"8:57"},{"day":27,"seharEnd":"3:27","fajr":"3:32","sunrise":"5:11","ishraq":"5:23","dhuhr":"12:14","asrShafi":"3:58","asrHanafi":"5:12","maghrib":"7:21","isha":"8:58"},{"day":28,"seharEnd":"3:26","fajr":"3:31","sunrise":"5:11","ishraq":"5:22","dhuhr":"12:14","asrShafi":"3:58","asrHanafi":"5:12","maghrib":"7:21","isha":"8:59"},{"day":29,"seharEnd":"3:26","fajr":"3:31","sunrise":"5:10","ishraq":"5:22","dhuhr":"12:15","asrShafi":"3:58","asrHanafi":"5:12","maghrib":"7:22","isha":"8:59"},{"day":30,"seharEnd":"3:25","fajr":"3:30","sunrise":"5:10","ishraq":"5:22","dhuhr":"12:15","asrShafi":"3:59","asrHanafi":"5:13","maghrib":"7:22","isha":"9:00"},{"day":31,"seharEnd":"3:25","fajr":"3:30","sunrise":"5:10","ishraq":"5:21","dhuhr":"12:15","asrShafi":"3:59","asrHanafi":"5:13","maghrib":"7:23","isha":"9:01"}]},{"id":6,"u":"جون","e":"June","days":[{"day":1,"seharEnd":"3:24","fajr":"3:29","sunrise":"5:09","ishraq":"5:21","dhuhr":"12:15","asrShafi":"3:59","asrHanafi":"5:13","maghrib":"7:24","isha":"9:02"},{"day":2,"seharEnd":"3:24","fajr":"3:29","sunrise":"5:09","ishraq":"5:21","dhuhr":"12:15","asrShafi":"3:59","asrHanafi":"5:14","maghrib":"7:24","isha":"9:03"},{"day":3,"seharEnd":"3:23","fajr":"3:28","sunrise":"5:09","ishraq":"5:21","dhuhr":"12:15","asrShafi":"3:59","asrHanafi":"5:14","maghrib":"7:25","isha":"9:03"},{"day":4,"seharEnd":"3:23","fajr":"3:28","sunrise":"5:09","ishraq":"5:21","dhuhr":"12:16","asrShafi":"3:59","asrHanafi":"5:14","maghrib":"7:25","isha":"9:04"},{"day":5,"seharEnd":"3:23","fajr":"3:28","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:16","asrShafi":"4:00","asrHanafi":"5:15","maghrib":"7:26","isha":"9:05"},{"day":6,"seharEnd":"3:22","fajr":"3:27","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:16","asrShafi":"4:00","asrHanafi":"5:15","maghrib":"7:26","isha":"9:06"},{"day":7,"seharEnd":"3:22","fajr":"3:27","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:16","asrShafi":"4:00","asrHanafi":"5:15","maghrib":"7:27","isha":"9:06"},{"day":8,"seharEnd":"3:22","fajr":"3:27","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:16","asrShafi":"4:00","asrHanafi":"5:16","maghrib":"7:27","isha":"9:07"},{"day":9,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:16","asrShafi":"4:00","asrHanafi":"5:16","maghrib":"7:28","isha":"9:07"},{"day":10,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:17","asrShafi":"4:01","asrHanafi":"5:16","maghrib":"7:28","isha":"9:08"},{"day":11,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:17","asrShafi":"4:01","asrHanafi":"5:17","maghrib":"7:29","isha":"9:09"},{"day":12,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:17","asrShafi":"4:01","asrHanafi":"5:17","maghrib":"7:29","isha":"9:09"},{"day":13,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:17","asrShafi":"4:01","asrHanafi":"5:17","maghrib":"7:30","isha":"9:10"},{"day":14,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:18","asrShafi":"4:01","asrHanafi":"5:17","maghrib":"7:30","isha":"9:10"},{"day":15,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:18","asrShafi":"4:02","asrHanafi":"5:18","maghrib":"7:30","isha":"9:11"},{"day":16,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:18","asrShafi":"4:02","asrHanafi":"5:18","maghrib":"7:31","isha":"9:11"},{"day":17,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:08","ishraq":"5:20","dhuhr":"12:18","asrShafi":"4:02","asrHanafi":"5:18","maghrib":"7:31","isha":"9:11"},{"day":18,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:09","ishraq":"5:21","dhuhr":"12:18","asrShafi":"4:02","asrHanafi":"5:18","maghrib":"7:32","isha":"9:12"},{"day":19,"seharEnd":"3:21","fajr":"3:26","sunrise":"5:09","ishraq":"5:21","dhuhr":"12:19","asrShafi":"4:02","asrHanafi":"5:19","maghrib":"7:32","isha":"9:12"},{"day":20,"seharEnd":"3:22","fajr":"3:27","sunrise":"5:09","ishraq":"5:21","dhuhr":"12:19","asrShafi":"4:03","asrHanafi":"5:19","maghrib":"7:32","isha":"9:12"},{"day":21,"seharEnd":"3:22","fajr":"3:27","sunrise":"5:09","ishraq":"5:21","dhuhr":"12:19","asrShafi":"4:03","asrHanafi":"5:19","maghrib":"7:32","isha":"9:12"},{"day":22,"seharEnd":"3:22","fajr":"3:27","sunrise":"5:09","ishraq":"5:21","dhuhr":"12:19","asrShafi":"4:03","asrHanafi":"5:19","maghrib":"7:32","isha":"9:12"},{"day":23,"seharEnd":"3:22","fajr":"3:27","sunrise":"5:10","ishraq":"5:22","dhuhr":"12:19","asrShafi":"4:03","asrHanafi":"5:19","maghrib":"7:33","isha":"9:13"},{"day":24,"seharEnd":"3:23","fajr":"3:28","sunrise":"5:10","ishraq":"5:22","dhuhr":"12:20","asrShafi":"4:03","asrHanafi":"5:20","maghrib":"7:33","isha":"9:13"},{"day":25,"seharEnd":"3:23","fajr":"3:28","sunrise":"5:10","ishraq":"5:22","dhuhr":"12:20","asrShafi":"4:04","asrHanafi":"5:20","maghrib":"7:33","isha":"9:13"},{"day":26,"seharEnd":"3:23","fajr":"3:28","sunrise":"5:11","ishraq":"5:23","dhuhr":"12:20","asrShafi":"4:04","asrHanafi":"5:20","maghrib":"7:33","isha":"9:13"},{"day":27,"seharEnd":"3:24","fajr":"3:29","sunrise":"5:11","ishraq":"5:23","dhuhr":"12:20","asrShafi":"4:04","asrHanafi":"5:20","maghrib":"7:33","isha":"9:13"},{"day":28,"seharEnd":"3:24","fajr":"3:29","sunrise":"5:11","ishraq":"5:23","dhuhr":"12:21","asrShafi":"4:04","asrHanafi":"5:20","maghrib":"7:33","isha":"9:13"},{"day":29,"seharEnd":"3:25","fajr":"3:30","sunrise":"5:12","ishraq":"5:24","dhuhr":"12:21","asrShafi":"4:05","asrHanafi":"5:20","maghrib":"7:33","isha":"9:13"},{"day":30,"seharEnd":"3:25","fajr":"3:30","sunrise":"5:12","ishraq":"5:24","dhuhr":"12:21","asrShafi":"4:05","asrHanafi":"5:21","maghrib":"7:33","isha":"9:13"}]},{"id":7,"u":"جولائی","e":"July","days":[{"day":1,"seharEnd":"3:26","fajr":"3:31","sunrise":"5:13","ishraq":"5:25","dhuhr":"12:21","asrShafi":"4:05","asrHanafi":"5:21","maghrib":"7:33","isha":"9:12"},{"day":2,"seharEnd":"3:26","fajr":"3:31","sunrise":"5:13","ishraq":"5:25","dhuhr":"12:21","asrShafi":"4:05","asrHanafi":"5:21","maghrib":"7:33","isha":"9:12"},{"day":3,"seharEnd":"3:27","fajr":"3:32","sunrise":"5:13","ishraq":"5:25","dhuhr":"12:21","asrShafi":"4:05","asrHanafi":"5:21","maghrib":"7:33","isha":"9:12"},{"day":4,"seharEnd":"3:28","fajr":"3:33","sunrise":"5:14","ishraq":"5:26","dhuhr":"12:22","asrShafi":"4:05","asrHanafi":"5:21","maghrib":"7:33","isha":"9:12"},{"day":5,"seharEnd":"3:28","fajr":"3:33","sunrise":"5:14","ishraq":"5:26","dhuhr":"12:22","asrShafi":"4:06","asrHanafi":"5:21","maghrib":"7:33","isha":"9:11"},{"day":6,"seharEnd":"3:29","fajr":"3:34","sunrise":"5:15","ishraq":"5:27","dhuhr":"12:22","asrShafi":"4:06","asrHanafi":"5:21","maghrib":"7:33","isha":"9:11"},{"day":7,"seharEnd":"3:30","fajr":"3:35","sunrise":"5:15","ishraq":"5:27","dhuhr":"12:22","asrShafi":"4:06","asrHanafi":"5:21","maghrib":"7:32","isha":"9:11"},{"day":8,"seharEnd":"3:30","fajr":"3:35","sunrise":"5:16","ishraq":"5:28","dhuhr":"12:22","asrShafi":"4:06","asrHanafi":"5:21","maghrib":"7:32","isha":"9:10"},{"day":9,"seharEnd":"3:31","fajr":"3:36","sunrise":"5:16","ishraq":"5:28","dhuhr":"12:22","asrShafi":"4:06","asrHanafi":"5:21","maghrib":"7:32","isha":"9:10"},{"day":10,"seharEnd":"3:32","fajr":"3:37","sunrise":"5:17","ishraq":"5:29","dhuhr":"12:23","asrShafi":"4:06","asrHanafi":"5:21","maghrib":"7:32","isha":"9:09"},{"day":11,"seharEnd":"3:33","fajr":"3:38","sunrise":"5:18","ishraq":"5:29","dhuhr":"12:23","asrShafi":"4:07","asrHanafi":"5:21","maghrib":"7:31","isha":"9:09"},{"day":12,"seharEnd":"3:34","fajr":"3:39","sunrise":"5:18","ishraq":"5:30","dhuhr":"12:23","asrShafi":"4:07","asrHanafi":"5:21","maghrib":"7:31","isha":"9:08"},{"day":13,"seharEnd":"3:34","fajr":"3:39","sunrise":"5:19","ishraq":"5:31","dhuhr":"12:23","asrShafi":"4:07","asrHanafi":"5:21","maghrib":"7:31","isha":"9:08"},{"day":14,"seharEnd":"3:35","fajr":"3:40","sunrise":"5:19","ishraq":"5:31","dhuhr":"12:23","asrShafi":"4:07","asrHanafi":"5:21","maghrib":"7:31","isha":"9:07"},{"day":15,"seharEnd":"3:36","fajr":"3:41","sunrise":"5:20","ishraq":"5:32","dhuhr":"12:23","asrShafi":"4:07","asrHanafi":"5:20","maghrib":"7:30","isha":"9:06"},{"day":16,"seharEnd":"3:37","fajr":"3:42","sunrise":"5:20","ishraq":"5:32","dhuhr":"12:23","asrShafi":"4:07","asrHanafi":"5:20","maghrib":"7:30","isha":"9:06"},{"day":17,"seharEnd":"3:38","fajr":"3:43","sunrise":"5:21","ishraq":"5:33","dhuhr":"12:23","asrShafi":"4:07","asrHanafi":"5:20","maghrib":"7:29","isha":"9:05"},{"day":18,"seharEnd":"3:39","fajr":"3:44","sunrise":"5:22","ishraq":"5:33","dhuhr":"12:23","asrShafi":"4:07","asrHanafi":"5:20","maghrib":"7:29","isha":"9:04"},{"day":19,"seharEnd":"3:40","fajr":"3:45","sunrise":"5:22","ishraq":"5:34","dhuhr":"12:23","asrShafi":"4:07","asrHanafi":"5:20","maghrib":"7:28","isha":"9:03"},{"day":20,"seharEnd":"3:41","fajr":"3:46","sunrise":"5:23","ishraq":"5:35","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:20","maghrib":"7:28","isha":"9:03"},{"day":21,"seharEnd":"3:42","fajr":"3:47","sunrise":"5:24","ishraq":"5:35","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:19","maghrib":"7:27","isha":"9:02"},{"day":22,"seharEnd":"3:42","fajr":"3:47","sunrise":"5:24","ishraq":"5:36","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:19","maghrib":"7:27","isha":"9:01"},{"day":23,"seharEnd":"3:43","fajr":"3:48","sunrise":"5:25","ishraq":"5:37","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:19","maghrib":"7:26","isha":"9:00"},{"day":24,"seharEnd":"3:44","fajr":"3:49","sunrise":"5:26","ishraq":"5:37","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:19","maghrib":"7:26","isha":"8:59"},{"day":25,"seharEnd":"3:45","fajr":"3:50","sunrise":"5:26","ishraq":"5:38","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:18","maghrib":"7:25","isha":"8:58"},{"day":26,"seharEnd":"3:46","fajr":"3:51","sunrise":"5:27","ishraq":"5:39","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:18","maghrib":"7:24","isha":"8:57"},{"day":27,"seharEnd":"3:47","fajr":"3:52","sunrise":"5:28","ishraq":"5:39","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:17","maghrib":"7:23","isha":"8:56"},{"day":28,"seharEnd":"3:48","fajr":"3:53","sunrise":"5:28","ishraq":"5:40","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:17","maghrib":"7:23","isha":"8:55"},{"day":29,"seharEnd":"3:49","fajr":"3:54","sunrise":"5:29","ishraq":"5:40","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:17","maghrib":"7:22","isha":"8:54"},{"day":30,"seharEnd":"3:50","fajr":"3:55","sunrise":"5:30","ishraq":"5:41","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:16","maghrib":"7:21","isha":"8:53"},{"day":31,"seharEnd":"3:51","fajr":"3:56","sunrise":"5:30","ishraq":"5:42","dhuhr":"12:24","asrShafi":"4:07","asrHanafi":"5:16","maghrib":"7:20","isha":"8:52"}]},{"id":8,"u":"اگست","e":"August","days":[{"day":1,"seharEnd":"3:52","fajr":"3:57","sunrise":"5:31","ishraq":"5:42","dhuhr":"12:23","asrShafi":"4:07","asrHanafi":"5:16","maghrib":"7:20","isha":"8:51"},{"day":2,"seharEnd":"3:53","fajr":"3:58","sunrise":"5:32","ishraq":"5:43","dhuhr":"12:23","asrShafi":"4:06","asrHanafi":"5:15","maghrib":"7:19","isha":"8:49"},{"day":3,"seharEnd":"3:54","fajr":"3:59","sunrise":"5:32","ishraq":"5:44","dhuhr":"12:23","asrShafi":"4:06","asrHanafi":"5:15","maghrib":"7:18","isha":"8:48"},{"day":4,"seharEnd":"3:55","fajr":"4:00","sunrise":"5:33","ishraq":"5:44","dhuhr":"12:23","asrShafi":"4:06","asrHanafi":"5:14","maghrib":"7:17","isha":"8:47"},{"day":5,"seharEnd":"3:56","fajr":"4:01","sunrise":"5:34","ishraq":"5:45","dhuhr":"12:23","asrShafi":"4:06","asrHanafi":"5:14","maghrib":"7:16","isha":"8:46"},{"day":6,"seharEnd":"3:57","fajr":"4:02","sunrise":"5:35","ishraq":"5:46","dhuhr":"12:23","asrShafi":"4:06","asrHanafi":"5:13","maghrib":"7:15","isha":"8:45"},{"day":7,"seharEnd":"3:58","fajr":"4:03","sunrise":"5:35","ishraq":"5:46","dhuhr":"12:23","asrShafi":"4:05","asrHanafi":"5:13","maghrib":"7:14","isha":"8:43"},{"day":8,"seharEnd":"3:59","fajr":"4:04","sunrise":"5:36","ishraq":"5:47","dhuhr":"12:23","asrShafi":"4:05","asrHanafi":"5:12","maghrib":"7:14","isha":"8:42"},{"day":9,"seharEnd":"4:00","fajr":"4:05","sunrise":"5:37","ishraq":"5:48","dhuhr":"12:23","asrShafi":"4:05","asrHanafi":"5:11","maghrib":"7:13","isha":"8:41"},{"day":10,"seharEnd":"4:01","fajr":"4:06","sunrise":"5:37","ishraq":"5:48","dhuhr":"12:22","asrShafi":"4:05","asrHanafi":"5:11","maghrib":"7:12","isha":"8:40"},{"day":11,"seharEnd":"4:02","fajr":"4:07","sunrise":"5:38","ishraq":"5:49","dhuhr":"12:22","asrShafi":"4:04","asrHanafi":"5:10","maghrib":"7:11","isha":"8:38"},{"day":12,"seharEnd":"4:03","fajr":"4:08","sunrise":"5:39","ishraq":"5:50","dhuhr":"12:22","asrShafi":"4:04","asrHanafi":"5:09","maghrib":"7:10","isha":"8:37"},{"day":13,"seharEnd":"4:04","fajr":"4:09","sunrise":"5:39","ishraq":"5:50","dhuhr":"12:22","asrShafi":"4:04","asrHanafi":"5:09","maghrib":"7:08","isha":"8:36"},{"day":14,"seharEnd":"4:05","fajr":"4:10","sunrise":"5:40","ishraq":"5:51","dhuhr":"12:22","asrShafi":"4:03","asrHanafi":"5:08","maghrib":"7:07","isha":"8:34"},{"day":15,"seharEnd":"4:06","fajr":"4:11","sunrise":"5:41","ishraq":"5:52","dhuhr":"12:22","asrShafi":"4:03","asrHanafi":"5:07","maghrib":"7:06","isha":"8:33"},{"day":16,"seharEnd":"4:07","fajr":"4:12","sunrise":"5:41","ishraq":"5:52","dhuhr":"12:21","asrShafi":"4:03","asrHanafi":"5:07","maghrib":"7:05","isha":"8:31"},{"day":17,"seharEnd":"4:08","fajr":"4:13","sunrise":"5:42","ishraq":"5:53","dhuhr":"12:21","asrShafi":"4:02","asrHanafi":"5:06","maghrib":"7:04","isha":"8:30"},{"day":18,"seharEnd":"4:09","fajr":"4:14","sunrise":"5:43","ishraq":"5:54","dhuhr":"12:21","asrShafi":"4:02","asrHanafi":"5:05","maghrib":"7:03","isha":"8:29"},{"day":19,"seharEnd":"4:10","fajr":"4:15","sunrise":"5:43","ishraq":"5:54","dhuhr":"12:21","asrShafi":"4:01","asrHanafi":"5:04","maghrib":"7:02","isha":"8:27"},{"day":20,"seharEnd":"4:11","fajr":"4:16","sunrise":"5:44","ishraq":"5:55","dhuhr":"12:20","asrShafi":"4:01","asrHanafi":"5:04","maghrib":"7:01","isha":"8:26"},{"day":21,"seharEnd":"4:12","fajr":"4:17","sunrise":"5:45","ishraq":"5:56","dhuhr":"12:20","asrShafi":"4:00","asrHanafi":"5:03","maghrib":"7:00","isha":"8:24"},{"day":22,"seharEnd":"4:13","fajr":"4:18","sunrise":"5:45","ishraq":"5:56","dhuhr":"12:20","asrShafi":"4:00","asrHanafi":"5:02","maghrib":"6:59","isha":"8:23"},{"day":23,"seharEnd":"4:14","fajr":"4:19","sunrise":"5:46","ishraq":"5:57","dhuhr":"12:20","asrShafi":"3:59","asrHanafi":"5:01","maghrib":"6:57","isha":"8:22"},{"day":24,"seharEnd":"4:15","fajr":"4:20","sunrise":"5:47","ishraq":"5:58","dhuhr":"12:19","asrShafi":"3:59","asrHanafi":"5:00","maghrib":"6:56","isha":"8:20"},{"day":25,"seharEnd":"4:15","fajr":"4:20","sunrise":"5:47","ishraq":"5:58","dhuhr":"12:19","asrShafi":"3:58","asrHanafi":"5:00","maghrib":"6:55","isha":"8:19"},{"day":26,"seharEnd":"4:16","fajr":"4:21","sunrise":"5:48","ishraq":"5:59","dhuhr":"12:19","asrShafi":"3:58","asrHanafi":"4:59","maghrib":"6:54","isha":"8:17"},{"day":27,"seharEnd":"4:17","fajr":"4:22","sunrise":"5:49","ishraq":"6:00","dhuhr":"12:18","asrShafi":"3:57","asrHanafi":"4:58","maghrib":"6:52","isha":"8:16"},{"day":28,"seharEnd":"4:18","fajr":"4:23","sunrise":"5:49","ishraq":"6:00","dhuhr":"12:18","asrShafi":"3:57","asrHanafi":"4:57","maghrib":"6:51","isha":"8:14"},{"day":29,"seharEnd":"4:19","fajr":"4:24","sunrise":"5:50","ishraq":"6:01","dhuhr":"12:18","asrShafi":"3:56","asrHanafi":"4:56","maghrib":"6:50","isha":"8:13"},{"day":30,"seharEnd":"4:20","fajr":"4:25","sunrise":"5:51","ishraq":"6:02","dhuhr":"12:18","asrShafi":"3:55","asrHanafi":"4:55","maghrib":"6:49","isha":"8:11"},{"day":31,"seharEnd":"4:21","fajr":"4:26","sunrise":"5:51","ishraq":"6:02","dhuhr":"12:17","asrShafi":"3:55","asrHanafi":"4:54","maghrib":"6:47","isha":"8:10"}]},{"id":9,"u":"ستمبر","e":"September","days":[{"day":1,"seharEnd":"4:22","fajr":"4:27","sunrise":"5:52","ishraq":"6:03","dhuhr":"12:17","asrShafi":"3:54","asrHanafi":"4:53","maghrib":"6:46","isha":"8:08"},{"day":2,"seharEnd":"4:22","fajr":"4:27","sunrise":"5:53","ishraq":"6:03","dhuhr":"12:17","asrShafi":"3:53","asrHanafi":"4:52","maghrib":"6:45","isha":"8:07"},{"day":3,"seharEnd":"4:23","fajr":"4:28","sunrise":"5:53","ishraq":"6:04","dhuhr":"12:16","asrShafi":"3:53","asrHanafi":"4:51","maghrib":"6:44","isha":"8:05"},{"day":4,"seharEnd":"4:24","fajr":"4:29","sunrise":"5:54","ishraq":"6:05","dhuhr":"12:16","asrShafi":"3:52","asrHanafi":"4:50","maghrib":"6:42","isha":"8:04"},{"day":5,"seharEnd":"4:25","fajr":"4:30","sunrise":"5:55","ishraq":"6:05","dhuhr":"12:16","asrShafi":"3:51","asrHanafi":"4:49","maghrib":"6:41","isha":"8:02"},{"day":6,"seharEnd":"4:26","fajr":"4:31","sunrise":"5:55","ishraq":"6:06","dhuhr":"12:15","asrShafi":"3:51","asrHanafi":"4:48","maghrib":"6:39","isha":"8:01"},{"day":7,"seharEnd":"4:27","fajr":"4:32","sunrise":"5:56","ishraq":"6:07","dhuhr":"12:15","asrShafi":"3:50","asrHanafi":"4:47","maghrib":"6:38","isha":"7:59"},{"day":8,"seharEnd":"4:27","fajr":"4:32","sunrise":"5:57","ishraq":"6:07","dhuhr":"12:15","asrShafi":"3:49","asrHanafi":"4:46","maghrib":"6:37","isha":"7:58"},{"day":9,"seharEnd":"4:28","fajr":"4:33","sunrise":"5:57","ishraq":"6:08","dhuhr":"12:14","asrShafi":"3:48","asrHanafi":"4:45","maghrib":"6:35","isha":"7:56"},{"day":10,"seharEnd":"4:29","fajr":"4:34","sunrise":"5:58","ishraq":"6:09","dhuhr":"12:14","asrShafi":"3:48","asrHanafi":"4:44","maghrib":"6:34","isha":"7:55"},{"day":11,"seharEnd":"4:30","fajr":"4:35","sunrise":"5:59","ishraq":"6:09","dhuhr":"12:14","asrShafi":"3:47","asrHanafi":"4:43","maghrib":"6:33","isha":"7:53"},{"day":12,"seharEnd":"4:31","fajr":"4:36","sunrise":"5:59","ishraq":"6:10","dhuhr":"12:13","asrShafi":"3:46","asrHanafi":"4:42","maghrib":"6:31","isha":"7:52"},{"day":13,"seharEnd":"4:31","fajr":"4:36","sunrise":"6:00","ishraq":"6:10","dhuhr":"12:13","asrShafi":"3:45","asrHanafi":"4:41","maghrib":"6:30","isha":"7:50"},{"day":14,"seharEnd":"4:32","fajr":"4:37","sunrise":"6:00","ishraq":"6:11","dhuhr":"12:12","asrShafi":"3:45","asrHanafi":"4:40","maghrib":"6:29","isha":"7:49"},{"day":15,"seharEnd":"4:33","fajr":"4:38","sunrise":"6:01","ishraq":"6:12","dhuhr":"12:12","asrShafi":"3:44","asrHanafi":"4:39","maghrib":"6:28","isha":"7:47"},{"day":16,"seharEnd":"4:34","fajr":"4:39","sunrise":"6:02","ishraq":"6:12","dhuhr":"12:12","asrShafi":"3:43","asrHanafi":"4:38","maghrib":"6:27","isha":"7:46"},{"day":17,"seharEnd":"4:34","fajr":"4:39","sunrise":"6:02","ishraq":"6:13","dhuhr":"12:11","asrShafi":"3:42","asrHanafi":"4:37","maghrib":"6:25","isha":"7:44"},{"day":18,"seharEnd":"4:35","fajr":"4:40","sunrise":"6:03","ishraq":"6:14","dhuhr":"12:11","asrShafi":"3:41","asrHanafi":"4:36","maghrib":"6:24","isha":"7:43"},{"day":19,"seharEnd":"4:36","fajr":"4:41","sunrise":"6:04","ishraq":"6:14","dhuhr":"12:11","asrShafi":"3:40","asrHanafi":"4:34","maghrib":"6:22","isha":"7:41"},{"day":20,"seharEnd":"4:37","fajr":"4:42","sunrise":"6:04","ishraq":"6:15","dhuhr":"12:10","asrShafi":"3:40","asrHanafi":"4:33","maghrib":"6:21","isha":"7:40"},{"day":21,"seharEnd":"4:37","fajr":"4:42","sunrise":"6:05","ishraq":"6:16","dhuhr":"12:10","asrShafi":"3:39","asrHanafi":"4:32","maghrib":"6:20","isha":"7:39"},{"day":22,"seharEnd":"4:38","fajr":"4:43","sunrise":"6:06","ishraq":"6:16","dhuhr":"12:10","asrShafi":"3:38","asrHanafi":"4:31","maghrib":"6:19","isha":"7:37"},{"day":23,"seharEnd":"4:39","fajr":"4:44","sunrise":"6:06","ishraq":"6:17","dhuhr":"12:09","asrShafi":"3:37","asrHanafi":"4:30","maghrib":"6:17","isha":"7:36"},{"day":24,"seharEnd":"4:40","fajr":"4:45","sunrise":"6:07","ishraq":"6:18","dhuhr":"12:09","asrShafi":"3:36","asrHanafi":"4:29","maghrib":"6:16","isha":"7:34"},{"day":25,"seharEnd":"4:40","fajr":"4:45","sunrise":"6:08","ishraq":"6:18","dhuhr":"12:09","asrShafi":"3:35","asrHanafi":"4:28","maghrib":"6:14","isha":"7:33"},{"day":26,"seharEnd":"4:41","fajr":"4:46","sunrise":"6:08","ishraq":"6:19","dhuhr":"12:08","asrShafi":"3:34","asrHanafi":"4:27","maghrib":"6:12","isha":"7:31"},{"day":27,"seharEnd":"4:42","fajr":"4:47","sunrise":"6:09","ishraq":"6:20","dhuhr":"12:08","asrShafi":"3:34","asrHanafi":"4:25","maghrib":"6:11","isha":"7:30"},{"day":28,"seharEnd":"4:43","fajr":"4:48","sunrise":"6:10","ishraq":"6:20","dhuhr":"12:08","asrShafi":"3:33","asrHanafi":"4:24","maghrib":"6:10","isha":"7:29"},{"day":29,"seharEnd":"4:43","fajr":"4:48","sunrise":"6:10","ishraq":"6:21","dhuhr":"12:07","asrShafi":"3:32","asrHanafi":"4:23","maghrib":"6:09","isha":"7:27"},{"day":30,"seharEnd":"4:44","fajr":"4:49","sunrise":"6:11","ishraq":"6:22","dhuhr":"12:07","asrShafi":"3:31","asrHanafi":"4:22","maghrib":"6:08","isha":"7:26"}]},{"id":10,"u":"اکتوبر","e":"October","days":[{"day":1,"seharEnd":"4:45","fajr":"4:50","sunrise":"6:12","ishraq":"6:22","dhuhr":"12:07","asrShafi":"3:30","asrHanafi":"4:21","maghrib":"6:06","isha":"7:25"},{"day":2,"seharEnd":"4:45","fajr":"4:50","sunrise":"6:12","ishraq":"6:23","dhuhr":"12:06","asrShafi":"3:29","asrHanafi":"4:20","maghrib":"6:05","isha":"7:23"},{"day":3,"seharEnd":"4:46","fajr":"4:51","sunrise":"6:13","ishraq":"6:24","dhuhr":"12:06","asrShafi":"3:28","asrHanafi":"4:19","maghrib":"6:03","isha":"7:22"},{"day":4,"seharEnd":"4:47","fajr":"4:52","sunrise":"6:14","ishraq":"6:25","dhuhr":"12:06","asrShafi":"3:28","asrHanafi":"4:17","maghrib":"6:02","isha":"7:21"},{"day":5,"seharEnd":"4:48","fajr":"4:53","sunrise":"6:15","ishraq":"6:25","dhuhr":"12:05","asrShafi":"3:26","asrHanafi":"4:16","maghrib":"6:01","isha":"7:19"},{"day":6,"seharEnd":"4:48","fajr":"4:53","sunrise":"6:15","ishraq":"6:26","dhuhr":"12:05","asrShafi":"3:25","asrHanafi":"4:15","maghrib":"6:00","isha":"7:18"},{"day":7,"seharEnd":"4:49","fajr":"4:54","sunrise":"6:16","ishraq":"6:27","dhuhr":"12:05","asrShafi":"3:25","asrHanafi":"4:14","maghrib":"5:58","isha":"7:17"},{"day":8,"seharEnd":"4:50","fajr":"4:55","sunrise":"6:17","ishraq":"6:27","dhuhr":"12:04","asrShafi":"3:24","asrHanafi":"4:13","maghrib":"5:57","isha":"7:15"},{"day":9,"seharEnd":"4:50","fajr":"4:55","sunrise":"6:17","ishraq":"6:28","dhuhr":"12:04","asrShafi":"3:23","asrHanafi":"4:12","maghrib":"5:56","isha":"7:14"},{"day":10,"seharEnd":"4:51","fajr":"4:56","sunrise":"6:18","ishraq":"6:29","dhuhr":"12:04","asrShafi":"3:22","asrHanafi":"4:11","maghrib":"5:55","isha":"7:13"},{"day":11,"seharEnd":"4:52","fajr":"4:57","sunrise":"6:19","ishraq":"6:30","dhuhr":"12:04","asrShafi":"3:21","asrHanafi":"4:10","maghrib":"5:53","isha":"7:12"},{"day":12,"seharEnd":"4:52","fajr":"4:57","sunrise":"6:20","ishraq":"6:30","dhuhr":"12:03","asrShafi":"3:20","asrHanafi":"4:08","maghrib":"5:52","isha":"7:10"},{"day":13,"seharEnd":"4:53","fajr":"4:58","sunrise":"6:20","ishraq":"6:31","dhuhr":"12:03","asrShafi":"3:19","asrHanafi":"4:07","maghrib":"5:51","isha":"7:09"},{"day":14,"seharEnd":"4:54","fajr":"4:59","sunrise":"6:21","ishraq":"6:32","dhuhr":"12:03","asrShafi":"3:18","asrHanafi":"4:06","maghrib":"5:50","isha":"7:08"},{"day":15,"seharEnd":"4:55","fajr":"5:00","sunrise":"6:22","ishraq":"6:33","dhuhr":"12:03","asrShafi":"3:17","asrHanafi":"4:05","maghrib":"5:48","isha":"7:07"},{"day":16,"seharEnd":"4:55","fajr":"5:00","sunrise":"6:23","ishraq":"6:33","dhuhr":"12:03","asrShafi":"3:17","asrHanafi":"4:04","maghrib":"5:47","isha":"7:06"},{"day":17,"seharEnd":"4:56","fajr":"5:01","sunrise":"6:23","ishraq":"6:34","dhuhr":"12:02","asrShafi":"3:16","asrHanafi":"4:03","maghrib":"5:46","isha":"7:05"},{"day":18,"seharEnd":"4:57","fajr":"5:02","sunrise":"6:24","ishraq":"6:35","dhuhr":"12:02","asrShafi":"3:15","asrHanafi":"4:02","maghrib":"5:45","isha":"7:04"},{"day":19,"seharEnd":"4:57","fajr":"5:02","sunrise":"6:25","ishraq":"6:36","dhuhr":"12:02","asrShafi":"3:14","asrHanafi":"4:01","maghrib":"5:44","isha":"7:03"},{"day":20,"seharEnd":"4:58","fajr":"5:03","sunrise":"6:26","ishraq":"6:37","dhuhr":"12:02","asrShafi":"3:13","asrHanafi":"4:00","maghrib":"5:43","isha":"7:01"},{"day":21,"seharEnd":"4:59","fajr":"5:04","sunrise":"6:27","ishraq":"6:37","dhuhr":"12:02","asrShafi":"3:12","asrHanafi":"3:59","maghrib":"5:42","isha":"7:00"},{"day":22,"seharEnd":"5:00","fajr":"5:05","sunrise":"6:27","ishraq":"6:38","dhuhr":"12:01","asrShafi":"3:11","asrHanafi":"3:58","maghrib":"5:41","isha":"6:59"},{"day":23,"seharEnd":"5:00","fajr":"5:05","sunrise":"6:28","ishraq":"6:39","dhuhr":"12:01","asrShafi":"3:11","asrHanafi":"3:57","maghrib":"5:39","isha":"6:58"},{"day":24,"seharEnd":"5:01","fajr":"5:06","sunrise":"6:29","ishraq":"6:40","dhuhr":"12:01","asrShafi":"3:10","asrHanafi":"3:56","maghrib":"5:38","isha":"6:57"},{"day":25,"seharEnd":"5:02","fajr":"5:07","sunrise":"6:30","ishraq":"6:41","dhuhr":"12:01","asrShafi":"3:09","asrHanafi":"3:55","maghrib":"5:37","isha":"6:56"},{"day":26,"seharEnd":"5:03","fajr":"5:08","sunrise":"6:31","ishraq":"6:42","dhuhr":"12:01","asrShafi":"3:08","asrHanafi":"3:54","maghrib":"5:36","isha":"6:55"},{"day":27,"seharEnd":"5:03","fajr":"5:08","sunrise":"6:31","ishraq":"6:42","dhuhr":"12:01","asrShafi":"3:07","asrHanafi":"3:53","maghrib":"5:35","isha":"6:55"},{"day":28,"seharEnd":"5:04","fajr":"5:09","sunrise":"6:32","ishraq":"6:43","dhuhr":"12:01","asrShafi":"3:07","asrHanafi":"3:52","maghrib":"5:34","isha":"6:54"},{"day":29,"seharEnd":"5:05","fajr":"5:10","sunrise":"6:33","ishraq":"6:44","dhuhr":"12:01","asrShafi":"3:06","asrHanafi":"3:51","maghrib":"5:33","isha":"6:53"},{"day":30,"seharEnd":"5:06","fajr":"5:11","sunrise":"6:34","ishraq":"6:45","dhuhr":"12:01","asrShafi":"3:05","asrHanafi":"3:50","maghrib":"5:32","isha":"6:52"},{"day":31,"seharEnd":"5:06","fajr":"5:11","sunrise":"6:35","ishraq":"6:46","dhuhr":"12:01","asrShafi":"3:05","asrHanafi":"3:49","maghrib":"5:31","isha":"6:51"}]},{"id":11,"u":"نومبر","e":"November","days":[{"day":1,"seharEnd":"5:07","fajr":"5:12","sunrise":"6:36","ishraq":"6:47","dhuhr":"12:01","asrShafi":"3:04","asrHanafi":"3:49","maghrib":"5:30","isha":"6:50"},{"day":2,"seharEnd":"5:08","fajr":"5:13","sunrise":"6:37","ishraq":"6:48","dhuhr":"12:01","asrShafi":"3:03","asrHanafi":"3:48","maghrib":"5:30","isha":"6:50"},{"day":3,"seharEnd":"5:09","fajr":"5:14","sunrise":"6:38","ishraq":"6:49","dhuhr":"12:01","asrShafi":"3:02","asrHanafi":"3:47","maghrib":"5:29","isha":"6:49"},{"day":4,"seharEnd":"5:09","fajr":"5:14","sunrise":"6:38","ishraq":"6:50","dhuhr":"12:01","asrShafi":"3:02","asrHanafi":"3:46","maghrib":"5:28","isha":"6:48"},{"day":5,"seharEnd":"5:10","fajr":"5:15","sunrise":"6:39","ishraq":"6:50","dhuhr":"12:01","asrShafi":"3:01","asrHanafi":"3:45","maghrib":"5:27","isha":"6:47"},{"day":6,"seharEnd":"5:11","fajr":"5:16","sunrise":"6:40","ishraq":"6:51","dhuhr":"12:01","asrShafi":"3:01","asrHanafi":"3:45","maghrib":"5:26","isha":"6:47"},{"day":7,"seharEnd":"5:12","fajr":"5:17","sunrise":"6:41","ishraq":"6:52","dhuhr":"12:01","asrShafi":"3:00","asrHanafi":"3:44","maghrib":"5:25","isha":"6:46"},{"day":8,"seharEnd":"5:12","fajr":"5:17","sunrise":"6:42","ishraq":"6:53","dhuhr":"12:01","asrShafi":"2:59","asrHanafi":"3:43","maghrib":"5:25","isha":"6:45"},{"day":9,"seharEnd":"5:13","fajr":"5:18","sunrise":"6:43","ishraq":"6:54","dhuhr":"12:01","asrShafi":"2:59","asrHanafi":"3:43","maghrib":"5:24","isha":"6:45"},{"day":10,"seharEnd":"5:14","fajr":"5:19","sunrise":"6:44","ishraq":"6:55","dhuhr":"12:01","asrShafi":"2:58","asrHanafi":"3:42","maghrib":"5:23","isha":"6:44"},{"day":11,"seharEnd":"5:15","fajr":"5:20","sunrise":"6:45","ishraq":"6:56","dhuhr":"12:01","asrShafi":"2:58","asrHanafi":"3:42","maghrib":"5:22","isha":"6:44"},{"day":12,"seharEnd":"5:15","fajr":"5:20","sunrise":"6:45","ishraq":"6:57","dhuhr":"12:01","asrShafi":"2:57","asrHanafi":"3:40","maghrib":"5:22","isha":"6:43"},{"day":13,"seharEnd":"5:16","fajr":"5:21","sunrise":"6:46","ishraq":"6:58","dhuhr":"12:01","asrShafi":"2:57","asrHanafi":"3:40","maghrib":"5:21","isha":"6:43"},{"day":14,"seharEnd":"5:17","fajr":"5:22","sunrise":"6:47","ishraq":"6:59","dhuhr":"12:02","asrShafi":"2:56","asrHanafi":"3:39","maghrib":"5:21","isha":"6:42"},{"day":15,"seharEnd":"5:18","fajr":"5:23","sunrise":"6:48","ishraq":"7:00","dhuhr":"12:02","asrShafi":"2:56","asrHanafi":"3:39","maghrib":"5:20","isha":"6:42"},{"day":16,"seharEnd":"5:19","fajr":"5:24","sunrise":"6:49","ishraq":"7:01","dhuhr":"12:02","asrShafi":"2:56","asrHanafi":"3:38","maghrib":"5:20","isha":"6:41"},{"day":17,"seharEnd":"5:19","fajr":"5:24","sunrise":"6:50","ishraq":"7:02","dhuhr":"12:02","asrShafi":"2:55","asrHanafi":"3:38","maghrib":"5:19","isha":"6:41"},{"day":18,"seharEnd":"5:20","fajr":"5:25","sunrise":"6:51","ishraq":"7:03","dhuhr":"12:02","asrShafi":"2:55","asrHanafi":"3:37","maghrib":"5:19","isha":"6:41"},{"day":19,"seharEnd":"5:21","fajr":"5:26","sunrise":"6:52","ishraq":"7:03","dhuhr":"12:03","asrShafi":"2:54","asrHanafi":"3:37","maghrib":"5:18","isha":"6:40"},{"day":20,"seharEnd":"5:22","fajr":"5:27","sunrise":"6:53","ishraq":"7:04","dhuhr":"12:03","asrShafi":"2:54","asrHanafi":"3:36","maghrib":"5:18","isha":"6:40"},{"day":21,"seharEnd":"5:22","fajr":"5:27","sunrise":"6:54","ishraq":"7:05","dhuhr":"12:03","asrShafi":"2:54","asrHanafi":"3:36","maghrib":"5:17","isha":"6:40"},{"day":22,"seharEnd":"5:23","fajr":"5:28","sunrise":"6:55","ishraq":"7:06","dhuhr":"12:03","asrShafi":"2:54","asrHanafi":"3:36","maghrib":"5:17","isha":"6:40"},{"day":23,"seharEnd":"5:24","fajr":"5:29","sunrise":"6:55","ishraq":"7:07","dhuhr":"12:04","asrShafi":"2:53","asrHanafi":"3:35","maghrib":"5:16","isha":"6:39"},{"day":24,"seharEnd":"5:25","fajr":"5:30","sunrise":"6:56","ishraq":"7:08","dhuhr":"12:04","asrShafi":"2:53","asrHanafi":"3:35","maghrib":"5:16","isha":"6:39"},{"day":25,"seharEnd":"5:26","fajr":"5:31","sunrise":"6:57","ishraq":"7:09","dhuhr":"12:04","asrShafi":"2:53","asrHanafi":"3:35","maghrib":"5:16","isha":"6:39"},{"day":26,"seharEnd":"5:26","fajr":"5:31","sunrise":"6:58","ishraq":"7:10","dhuhr":"12:05","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:16","isha":"6:39"},{"day":27,"seharEnd":"5:27","fajr":"5:32","sunrise":"6:59","ishraq":"7:11","dhuhr":"12:05","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":28,"seharEnd":"5:28","fajr":"5:33","sunrise":"7:00","ishraq":"7:12","dhuhr":"12:05","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":29,"seharEnd":"5:29","fajr":"5:34","sunrise":"7:01","ishraq":"7:13","dhuhr":"12:06","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":30,"seharEnd":"5:29","fajr":"5:34","sunrise":"7:02","ishraq":"7:13","dhuhr":"12:06","asrShafi":"2:52","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"}]},{"id":12,"u":"دسمبر","e":"December","days":[{"day":1,"seharEnd":"5:30","fajr":"5:35","sunrise":"7:02","ishraq":"7:14","dhuhr":"12:06","asrShafi":"2:52","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":2,"seharEnd":"5:31","fajr":"5:36","sunrise":"7:03","ishraq":"7:15","dhuhr":"12:07","asrShafi":"2:52","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":3,"seharEnd":"5:32","fajr":"5:37","sunrise":"7:04","ishraq":"7:16","dhuhr":"12:07","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":4,"seharEnd":"5:32","fajr":"5:37","sunrise":"7:05","ishraq":"7:17","dhuhr":"12:07","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":5,"seharEnd":"5:33","fajr":"5:38","sunrise":"7:06","ishraq":"7:18","dhuhr":"12:08","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":6,"seharEnd":"5:34","fajr":"5:39","sunrise":"7:07","ishraq":"7:19","dhuhr":"12:08","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":7,"seharEnd":"5:34","fajr":"5:39","sunrise":"7:07","ishraq":"7:19","dhuhr":"12:09","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":8,"seharEnd":"5:35","fajr":"5:40","sunrise":"7:08","ishraq":"7:20","dhuhr":"12:09","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:39"},{"day":9,"seharEnd":"5:36","fajr":"5:41","sunrise":"7:09","ishraq":"7:21","dhuhr":"12:10","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:40"},{"day":10,"seharEnd":"5:36","fajr":"5:41","sunrise":"7:10","ishraq":"7:22","dhuhr":"12:10","asrShafi":"2:53","asrHanafi":"3:34","maghrib":"5:15","isha":"6:40"},{"day":11,"seharEnd":"5:37","fajr":"5:42","sunrise":"7:10","ishraq":"7:22","dhuhr":"12:11","asrShafi":"2:54","asrHanafi":"3:35","maghrib":"5:15","isha":"6:40"},{"day":12,"seharEnd":"5:38","fajr":"5:43","sunrise":"7:11","ishraq":"7:23","dhuhr":"12:11","asrShafi":"2:54","asrHanafi":"3:35","maghrib":"5:16","isha":"6:40"},{"day":13,"seharEnd":"5:38","fajr":"5:43","sunrise":"7:12","ishraq":"7:24","dhuhr":"12:12","asrShafi":"2:54","asrHanafi":"3:35","maghrib":"5:16","isha":"6:41"},{"day":14,"seharEnd":"5:39","fajr":"5:44","sunrise":"7:12","ishraq":"7:24","dhuhr":"12:12","asrShafi":"2:55","asrHanafi":"3:35","maghrib":"5:16","isha":"6:41"},{"day":15,"seharEnd":"5:40","fajr":"5:45","sunrise":"7:13","ishraq":"7:25","dhuhr":"12:12","asrShafi":"2:55","asrHanafi":"3:35","maghrib":"5:16","isha":"6:41"},{"day":16,"seharEnd":"5:40","fajr":"5:45","sunrise":"7:14","ishraq":"7:26","dhuhr":"12:13","asrShafi":"2:55","asrHanafi":"3:36","maghrib":"5:16","isha":"6:42"},{"day":17,"seharEnd":"5:41","fajr":"5:46","sunrise":"7:14","ishraq":"7:26","dhuhr":"12:13","asrShafi":"2:56","asrHanafi":"3:36","maghrib":"5:17","isha":"6:42"},{"day":18,"seharEnd":"5:41","fajr":"5:46","sunrise":"7:15","ishraq":"7:27","dhuhr":"12:14","asrShafi":"2:56","asrHanafi":"3:37","maghrib":"5:17","isha":"6:43"},{"day":19,"seharEnd":"5:42","fajr":"5:47","sunrise":"7:15","ishraq":"7:27","dhuhr":"12:14","asrShafi":"2:57","asrHanafi":"3:37","maghrib":"5:18","isha":"6:43"},{"day":20,"seharEnd":"5:42","fajr":"5:47","sunrise":"7:16","ishraq":"7:28","dhuhr":"12:15","asrShafi":"2:57","asrHanafi":"3:37","maghrib":"5:18","isha":"6:44"},{"day":21,"seharEnd":"5:43","fajr":"5:48","sunrise":"7:16","ishraq":"7:28","dhuhr":"12:15","asrShafi":"2:58","asrHanafi":"3:38","maghrib":"5:19","isha":"6:44"},{"day":22,"seharEnd":"5:43","fajr":"5:48","sunrise":"7:17","ishraq":"7:29","dhuhr":"12:16","asrShafi":"2:58","asrHanafi":"3:38","maghrib":"5:19","isha":"6:45"},{"day":23,"seharEnd":"5:44","fajr":"5:49","sunrise":"7:17","ishraq":"7:29","dhuhr":"12:16","asrShafi":"2:59","asrHanafi":"3:39","maghrib":"5:20","isha":"6:45"},{"day":24,"seharEnd":"5:44","fajr":"5:49","sunrise":"7:18","ishraq":"7:30","dhuhr":"12:17","asrShafi":"2:59","asrHanafi":"3:40","maghrib":"5:20","isha":"6:46"},{"day":25,"seharEnd":"5:45","fajr":"5:50","sunrise":"7:18","ishraq":"7:30","dhuhr":"12:17","asrShafi":"3:00","asrHanafi":"3:40","maghrib":"5:21","isha":"6:46"},{"day":26,"seharEnd":"5:45","fajr":"5:50","sunrise":"7:18","ishraq":"7:31","dhuhr":"12:18","asrShafi":"3:00","asrHanafi":"3:41","maghrib":"5:21","isha":"6:47"},{"day":27,"seharEnd":"5:45","fajr":"5:50","sunrise":"7:19","ishraq":"7:31","dhuhr":"12:18","asrShafi":"3:01","asrHanafi":"3:41","maghrib":"5:22","isha":"6:47"},{"day":28,"seharEnd":"5:46","fajr":"5:51","sunrise":"7:19","ishraq":"7:31","dhuhr":"12:19","asrShafi":"3:02","asrHanafi":"3:42","maghrib":"5:22","isha":"6:48"},{"day":29,"seharEnd":"5:46","fajr":"5:51","sunrise":"7:19","ishraq":"7:31","dhuhr":"12:19","asrShafi":"3:02","asrHanafi":"3:43","maghrib":"5:23","isha":"6:49"},{"day":30,"seharEnd":"5:46","fajr":"5:51","sunrise":"7:20","ishraq":"7:32","dhuhr":"12:20","asrShafi":"3:03","asrHanafi":"3:43","maghrib":"5:24","isha":"6:49"},{"day":31,"seharEnd":"5:47","fajr":"5:52","sunrise":"7:20","ishraq":"7:32","dhuhr":"12:20","asrShafi":"3:04","asrHanafi":"3:44","maghrib":"5:25","isha":"6:50"}]}];
+    var WA_LINKS = [{"title":"واٹس ایپ چینل (خانقاہ دارالفلاح)","sub":"Official WhatsApp Channel","url":"https://whatsapp.com/channel/0029VaHFtAKDDmFU33nD360K","type":"channel"},{"title":"اصلاح وتربیت","sub":"WhatsApp Group - Islah-o-Tarbiyat","url":"https://chat.whatsapp.com/F8R7NYrrC9y8Qh3ahZjbKP","type":"group"},{"title":"درس قرآن","sub":"WhatsApp Group - Dars-e-Quran","url":"https://chat.whatsapp.com/LMrsIec0blR3YgPgtj7pZw","type":"group"},{"title":"دردِ دل","sub":"WhatsApp Group - Dard-e-Dil","url":"https://chat.whatsapp.com/KOMhllk91BM6XagfBrHnAD","type":"group"},{"title":"مجلس محبت الٰہی","sub":"WhatsApp Group - Majlis-e-Mohabbat-e-Ilahi","url":"https://chat.whatsapp.com/LfAEjp6PNFXExk9VfnnGuy?s=sh\u0026p=a\u0026mlu=3","type":"group"},{"title":"خانقاہ دارالفلاح (عمومی رابطہ و بیانات)","sub":"WhatsApp Group - General Announcements","url":"https://chat.whatsapp.com/DvTQSQgBY047UpvZaG4j1n","type":"group"}];
+
+    var state = {
+      lang: localStorage.getItem('kdf_bl_lang') || 'ur',
+      folder: 'ALL',
+      query: '',
+      bannuMonth: new Date().getMonth() + 1
+    };
+
+    var I18N = {
+      ur: {
+        dir: 'rtl',
+        title: 'خانقاہ دارالفلاح',
+        sub: 'شیخ الحدیث حضرت مولانا پیر محمد جمشید نقشبندی مجددی (دامت برکاتہم)',
+        ticker: 'تازہ ترین اعلان',
+        bannuBtn: '📅 بنوں دائمی نقشہ اوقات نماز (12 مہینے)',
+        foldersHeading: '📂 آفیشل آڈیو فولڈرز',
+        tracksHeading: '🎙️ بیانات و دروسِ قرآن',
+        booksHeading: '📚 اسلامی کتب لائبریری',
+        postersHeading: '📰 اعلانات و اشتہارات',
+        allFolders: 'تمام بیانات',
+        listen: '▶️ سنیں',
+        download: '⬇️ ڈاؤنلوڈ',
+        downloading: '⏳ ڈاؤنلوڈ...',
+        saved: '✅ محفوظ ہو گیا!',
+        readPdf: '📖 پڑھیں',
+        searchPh: 'بیانات، کتب یا فولڈر تلاش کریں...',
+        waDrawer: '💬 واٹس ایپ گروپس اور چینل',
+        bannuTitle: 'دائمی نقشہ اوقات نماز و روزہ — بنوں (12 مہینے)',
+        cols: ['تاریخ','انتہائے سحر','فجر','طلوع','اشراق','ظہر','عصر شافعی','عصر حنفی','مغرب','عشاء'],
+        pLabels: ['انتہائے سحر','فجر','طلوع آفتاب','اشراق','ظہر','عصر حنفی','مغرب','عشاء'],
+        waGroups: '👥 واٹس ایپ گروپس',
+        waChannel: '📢 واٹس ایپ چینل',
+        website: '🌐 ویب سائٹ'
+      },
+      en: {
+        dir: 'ltr',
+        title: 'Khanqah Darul Falah',
+        sub: 'Hazrat Maulana Peer Muhammad Jamshed Naqshbandi Mujaddidi (D.B.)',
+        ticker: 'Latest Announcement',
+        bannuBtn: '📅 12-Month Bannu Prayer Chart',
+        foldersHeading: '📂 Official Audio Collections',
+        tracksHeading: '🎙️ Bayanat & Dars-e-Quran',
+        booksHeading: '📚 Islamic Books Library',
+        postersHeading: '📰 News & Posters',
+        allFolders: 'All Bayanat',
+        listen: '▶️ Listen',
+        download: '⬇️ Download',
+        downloading: '⏳ Saving...',
+        saved: '✅ Saved!',
+        readPdf: '📖 Read PDF',
+        searchPh: 'Search bayanat, books or folders...',
+        waDrawer: '💬 Official WhatsApp Groups & Channel',
+        bannuTitle: 'Permanent Prayer Timetable — Bannu (12 Months)',
+        cols: ['Date','Sehar End','Fajr','Sunrise','Ishraq','Dhuhr','Asr (S)','Asr (H)','Maghrib','Isha'],
+        pLabels: ['Sehar End','Fajr','Sunrise','Ishraq','Dhuhr','Asr','Maghrib','Isha'],
+        waGroups: '👥 WhatsApp Groups',
+        waChannel: '📢 WhatsApp Channel',
+        website: '🌐 Website'
+      },
+      ps: {
+        dir: 'rtl',
+        title: 'خانقاہ دارالفلاح',
+        sub: 'حضرت مولانا پیر محمد جمشید نقشبندی مجددی (دامت برکاتہم)',
+        ticker: 'تازه اعلان',
+        bannuBtn: '📅 د بنو ۱۲ میاشتنی د لمانځه مهالویش',
+        foldersHeading: '📂 آفیشل آډیو فولډرونه',
+        tracksHeading: '🎙️ بیانات او درس قرآن',
+        booksHeading: '📚 اسلامي کتابونه',
+        postersHeading: '📰 اعلانونه',
+        allFolders: 'ټول بیانات',
+        listen: '▶️ واورئ',
+        download: '⬇️ ډاونلوډ',
+        downloading: '⏳ ډاونلوډ...',
+        saved: '✅ خوندي شو!',
+        readPdf: '📖 لوستل',
+        searchPh: 'بیانات یا کتابونه ولټوئ...',
+        waDrawer: '💬 واټس اپ ګروپونه او چینل',
+        bannuTitle: 'دائمي نقشه اوقات نماز — بنوں (۱۲ میاشتې)',
+        cols: ['تاریخ','سحر','سهار','لمر ختو','اشراق','ماسپښین','عصر شافعی','عصر حنفی','ماښام','ماخوستن'],
+        pLabels: ['سحر','سهار','لمر ختو','اشراق','ماسپښین','مازیګر','ماښام','ماخوستن'],
+        waGroups: '👥 واټس اپ ګروپونه',
+        waChannel: '📢 واټس اپ چینل',
+        website: '🌐 ویب پاڼه'
+      },
+      ar: {
+        dir: 'rtl',
+        title: 'خانقاه دار الفلاح',
+        sub: 'الشيخ مولانا بير محمد جمشيد النقشبندي المجددي',
+        ticker: 'أحدث إعلان',
+        bannuBtn: '📅 جدول أوقات الصلاة لبنو (12 شهراً)',
+        foldersHeading: '📂 المجموعات الصوتية الرسمية',
+        tracksHeading: '🎙️ المحاضرات ودروس القرآن',
+        booksHeading: '📚 مكتبة الكتب الإسلامية',
+        postersHeading: '📰 الإعلانات والملصقات',
+        allFolders: 'جميع المحاضرات',
+        listen: '▶️ استماع',
+        download: '⬇️ تحميل',
+        downloading: '⏳ جاري...',
+        saved: '✅ تم الحفظ!',
+        readPdf: '📖 قراءة',
+        searchPh: 'ابحث عن محاضرة أو كتاب...',
+        waDrawer: '💬 مجموعات وقناة واتساب',
+        bannuTitle: 'جدول أوقات الصلاة الدائم — بنو (12 شهراً)',
+        cols: ['التاريخ','السحور','الفجر','الشروق','الإشراق','الظهر','العصر ش','العصر ح','المغرب','العشاء'],
+        pLabels: ['السحور','الفجر','الشروق','الإشراق','الظهر','العصر','المغرب','العشاء'],
+        waGroups: '👥 مجموعات واتساب',
+        waChannel: '📢 قناة واتساب',
+        website: '🌐 الموقع'
+      }
+    };
+
+    function T() { return I18N[state.lang] || I18N.ur; }
+    function isRtlLang() { return T().dir === 'rtl'; }
+
+    function downloadBlobDirect(url, filename, btn) {
+      var prevText = btn ? btn.textContent : '';
+      if (btn) btn.textContent = T().downloading;
+      fetch(url, { mode: 'cors' }).then(function(r){
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.blob();
+      }).then(function(blob){
+        var bUrl = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = bUrl;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){
+          try { document.body.removeChild(a); } catch(e){}
+          URL.revokeObjectURL(bUrl);
+        }, 60000);
+        if (btn) {
+          btn.textContent = T().saved;
+          setTimeout(function(){ btn.textContent = prevText; }, 2500);
+        }
+      }).catch(function(){
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        try { document.body.removeChild(a); } catch(e){}
+        if (btn) btn.textContent = prevText;
+      });
+    }
+
+    function applyTranslations() {
+      var dict = T();
+      document.documentElement.dir = dict.dir;
+      document.documentElement.lang = state.lang;
+      document.getElementById('kdfAppTitle').textContent = dict.title;
+      document.getElementById('kdfAppSub').textContent = dict.sub;
+      document.getElementById('kdfTickerBadge').textContent = dict.ticker;
+      document.getElementById('kdfOpenBannuBtn').textContent = dict.bannuBtn;
+      document.getElementById('kdfOpenBannuBtn2').textContent = dict.bannuBtn;
+      document.getElementById('kdfFoldersHeading').textContent = dict.foldersHeading;
+      document.getElementById('kdfTracksHeading').textContent = dict.tracksHeading;
+      document.getElementById('kdfBooksHeading').textContent = dict.booksHeading;
+      document.getElementById('kdfPostersHeading').textContent = dict.postersHeading;
+      document.getElementById('kdfSearchInput').placeholder = dict.searchPh;
+      document.getElementById('kdfWaDrawerTitle').textContent = dict.waDrawer;
+      document.getElementById('kdfBannuModalTitle').textContent = dict.bannuTitle;
+      document.getElementById('kdfFabWaBtn').textContent = dict.waGroups;
+      document.getElementById('kdfFabCh').textContent = dict.waChannel;
+      document.getElementById('kdfFabWeb').textContent = dict.website;
+      renderTodayPrayers();
+      renderFolders();
+      renderTracks();
+      renderBooksAndPosters();
+      renderBannuTable();
+    }
+
+    function updateClock() {
+      var now = new Date();
+      var hh = String(now.getHours()).padStart(2,'0');
+      var mm = String(now.getMinutes()).padStart(2,'0');
+      var ss = String(now.getSeconds()).padStart(2,'0');
+      document.getElementById('kdfLiveClock').textContent = hh + ':' + mm + ':' + ss;
+      try {
+        var loc = isRtlLang() ? 'ur-PK' : 'en-US';
+        var greg = now.toLocaleDateString(loc, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        var hijri = new Intl.DateTimeFormat(loc + '-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+        document.getElementById('kdfLiveDates').textContent = hijri + ' • ' + greg;
+      } catch(e) {}
+    }
+
+    function renderTodayPrayers() {
+      var now = new Date();
+      var m = BANNU.find(function(x){ return x.id === now.getMonth() + 1; }) || BANNU[0];
+      if (!m) return;
+      var dayRow = m.days.find(function(d){ return d.day === now.getDate(); }) || m.days[0];
+      if (!dayRow) return;
+      var labels = T().pLabels;
+      var vals = [dayRow.seharEnd, dayRow.fajr, dayRow.sunrise, dayRow.ishraq, dayRow.dhuhr, dayRow.asrHanafi, dayRow.maghrib, dayRow.isha];
+      var html = '';
+      for (var i = 0; i < labels.length; i++) {
+        html += '<div class="kdf-prayer-chip"><div class="lbl">' + labels[i] + '</div><div class="val">' + vals[i] + '</div></div>';
+      }
+      document.getElementById('kdfTodayPrayers').innerHTML = html;
+    }
+
+    function renderFolders() {
+      var dict = T();
+      var grid = document.getElementById('kdfFoldersGrid');
+      var html = '<button type="button" class="kdf-folder-card ' + (state.folder === 'ALL' ? 'active' : '') + '" data-fid="ALL"><span class="kdf-folder-name">📁 ' + dict.allFolders + '</span><span class="kdf-folder-meta">' + TRACKS.length + '</span></button>';
+      FOLDERS.forEach(function(f){
+        var name = isRtlLang() ? (f.urdu || f.title) : (f.title || f.urdu);
+        var cnt = TRACKS.filter(function(t){ return t.c === f.id; }).length;
+        html += '<button type="button" class="kdf-folder-card ' + (state.folder === f.id ? 'active' : '') + '" data-fid="' + f.id + '"><span class="kdf-folder-name">📂 ' + name + '</span><span class="kdf-folder-meta">' + cnt + ' MP3</span></button>';
+      });
+      grid.innerHTML = html;
+      grid.querySelectorAll('.kdf-folder-card').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          state.folder = btn.getAttribute('data-fid') || 'ALL';
+          renderFolders();
+          renderTracks();
+        });
+      });
+    }
+
+    function renderTracks() {
+      var q = state.query.toLowerCase().trim();
+      var dict = T();
+      var list = TRACKS.filter(function(tr){
+        if (state.folder !== 'ALL' && tr.c !== state.folder) return false;
+        if (!q) return true;
+        return (tr.u + ' ' + tr.t).toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById('kdfTrackCountBadge').textContent = '(' + list.length + ')';
+      var container = document.getElementById('kdfTracksList');
+      var slice = list.slice(0, 80);
+      var html = '';
+      slice.forEach(function(tr, idx){
+        var title = isRtlLang() ? (tr.u || tr.t) : (tr.t || tr.u);
+        var fname = (tr.fn || title).replace(/[\\/:*?"<>|]/g, '_') + '.mp3';
+        html += '<div class="kdf-track-row"><div class="kdf-track-title">' + (idx + 1) + '. ' + title + '</div><div class="kdf-track-btns"><button type="button" class="kdf-mini-btn play" data-url="' + tr.url + '" data-title="' + title.replace(/"/g, '&quot;') + '">' + dict.listen + '</button><button type="button" class="kdf-mini-btn dl" data-url="' + tr.url + '" data-fn="' + fname.replace(/"/g, '&quot;') + '">' + dict.download + '</button></div></div>';
+      });
+      container.innerHTML = html || '<div class="kdf-track-row">No bayanat matched.</div>';
+      container.querySelectorAll('.kdf-mini-btn.play').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var audioEl = document.getElementById('kdfAudioEl');
+          document.getElementById('kdfPlayerTitle').textContent = btn.getAttribute('data-title');
+          audioEl.src = btn.getAttribute('data-url');
+          document.getElementById('kdfPlayerBar').classList.add('open');
+          audioEl.play().catch(function(){});
+        });
+      });
+      container.querySelectorAll('.kdf-mini-btn.dl').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          downloadBlobDirect(btn.getAttribute('data-url'), btn.getAttribute('data-fn'), btn);
+        });
+      });
+    }
+
+    function renderBooksAndPosters() {
+      var dict = T();
+      if (BOOKS.length > 0) {
+        document.getElementById('kdfBooksSection').style.display = 'block';
+        var bHtml = '';
+        BOOKS.forEach(function(bk){
+          var title = isRtlLang() ? (bk.u || bk.t) : (bk.t || bk.u);
+          bHtml += '<div class="kdf-folder-card"><div class="kdf-folder-name">📖 ' + title + '</div><div style="display:flex;gap:6px;margin-top:6px"><a href="' + bk.pdf + '" target="_blank" rel="noopener noreferrer" class="kdf-mini-btn play">' + dict.readPdf + '</a><button type="button" class="kdf-mini-btn bk-dl" data-url="' + bk.pdf + '" data-fn="' + (bk.fn || 'book.pdf') + '">' + dict.download + '</button></div></div>';
+        });
+        var bGrid = document.getElementById('kdfBooksGrid');
+        bGrid.innerHTML = bHtml;
+        bGrid.querySelectorAll('.bk-dl').forEach(function(btn){
+          btn.addEventListener('click', function(){ downloadBlobDirect(btn.getAttribute('data-url'), btn.getAttribute('data-fn'), btn); });
+        });
+      }
+      if (POSTERS.length > 0) {
+        document.getElementById('kdfPostersSection').style.display = 'block';
+        var pHtml = '';
+        POSTERS.forEach(function(p){
+          pHtml += '<div class="kdf-folder-card"><img src="' + p.img + '" alt="' + p.t + '" style="width:100%;height:140px;object-fit:cover;border-radius:10px" /><div class="kdf-folder-name" style="font-size:13px">' + p.t + '</div></div>';
+        });
+        document.getElementById('kdfPostersGrid').innerHTML = pHtml;
+      }
+    }
+
+    function renderBannuTable() {
+      var dict = T();
+      var tabsHtml = '';
+      BANNU.forEach(function(m){
+        var label = isRtlLang() ? m.u : m.e;
+        tabsHtml += '<button type="button" class="kdf-pill-btn ' + (state.bannuMonth === m.id ? 'active' : '') + '" data-mid="' + m.id + '">' + label + '</button>';
+      });
+      var tabsEl = document.getElementById('kdfBannuMonthTabs');
+      tabsEl.innerHTML = tabsHtml;
+      tabsEl.querySelectorAll('button').forEach(function(b){
+        b.addEventListener('click', function(){
+          state.bannuMonth = Number(b.getAttribute('data-mid'));
+          renderBannuTable();
+        });
+      });
+
+      var month = BANNU.find(function(x){ return x.id === state.bannuMonth; }) || BANNU[0];
+      if (!month) return;
+      var thHtml = '<tr>' + dict.cols.map(function(c){ return '<th>' + c + '</th>'; }).join('') + '</tr>';
+      var rowsHtml = month.days.map(function(d){
+        return '<tr><td>' + d.day + '</td><td>' + d.seharEnd + '</td><td>' + d.fajr + '</td><td>' + d.sunrise + '</td><td>' + d.ishraq + '</td><td>' + d.dhuhr + '</td><td>' + d.asrShafi + '</td><td>' + d.asrHanafi + '</td><td>' + d.maghrib + '</td><td>' + d.isha + '</td></tr>';
+      }).join('');
+      document.getElementById('kdfBannuTable').innerHTML = '<thead>' + thHtml + '</thead><tbody>' + rowsHtml + '</tbody>';
+    }
+
+    function downloadCsv(monthsToExport, filename) {
+      var rows = ['Month,Day,SeharEnd,Fajr,Sunrise,Ishraq,Dhuhr,AsrShafi,AsrHanafi,Maghrib,Isha'];
+      monthsToExport.forEach(function(m){
+        m.days.forEach(function(d){
+          rows.push([m.e, d.day, d.seharEnd, d.fajr, d.sunrise, d.ishraq, d.dhuhr, d.asrShafi, d.asrHanafi, d.maghrib, d.isha].join(','));
+        });
+      });
+      var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ try { document.body.removeChild(a); } catch(e){} URL.revokeObjectURL(url); }, 60000);
+    }
+
+    // Live Archive Sync for folders
+    function syncArchiveFolders() {
+      var btn = document.getElementById('kdfSyncArchiveBtn');
+      btn.textContent = '⏳ Syncing...';
+      Promise.all(FOLDERS.map(function(f){
+        return fetch('https://archive.org/metadata/' + encodeURIComponent(f.id))
+          .then(function(r){ return r.json(); })
+          .then(function(data){
+            if (!data || !Array.isArray(data.files)) return;
+            data.files.forEach(function(file){
+              if (!file.name || !/\.mp3$/i.test(file.name)) return;
+              var url = 'https://archive.org/download/' + encodeURIComponent(f.id) + '/' + file.name.split('/').map(encodeURIComponent).join('/');
+              var exists = TRACKS.some(function(t){ return t.url === url; });
+              if (!exists) {
+                var cleanTitle = (file.title || file.name.replace(/\.mp3$/i, '')).trim();
+                TRACKS.unshift({ id: f.id + '_' + file.name, c: f.id, t: cleanTitle, u: cleanTitle, url: url, fn: file.name, sz: file.size || '' });
+              }
+            });
+          }).catch(function(){});
+      })).then(function(){
+        btn.textContent = '✅ Synced';
+        renderFolders();
+        renderTracks();
+      });
+    }
+
+    // Populate WA drawer links
+    var waHtml = '';
+    WA_LINKS.forEach(function(w){
+      waHtml += '<a href="' + w.url + '" target="_blank" rel="noopener noreferrer">' + (isRtlLang() ? w.title : w.sub) + '</a>';
+    });
+    document.getElementById('kdfWaDrawerList').innerHTML = waHtml;
+
+    // Bind events
+    var langSel = document.getElementById('kdfLangSelect');
+    langSel.value = state.lang;
+    langSel.addEventListener('change', function(){
+      state.lang = langSel.value;
+      localStorage.setItem('kdf_bl_lang', state.lang);
+      applyTranslations();
+    });
+    document.getElementById('kdfThemeBtn').addEventListener('click', function(){
+      document.body.classList.toggle('kdf-light');
+    });
+    document.getElementById('kdfSearchInput').addEventListener('input', function(e){
+      state.query = e.target.value || '';
+      renderTracks();
+    });
+    document.getElementById('kdfSyncArchiveBtn').addEventListener('click', syncArchiveFolders);
+    document.getElementById('kdfPlayerClose').addEventListener('click', function(){
+      var a = document.getElementById('kdfAudioEl');
+      a.pause();
+      document.getElementById('kdfPlayerBar').classList.remove('open');
+    });
+    document.getElementById('kdfOpenBannuBtn').addEventListener('click', function(){
+      document.getElementById('kdfBannuModal').classList.add('open');
+    });
+    document.getElementById('kdfOpenBannuBtn2').addEventListener('click', function(){
+      document.getElementById('kdfBannuModal').classList.add('open');
+    });
+    document.getElementById('kdfCloseBannuModal').addEventListener('click', function(){
+      document.getElementById('kdfBannuModal').classList.remove('open');
+    });
+    document.getElementById('kdfDownloadCsvBtn').addEventListener('click', function(){
+      var m = BANNU.find(function(x){ return x.id === state.bannuMonth; }) || BANNU[0];
+      downloadCsv([m], 'Bannu-Timetable-' + m.e + '.csv');
+    });
+    document.getElementById('kdfDownloadAllCsvBtn').addEventListener('click', function(){
+      downloadCsv(BANNU, 'Bannu-Timetable-All-12-Months.csv');
+    });
+    document.getElementById('kdfFabMain').addEventListener('click', function(){
+      document.getElementById('kdfFabMenu').classList.toggle('open');
+      document.getElementById('kdfWaDrawer').classList.remove('open');
+    });
+    document.getElementById('kdfFabWaBtn').addEventListener('click', function(){
+      document.getElementById('kdfWaDrawer').classList.toggle('open');
+    });
+    document.getElementById('kdfCloseWaDrawer').addEventListener('click', function(){
+      document.getElementById('kdfWaDrawer').classList.remove('open');
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    applyTranslations();
+  })();
+  //]]></script>
+</body>
+</html>

@@ -25,7 +25,14 @@ import {
   subscribeTargetComments,
 } from '../utils/commentsService';
 import { signInKhanqahAdmin } from '../utils/khanqahScheduleService';
-import { AppLanguage, DEFAULT_LANGUAGE, getDir } from '../data/translations';
+import {
+  AppLanguage,
+  DEFAULT_LANGUAGE,
+  UI_STRINGS,
+  getAppExtraStrings,
+  getDir,
+  pickLocalizedText,
+} from '../data/translations';
 
 interface CommentsBoxProps {
   targetId: string;
@@ -51,6 +58,9 @@ export const CommentsBox: React.FC<CommentsBoxProps> = ({
   onNotify,
 }) => {
   const dir = getDir(lang);
+  const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
+  const isUrFamily = lang === 'ur' || lang === 'fa' || lang === 'ps' || lang === 'ar';
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [comments, setComments] = useState<PublicCommentItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -104,11 +114,15 @@ export const CommentsBox: React.FC<CommentsBoxProps> = ({
       setCommentText('');
       setFormNotice({
         ok: true,
-        msg: 'ماشاءاللہ! آپ کا کمنٹ محفوظ ہو گیا، اب سب صارفین دیکھ سکتے ہیں ✓',
+        msg: isUrFamily
+          ? 'ماشاءاللہ! آپ کا کمنٹ محفوظ ہو گیا، اب سب صارفین دیکھ سکتے ہیں ✓'
+          : 'Your comment has been saved and is now visible to everyone ✓',
       });
-      onNotify?.('آپ کا کمنٹ محفوظ ہو گیا ✓');
+      onNotify?.(isUrFamily ? 'آپ کا کمنٹ محفوظ ہو گیا ✓' : 'Comment posted ✓');
     } catch (err) {
-      let msg = 'کمنٹ محفوظ کرنے میں مسئلہ پیش آیا، انٹرنیٹ چیک کر کے دوبارہ کوشش کریں';
+      let msg = isUrFamily
+        ? 'کمنٹ محفوظ کرنے میں مسئلہ پیش آیا، انٹرنیٹ چیک کر کے دوبارہ کوشش کریں'
+        : 'Could not save comment. Please check your internet connection.';
       if (err instanceof Error && err.message && !err.message.startsWith('{')) {
         msg = err.message;
       }
@@ -123,9 +137,9 @@ export const CommentsBox: React.FC<CommentsBoxProps> = ({
     setDeletingId(commentId);
     try {
       await deletePublicComment(commentId);
-      onNotify?.('کمنٹ حذف کر دیا گیا');
+      onNotify?.(isUrFamily ? 'کمنٹ حذف کر دیا گیا' : 'Comment deleted');
     } catch {
-      onNotify?.('کمنٹ حذف کرنے کی اجازت نہیں ملی');
+      onNotify?.(isUrFamily ? 'کمنٹ حذف کرنے کی اجازت نہیں ملی' : 'Not authorized to delete comment');
     } finally {
       setDeletingId(null);
     }
@@ -138,10 +152,10 @@ export const CommentsBox: React.FC<CommentsBoxProps> = ({
       dir={dir}
       className={`rounded-2xl border overflow-hidden transition-colors ${
         variant === 'panel-dark'
-          ? 'bg-black/25 border-[#d4af37]/45 text-emerald-50'
+          ? 'bg-[#09150f]/85 border-[#C49A45]/55 text-[#f0faf4]'
           : forceDarkBox
-          ? 'bg-[#081b11] border-[#d4af37]/45 text-emerald-50'
-          : 'bg-[#fdfaf2] border-[#d4af37]/60 text-[#11261b]'
+          ? 'bg-[#09150f] border-[#C49A45]/55 text-[#f0faf4]'
+          : 'bg-[#f0faf4] border-[#C49A45]/60 text-[#09150f]'
       }`}
     >
       <button
@@ -149,45 +163,45 @@ export const CommentsBox: React.FC<CommentsBoxProps> = ({
         onClick={() => setExpanded((v) => !v)}
         className={`relative w-full px-3 py-2 flex items-center justify-center gap-2 text-xs sm:text-[13px] font-extrabold cursor-pointer transition-colors ${
           variant === 'panel-dark'
-            ? 'bg-white/[0.08] hover:bg-white/[0.14] text-[#fef08a]'
+            ? 'bg-gradient-to-l from-[#064326] via-[#0c2317] to-[#064326] hover:brightness-110 text-[#F5B942]'
             : forceDarkBox
-            ? 'bg-[#0c2618] hover:bg-[#113320] text-[#d4af37]'
-            : 'bg-gradient-to-l from-[#eef6f0] to-[#faf4e4] hover:brightness-95 text-[#064326]'
+            ? 'bg-[#0c2317] hover:bg-[#113423] text-[#F5B942]'
+            : 'bg-gradient-to-l from-[#e2f2e9] to-[#f0faf4] hover:brightness-95 text-[#064326]'
         }`}
       >
         <span className="inline-flex items-center justify-center gap-1.5">
-          <MessageSquare className="w-3.5 h-3.5 text-[#d4af37] shrink-0" />
-          <span>{compactHeaderLabel || 'کمنٹ'}</span>
+          <MessageSquare className="w-3.5 h-3.5 text-[#F5B942] shrink-0" />
+          <span>{compactHeaderLabel || ex.commentsHeading}</span>
           {expanded && (
-            <span className="px-1.5 py-0.5 rounded bg-[#d4af37]/20 border border-[#d4af37]/50 text-[10px] tabular-nums shrink-0">
+            <span className="px-1.5 py-0.5 rounded bg-[#F5B942]/20 border border-[#C49A45]/50 text-[10px] tabular-nums shrink-0">
               {comments.length}
             </span>
           )}
         </span>
         {expanded ? (
-          <ChevronUp className="w-4 h-4 shrink-0 text-[#d4af37] absolute end-3" />
+          <ChevronUp className="w-4 h-4 shrink-0 text-[#F5B942] absolute end-3" />
         ) : (
-          <ChevronDown className="w-4 h-4 shrink-0 text-[#d4af37] absolute end-3" />
+          <ChevronDown className="w-4 h-4 shrink-0 text-[#F5B942] absolute end-3" />
         )}
       </button>
 
       {expanded && (
-        <div className="p-3 space-y-3 border-t border-[#d4af37]/25">
+        <div className="p-3 space-y-3 border-t border-[#C49A45]/30">
           {/* Comment Composer */}
           <form onSubmit={handleSubmit} className="space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
               <div className="sm:col-span-4 relative">
-                <User className="w-3.5 h-3.5 text-[#d4af37] absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
+                <User className="w-3.5 h-3.5 text-[#F5B942] absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
                 <input
                   type="text"
                   maxLength={50}
                   value={authorName}
                   onChange={(e) => setAuthorName(e.target.value)}
-                  placeholder="آپ کا نام (مثلاً: محمد احمد)"
+                  placeholder={ex.commentsNamePh}
                   className={`w-full ps-8 pe-2.5 py-1.5 rounded-xl border text-xs outline-none transition-colors ${
                     forceDarkBox
-                      ? 'bg-[#05140c] border-[#d4af37]/35 text-emerald-50 placeholder-emerald-200/45 focus:border-[#d4af37]'
-                      : 'bg-white border-emerald-900/20 text-[#11261b] placeholder-slate-400 focus:border-[#064326]'
+                      ? 'bg-[#09150f] border-[#C49A45]/40 text-[#f0faf4] placeholder-[#f0faf4]/45 focus:border-[#F5B942]'
+                      : 'bg-white border-[#C49A45]/35 text-[#09150f] placeholder-[#064326]/45 focus:border-[#F5B942]'
                   }`}
                 />
               </div>
@@ -198,24 +212,24 @@ export const CommentsBox: React.FC<CommentsBoxProps> = ({
                   maxLength={600}
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
-                  placeholder="اپنی رائے، تاثرات یا دعا یہاں لکھیں..."
+                  placeholder={ex.commentsTextPh}
                   className={`flex-1 px-3 py-1.5 rounded-xl border text-xs outline-none resize-y min-h-[36px] max-h-28 transition-colors ${
                     forceDarkBox
-                      ? 'bg-[#05140c] border-[#d4af37]/35 text-emerald-50 placeholder-emerald-200/45 focus:border-[#d4af37]'
-                      : 'bg-white border-emerald-900/20 text-[#11261b] placeholder-slate-400 focus:border-[#064326]'
+                      ? 'bg-[#09150f] border-[#C49A45]/40 text-[#f0faf4] placeholder-[#f0faf4]/45 focus:border-[#F5B942]'
+                      : 'bg-white border-[#C49A45]/35 text-[#09150f] placeholder-[#064326]/45 focus:border-[#F5B942]'
                   }`}
                 />
                 <button
                   type="submit"
                   disabled={isSubmitting || commentText.trim().length < 2}
-                  className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#064326] to-[#0a6338] hover:brightness-110 disabled:opacity-50 text-white border border-[#d4af37] text-xs font-extrabold inline-flex items-center gap-1 shrink-0 cursor-pointer active:scale-95 transition-all"
+                  className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] hover:brightness-110 disabled:opacity-50 text-[#09150f] border border-[#f0faf4]/40 text-xs font-extrabold inline-flex items-center gap-1 shrink-0 cursor-pointer active:scale-95 transition-all"
                 >
                   {isSubmitting ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#d4af37]" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#09150f]" />
                   ) : (
-                    <Send className="w-3.5 h-3.5 text-[#d4af37]" />
+                    <Send className="w-3.5 h-3.5 text-[#09150f]" />
                   )}
-                  <span>بھیجیں</span>
+                  <span>{isSubmitting ? ex.commentsSubmitting : ex.commentsSubmitBtn}</span>
                 </button>
               </div>
             </div>
@@ -224,7 +238,7 @@ export const CommentsBox: React.FC<CommentsBoxProps> = ({
               <div
                 className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 ${
                   formNotice.ok
-                    ? 'bg-emerald-500/15 border border-emerald-400/50 text-[#00ff99]'
+                    ? 'bg-[#F5B942]/15 border border-[#F5B942]/50 text-[#F5B942]'
                     : 'bg-rose-500/15 border border-rose-400/50 text-rose-300'
                 }`}
               >
@@ -237,14 +251,14 @@ export const CommentsBox: React.FC<CommentsBoxProps> = ({
           {/* Comments Feed */}
           {isLoading ? (
             <div className="py-4 flex items-center justify-center gap-2 text-xs opacity-75">
-              <Loader2 className="w-4 h-4 animate-spin text-[#d4af37]" />
-              <span>کمنٹس لوڈ ہو رہے ہیں...</span>
+              <Loader2 className="w-4 h-4 animate-spin text-[#F5B942]" />
+              <span>{t.loadingLabel}</span>
             </div>
           ) : loadError ? (
             <div className="py-3 text-center text-[11px] text-rose-300">{loadError}</div>
           ) : comments.length === 0 ? (
             <div className="py-3 text-center text-[11px] opacity-75">
-              ابھی تک اس حصے پر کوئی کمنٹ نہیں — پہلا خوبصورت کمنٹ آپ تحریر کریں!
+              {ex.commentsEmpty}
             </div>
           ) : (
             <div className="space-y-2 max-h-64 overflow-y-auto pe-1">
@@ -254,29 +268,33 @@ export const CommentsBox: React.FC<CommentsBoxProps> = ({
                   className={`p-2.5 rounded-xl border space-y-1 ${
                     item.isAdminReply
                       ? forceDarkBox
-                        ? 'bg-[#172816] border-[#d4af37]'
-                        : 'bg-amber-50 border-[#d4af37]'
+                        ? 'bg-[#113423] border-[#F5B942]'
+                        : 'bg-[#e2f2e9] border-[#C49A45]'
                       : forceDarkBox
-                      ? 'bg-white/[0.04] border-[#d4af37]/25'
-                      : 'bg-white border-emerald-900/10'
+                      ? 'bg-white/[0.04] border-[#C49A45]/30'
+                      : 'bg-white border-[#C49A45]/25'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[11px] font-extrabold text-[#d4af37] truncate">
+                      <span className="text-[11px] font-extrabold text-[#F5B942] truncate">
                         {item.authorName}
                       </span>
                       {item.isAdminReply && (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#064326] text-[#00ff99] border border-[#d4af37]/60 text-[9px] font-bold shrink-0">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#064326] text-[#F5B942] border border-[#C49A45]/75 text-[9px] font-bold shrink-0">
                           <ShieldCheck className="w-2.5 h-2.5" />
-                          <span>خانقاہ انتظامیہ</span>
+                          <span>{isUrFamily ? 'خانقاہ انتظامیہ' : 'Khanqah Admin'}</span>
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-[9.5px] opacity-65 tabular-nums">
-                        {formatCommentRelativeTimeUr(item.createdAtMs)}
+                        {isUrFamily
+                          ? formatCommentRelativeTimeUr(item.createdAtMs)
+                          : item.createdAtMs
+                            ? new Date(item.createdAtMs).toLocaleDateString()
+                            : ex.commentsJustNow}
                       </span>
                       {isAdmin && (
                         <button
@@ -284,7 +302,7 @@ export const CommentsBox: React.FC<CommentsBoxProps> = ({
                           onClick={() => handleDelete(item.id)}
                           disabled={deletingId === item.id}
                           className="p-1 rounded-md text-rose-400 hover:bg-rose-500/20 cursor-pointer disabled:opacity-50"
-                          title="کمنٹ حذف کریں"
+                          title={isUrFamily ? 'کمنٹ حذف کریں' : 'Delete comment'}
                         >
                           {deletingId === item.id ? (
                             <Loader2 className="w-3 h-3 animate-spin" />
@@ -330,6 +348,8 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
   onNotify,
 }) => {
   const dir = getDir(lang);
+  const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -351,27 +371,27 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-lg max-h-[90vh] flex flex-col rounded-3xl border-2 border-[#d4af37] overflow-hidden shadow-2xl ${
-          isDark ? 'bg-[#091d12] text-emerald-50' : 'bg-white text-[#11261b]'
+        className={`w-full max-w-lg max-h-[90vh] flex flex-col rounded-3xl border-2 border-[#C49A45] overflow-hidden shadow-2xl ${
+          isDark ? 'bg-[#09150f] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#09150f]'
         }`}
       >
-        <div className="bg-gradient-to-l from-[#004d00] via-[#064326] to-[#004d00] text-white px-4 py-3 border-b-2 border-[#d4af37] flex items-center justify-between gap-2">
+        <div className="bg-gradient-to-l from-[#064326] via-[#0c2317] to-[#064326] text-[#f0faf4] px-4 py-3 border-b-2 border-[#C49A45] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <MessageSquare className="w-4 h-4 text-[#d4af37] shrink-0" />
+            <MessageSquare className="w-4 h-4 text-[#F5B942] shrink-0" />
             <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-extrabold truncate">{targetTitle}</div>
-              <div className="text-[10px] text-[#fef08a]/85">
-                {COMMENT_TYPE_LABELS_UR[targetType]} — عوامی کمنٹس باکس
+              <div className="text-xs sm:text-sm font-extrabold truncate text-[#F5B942]">{targetTitle}</div>
+              <div className="text-[10px] text-[#f0faf4]/80">
+                {pickLocalizedText(lang, COMMENT_TYPE_LABELS_UR[targetType], targetType.replace('_', ' '))} — {ex.commentsHeading}
               </div>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="بند کریں"
+            aria-label={t.closeBtn}
             className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4 text-[#F5B942]" />
           </button>
         </div>
 
@@ -383,7 +403,7 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
             isDark={isDark}
             lang={lang}
             defaultExpanded
-            compactHeaderLabel="تمام صارفین کے کمنٹس اور آپ کی رائے"
+            compactHeaderLabel={ex.commentsHeading}
             onNotify={onNotify}
           />
         </div>
@@ -408,6 +428,9 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
   onNotify,
 }) => {
   const dir = getDir(lang);
+  const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
+  const isUrFamily = lang === 'ur' || lang === 'fa' || lang === 'ps' || lang === 'ar';
   const [items, setItems] = useState<PublicCommentItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -461,17 +484,19 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
       await postPublicComment({
         targetId: makeCommentTargetId('general', 'khanqah_app_general'),
         targetType: 'general',
-        targetTitle: 'خانقاہ دارالفلاح ایپ — عمومی آراء',
+        targetTitle: isUrFamily ? 'خانقاہ دارالفلاح ایپ — عمومی آراء' : 'Khanqah Darul Falah — General Feedback',
         authorName,
         text,
       });
       setText('');
-      onNotify?.('ماشاءاللہ! آپ کا کمنٹ محفوظ ہو گیا ✓');
+      onNotify?.(isUrFamily ? 'ماشاءاللہ! آپ کا کمنٹ محفوظ ہو گیا ✓' : 'Comment posted ✓');
     } catch (err) {
       const msg =
         err instanceof Error && err.message && !err.message.startsWith('{')
           ? err.message
-          : 'کمنٹ محفوظ کرنے میں مسئلہ پیش آیا';
+          : isUrFamily
+            ? 'کمنٹ محفوظ کرنے میں مسئلہ پیش آیا'
+            : 'Could not save comment';
       onNotify?.(msg);
     } finally {
       setSubmitting(false);
@@ -482,12 +507,16 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
     try {
       const res = await signInKhanqahAdmin();
       if (res.isAdmin) {
-        onNotify?.('خانقاہ منتظم تصدیق مکمل ہو گئی ✓');
+        onNotify?.(isUrFamily ? 'خانقاہ منتظم تصدیق مکمل ہو گئی ✓' : 'Admin verified ✓');
       } else {
-        onNotify?.('صرف مجاز خانقاہ منتظم اکاؤنٹ سے لاگ ان ہو سکتا ہے۔');
+        onNotify?.(
+          isUrFamily
+            ? 'صرف مجاز خانقاہ منتظم اکاؤنٹ سے لاگ ان ہو سکتا ہے۔'
+            : 'Only an authorized Khanqah admin account can sign in.'
+        );
       }
     } catch {
-      onNotify?.('لاگ ان مکمل نہیں ہو سکا');
+      onNotify?.(isUrFamily ? 'لاگ ان مکمل نہیں ہو سکا' : 'Sign-in could not complete');
     }
   };
 
@@ -499,29 +528,31 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl border-2 border-[#d4af37] overflow-hidden shadow-2xl ${
-          isDark ? 'bg-[#091d12] text-emerald-50' : 'bg-white text-[#11261b]'
+        className={`w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl border-2 border-[#C49A45] overflow-hidden shadow-2xl ${
+          isDark ? 'bg-[#09150f] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#09150f]'
         }`}
       >
-        <div className="bg-gradient-to-l from-[#004d00] via-[#064326] to-[#004d00] text-white px-4 py-3 border-b-2 border-[#d4af37] flex items-center justify-between gap-2 shrink-0">
+        <div className="bg-gradient-to-l from-[#064326] via-[#0c2317] to-[#064326] text-[#f0faf4] px-4 py-3 border-b-2 border-[#C49A45] flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <MessageSquare className="w-5 h-5 text-[#d4af37] shrink-0" />
+            <MessageSquare className="w-5 h-5 text-[#F5B942] shrink-0" />
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-extrabold truncate">
-                تمام صارفین کے تازہ کمنٹس اور آراء
+              <h3 className="text-sm sm:text-base font-extrabold truncate text-[#F5B942]">
+                {ex.commentsHeading}
               </h3>
-              <p className="text-[10.5px] text-[#fef08a]/85">
-                ہر آڈیو فولڈر، کتاب، اشتہار، اوقاتِ نماز اور آٹو سائلنٹ پر کیے گئے محفوظ کمنٹس
+              <p className="text-[10.5px] text-[#f0faf4]/80">
+                {isUrFamily
+                  ? 'ہر آڈیو فولڈر، کتاب، اشتہار، اوقاتِ نماز اور آٹو سائلنٹ پر کیے گئے محفوظ کمنٹس'
+                  : 'Public feedback across bayanat, books, posters, prayer timings & auto-silent'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="بند کریں"
+            aria-label={t.closeBtn}
             className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4 text-[#F5B942]" />
           </button>
         </div>
 
@@ -530,11 +561,11 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
           <form
             onSubmit={handleQuickGeneralComment}
             className={`p-3 rounded-2xl border space-y-2 ${
-              isDark ? 'bg-[#06150d] border-[#d4af37]/40' : 'bg-[#f8faf8] border-[#d4af37]/55'
+              isDark ? 'bg-[#0c2317] border-[#C49A45]/45' : 'bg-[#e2f2e9] border-[#C49A45]/55'
             }`}
           >
-            <div className="text-xs font-extrabold text-[#064326] dark:text-[#d4af37]">
-              ایپ اور خانقاہ کے بارے میں اپنا نیا کمنٹ لکھیں:
+            <div className="text-xs font-extrabold text-[#064326] dark:text-[#F5B942]">
+              {ex.commentsTextPh}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
               <input
@@ -542,11 +573,11 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
                 maxLength={50}
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="آپ کا نام"
+                placeholder={ex.commentsNamePh}
                 className={`sm:col-span-4 px-3 py-1.5 rounded-xl border text-xs outline-none ${
                   isDark
-                    ? 'bg-[#0b2316] border-[#d4af37]/35 text-emerald-50'
-                    : 'bg-white border-emerald-900/20 text-[#11261b]'
+                    ? 'bg-[#09150f] border-[#C49A45]/40 text-[#f0faf4]'
+                    : 'bg-white border-[#C49A45]/35 text-[#09150f]'
                 }`}
               />
               <div className="sm:col-span-8 flex gap-1.5">
@@ -555,24 +586,24 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
                   maxLength={600}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder="اپنی رائے یا دعا لکھیں..."
+                  placeholder={ex.commentsTextPh}
                   className={`flex-1 px-3 py-1.5 rounded-xl border text-xs outline-none ${
                     isDark
-                      ? 'bg-[#0b2316] border-[#d4af37]/35 text-emerald-50'
-                      : 'bg-white border-emerald-900/20 text-[#11261b]'
+                      ? 'bg-[#09150f] border-[#C49A45]/40 text-[#f0faf4]'
+                      : 'bg-white border-[#C49A45]/35 text-[#09150f]'
                   }`}
                 />
                 <button
                   type="submit"
                   disabled={submitting || text.trim().length < 2}
-                  className="px-3 py-1.5 rounded-xl bg-[#064326] hover:bg-[#095c34] disabled:opacity-50 text-white border border-[#d4af37] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-110 disabled:opacity-50 text-[#09150f] border border-[#f0faf4]/40 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   {submitting ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Send className="w-3.5 h-3.5 text-[#d4af37]" />
+                    <Send className="w-3.5 h-3.5" />
                   )}
-                  <span>بھیجیں</span>
+                  <span>{submitting ? ex.commentsSubmitting : ex.commentsSubmitBtn}</span>
                 </button>
               </div>
             </div>
@@ -581,15 +612,25 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
           {/* Filter Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {(
-              [
-                ['all', 'سب کمنٹس'],
-                ['audio_folder', 'آڈیو فولڈرز'],
-                ['audio_item', 'بیانات'],
-                ['book', 'کتب'],
-                ['poster', 'اشتہارات'],
-                ['prayer_timings', 'اوقاتِ نماز'],
-                ['auto_silent', 'آٹو سائلنٹ'],
-              ] as const
+              isUrFamily
+                ? ([
+                    ['all', 'سب کمنٹس'],
+                    ['audio_folder', 'آڈیو فولڈرز'],
+                    ['audio_item', 'بیانات'],
+                    ['book', 'کتب'],
+                    ['poster', 'اشتہارات'],
+                    ['prayer_timings', 'اوقاتِ نماز'],
+                    ['auto_silent', 'آٹو سائلنٹ'],
+                  ] as const)
+                : ([
+                    ['all', ex.searchFilterAll],
+                    ['audio_folder', ex.searchFilterFolders],
+                    ['audio_item', ex.searchFilterBayanat],
+                    ['book', ex.searchFilterBooks],
+                    ['poster', ex.searchFilterPosters],
+                    ['prayer_timings', pickLocalizedText(lang, 'اوقاتِ نماز', 'Prayer Timings')],
+                    ['auto_silent', pickLocalizedText(lang, 'آٹو سائلنٹ', 'Auto Silent')],
+                  ] as const)
             ).map(([key, label]) => (
               <button
                 key={key}
@@ -597,10 +638,10 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
                 onClick={() => setFilterType(key)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 border cursor-pointer transition-colors ${
                   filterType === key
-                    ? 'bg-[#064326] text-[#fef08a] border-[#d4af37]'
+                    ? 'bg-gradient-to-r from-[#F5B942] to-[#C49A45] text-[#09150f] border-[#f0faf4]/40'
                     : isDark
-                    ? 'bg-white/5 text-emerald-100 border-[#d4af37]/25'
-                    : 'bg-[#f8faf8] text-[#064326] border-emerald-900/15'
+                    ? 'bg-[#0c2317] text-[#f0faf4] border-[#C49A45]/30'
+                    : 'bg-white text-[#064326] border-[#C49A45]/30'
                 }`}
               >
                 {label}
@@ -611,14 +652,14 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
           {/* All Comments List */}
           {isLoading ? (
             <div className="py-8 flex items-center justify-center gap-2 text-xs opacity-75">
-              <Loader2 className="w-5 h-5 animate-spin text-[#d4af37]" />
-              <span>تازہ کمنٹس لوڈ ہو رہے ہیں...</span>
+              <Loader2 className="w-5 h-5 animate-spin text-[#F5B942]" />
+              <span>{t.loadingLabel}</span>
             </div>
           ) : errorMsg ? (
             <div className="py-6 text-center text-xs text-rose-400">{errorMsg}</div>
           ) : filteredItems.length === 0 ? (
             <div className="py-8 text-center text-xs opacity-70">
-              اس زمرے میں ابھی کوئی کمنٹ موجود نہیں۔
+              {ex.commentsEmpty}
             </div>
           ) : (
             <div className="space-y-2">
@@ -628,39 +669,43 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
                   className={`p-3 rounded-2xl border space-y-1.5 ${
                     item.isAdminReply
                       ? isDark
-                        ? 'bg-[#172816] border-[#d4af37]'
-                        : 'bg-amber-50 border-[#d4af37]'
+                        ? 'bg-[#113423] border-[#F5B942]'
+                        : 'bg-[#e2f2e9] border-[#C49A45]'
                       : isDark
-                      ? 'bg-[#0d2417] border-[#d4af37]/30'
-                      : 'bg-[#fdfaf2] border-emerald-900/15'
+                      ? 'bg-[#0c2317] border-[#C49A45]/35'
+                      : 'bg-white border-[#C49A45]/25'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-xs font-extrabold text-[#064326] dark:text-[#d4af37]">
+                      <span className="text-xs font-extrabold text-[#064326] dark:text-[#F5B942]">
                         {item.authorName}
                       </span>
                       {item.isAdminReply && (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#064326] text-[#00ff99] border border-[#d4af37]/60 text-[9px] font-bold">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#064326] text-[#F5B942] border border-[#C49A45]/70 text-[9px] font-bold">
                           <ShieldCheck className="w-2.5 h-2.5" />
-                          <span>خانقاہ انتظامیہ</span>
+                          <span>{isUrFamily ? 'خانقاہ انتظامیہ' : 'Khanqah Admin'}</span>
                         </span>
                       )}
-                      <span className="px-1.5 py-0.5 rounded bg-[#d4af37]/15 border border-[#d4af37]/40 text-[9.5px] font-bold text-[#8c6514] dark:text-[#fef08a] truncate max-w-[180px]">
-                        {COMMENT_TYPE_LABELS_UR[item.targetType]}: {item.targetTitle}
+                      <span className="px-1.5 py-0.5 rounded bg-[#F5B942]/15 border border-[#C49A45]/45 text-[9.5px] font-bold text-[#065f46] dark:text-[#F5B942] truncate max-w-[180px]">
+                        {pickLocalizedText(lang, COMMENT_TYPE_LABELS_UR[item.targetType], item.targetType.replace('_', ' '))}: {item.targetTitle}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-[10px] opacity-65 tabular-nums">
-                        {formatCommentRelativeTimeUr(item.createdAtMs)}
+                        {isUrFamily
+                          ? formatCommentRelativeTimeUr(item.createdAtMs)
+                          : item.createdAtMs
+                            ? new Date(item.createdAtMs).toLocaleDateString()
+                            : ex.commentsJustNow}
                       </span>
                       {isAdmin && (
                         <button
                           type="button"
                           onClick={() => deletePublicComment(item.id)}
                           className="p-1 rounded text-rose-400 hover:bg-rose-500/20 cursor-pointer"
-                          title="کمنٹ حذف کریں"
+                          title={isUrFamily ? 'کمنٹ حذف کریں' : 'Delete comment'}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -678,14 +723,18 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
         </div>
 
         <div
-          className={`px-4 py-2 border-t border-[#d4af37]/30 flex items-center justify-between gap-2 text-[10.5px] shrink-0 ${
-            isDark ? 'bg-[#06150d]' : 'bg-[#f4f7f6]'
+          className={`px-4 py-2 border-t border-[#C49A45]/35 flex items-center justify-between gap-2 text-[10.5px] shrink-0 ${
+            isDark ? 'bg-[#09150f]' : 'bg-[#e2f2e9]'
           }`}
         >
           {isAdmin ? (
-            <span className="inline-flex items-center gap-1 text-[#00ff99] font-bold">
+            <span className="inline-flex items-center gap-1 text-[#F5B942] font-bold">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>منتظم موڈ فعال (آپ کمنٹ حذف یا سرکاری جواب دے سکتے ہیں)</span>
+              <span>
+                {isUrFamily
+                  ? 'منتظم موڈ فعال (آپ کمنٹ حذف یا سرکاری جواب دے سکتے ہیں)'
+                  : 'Admin mode active (you can moderate comments)'}
+              </span>
             </span>
           ) : (
             <button
@@ -693,15 +742,15 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
               onClick={handleAdminSignIn}
               className="opacity-70 hover:opacity-100 underline cursor-pointer"
             >
-              انتظامیہ لاگ ان (کمنٹ کنٹرول)
+              {isUrFamily ? 'انتظامیہ لاگ ان (کمنٹ کنٹرول)' : 'Admin Login (Moderation)'}
             </button>
           )}
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1 rounded-lg bg-[#064326] text-white font-bold border border-[#d4af37]/60 cursor-pointer"
+            className="px-3.5 py-1 rounded-lg bg-[#064326] hover:bg-[#095c34] text-[#F5B942] font-bold border border-[#C49A45]/60 cursor-pointer"
           >
-            بند کریں
+            {t.closeBtn}
           </button>
         </div>
       </div>

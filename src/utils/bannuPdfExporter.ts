@@ -5,6 +5,12 @@ import {
 import { SHARE_APP_FOOTER_TEXT } from '../data/appConfig';
 import { getAndroidBridge } from './nativeAutoSilent';
 import { emitDownloadPopup } from './downloadHelper';
+import {
+  AppLanguage,
+  DEFAULT_LANGUAGE,
+  getAppExtraStrings,
+  pickLocalizedText,
+} from '../data/translations';
 
 const A4_WIDTH = 1240;
 const A4_HEIGHT = 1754;
@@ -110,7 +116,7 @@ function buildA4PdfFromJpeg(
 
 function uint8ToBase64(bytes: Uint8Array): string {
   let binary = '';
-  const chunkSize = 0x8000;
+  const chunkSize = 0x4000;
   for (let i = 0; i < bytes.length; i += chunkSize) {
     const slice = bytes.subarray(i, i + chunkSize);
     binary += String.fromCharCode(...slice);
@@ -396,11 +402,24 @@ export async function generateBannuMonthPdfBlob(
   };
 }
 
-function triggerWebBlobDownload(blob: Blob, fileName: string) {
+async function triggerWebBlobDownload(blob: Blob, fileName: string) {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent.toLowerCase() : '';
+  const isIOS = /iphone|ipad|ipod/.test(ua);
+  if (isIOS && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      const file = new File([blob], fileName, { type: 'application/pdf' });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: fileName });
+        return;
+      }
+    } catch {}
+  }
+
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = fileName;
+  a.setAttribute('download', fileName);
   a.style.display = 'none';
   document.body.appendChild(a);
   a.click();
@@ -409,49 +428,59 @@ function triggerWebBlobDownload(blob: Blob, fileName: string) {
       document.body.removeChild(a);
     } catch {}
     URL.revokeObjectURL(url);
-  }, 2500);
+  }, 60000);
 }
 
 export async function downloadBannuMonthPdf(
   monthSchedule: BannuMonthSchedule,
-  onNotify?: (msg: string) => void
+  onNotify?: (msg: string) => void,
+  lang: AppLanguage = DEFAULT_LANGUAGE
 ): Promise<boolean> {
-  const titleLabel = `${monthSchedule.urduName} — بنوں اوقاتِ نماز نقشہ (PDF)`;
+  const ex = getAppExtraStrings(lang);
+  const monthLabel = pickLocalizedText(lang, monthSchedule.urduName, monthSchedule.englishName);
+  const titleLabel = `${monthLabel} — ${ex.dlTimetableLabel}`;
   try {
     const { blob, fileName } = await generateBannuMonthPdfBlob(monthSchedule);
     const bridge = getAndroidBridge();
 
-    if (bridge && typeof bridge.saveBase64FileToDownloads === 'function') {
+    if (
+      bridge &&
+      typeof bridge.saveBase64FileToDownloads === 'function' &&
+      blob.size <= 12 * 1024 * 1024
+    ) {
       const ab = await blob.arrayBuffer();
       const base64 = uint8ToBase64(new Uint8Array(ab));
       const ok = bridge.saveBase64FileToDownloads(base64, fileName, 'application/pdf');
       if (ok) {
-        onNotify?.(`${monthSchedule.urduName} کا نقشہ PDF ڈاؤنلوڈ فولڈر میں محفوظ ہو گیا`);
+        onNotify?.(`${ex.bannuDownloadMonthDone} ${monthLabel}`);
         emitDownloadPopup({
           status: 'success',
           title: titleLabel,
           fileName,
           category: 'timetable',
+          message: ex.dlPopupSavedNote,
         });
         return true;
       }
     }
 
-    triggerWebBlobDownload(blob, fileName);
-    onNotify?.(`${monthSchedule.urduName} کا نقشہ PDF ڈاؤنلوڈ ہو گیا`);
+    await triggerWebBlobDownload(blob, fileName);
+    onNotify?.(`${ex.bannuDownloadMonthDone} ${monthLabel}`);
     emitDownloadPopup({
       status: 'success',
       title: titleLabel,
       fileName,
       category: 'timetable',
+      message: ex.dlPopupSavedNote,
     });
     return true;
   } catch {
-    onNotify?.(`${monthSchedule.urduName} PDF ڈاؤنلوڈ میں مسئلہ پیش آیا`);
+    onNotify?.(ex.bannuPdfError);
     emitDownloadPopup({
       status: 'error',
       title: titleLabel,
       category: 'timetable',
+      message: ex.dlPopupFallbackErrorNote,
     });
     return false;
   }
@@ -459,8 +488,11 @@ export async function downloadBannuMonthPdf(
 
 export async function shareBannuMonthPdfOnWhatsApp(
   monthSchedule: BannuMonthSchedule,
-  onNotify?: (msg: string) => void
+  onNotify?: (msg: string) => void,
+  lang: AppLanguage = DEFAULT_LANGUAGE
 ): Promise<boolean> {
+  const ex = getAppExtraStrings(lang);
+  const monthLabel = pickLocalizedText(lang, monthSchedule.urduName, monthSchedule.englishName);
   const { blob, fileName } = await generateBannuMonthPdfBlob(monthSchedule);
   const shareText = `🕌 *دائمی نقشہ اوقات نماز و روزہ — بنوں و مضافات (${monthSchedule.urduName})*\nمدرسہ عربیہ قاسم العلوم، بنوں\nگڑھی شیر احمد بنوں\n\n${SHARE_APP_FOOTER_TEXT}`;
 
@@ -470,12 +502,11 @@ export async function shareBannuMonthPdfOnWhatsApp(
     const base64 = uint8ToBase64(new Uint8Array(ab));
     const ok = bridge.shareBase64File(base64, fileName, 'application/pdf', shareText);
     if (ok) {
-      onNotify?.(`${monthSchedule.urduName} کا PDF شیئر مینو کھل گیا — WhatsApp منتخب کریں`);
+      onNotify?.(`${monthLabel} PDF Ready`);
       return true;
     }
   }
 
-  // Mobile/modern browser native file share (sends actual PDF directly to WhatsApp)
   try {
     const pdfFile = new File([blob], fileName, { type: 'application/pdf' });
     if (
@@ -484,27 +515,25 @@ export async function shareBannuMonthPdfOnWhatsApp(
       (!navigator.canShare || navigator.canShare({ files: [pdfFile] }))
     ) {
       await navigator.share({
-        title: `بنوں و مضافات اوقات نماز — ${monthSchedule.urduName}`,
+        title: `${ex.bannuModalTitle} — ${monthLabel}`,
         text: shareText,
         files: [pdfFile],
       });
-      onNotify?.(`${monthSchedule.urduName} کا PDF شیئر کر دیا گیا`);
+      onNotify?.(`${monthLabel} PDF Shared`);
       return true;
     }
   } catch (err) {
-    // If user cancelled share sheet, don't fall through noisily
     if (err instanceof Error && err.name === 'AbortError') {
       return false;
     }
   }
 
-  // Desktop / fallback browser: download PDF & open WhatsApp Web with concise message
-  triggerWebBlobDownload(blob, fileName);
+  await triggerWebBlobDownload(blob, fileName);
   const waUrl = `https://wa.me/?text=${encodeURIComponent(
-    `${shareText}\n\n(ماہ ${monthSchedule.urduName} کی مکمل PDF فائل ابھی ڈاؤنلوڈ ہو گئی ہے — اسے یہاں اٹیچ کر کے بھیجیں)`
+    `${shareText}\n\n(${monthLabel} PDF downloaded — attach here to send)`
   )}`;
   window.open(waUrl, '_blank', 'noopener,noreferrer');
-  onNotify?.('PDF ڈاؤنلوڈ ہو گئی اور واٹس ایپ شیئر کھل گیا');
+  onNotify?.(`${ex.bannuDownloadMonthDone} ${monthLabel}`);
   return true;
 }
 
@@ -542,44 +571,53 @@ export async function generateAllBannuMonthsPdfBlob(
 
 export async function downloadAllBannuMonthsPdf(
   onNotify?: (msg: string) => void,
-  onProgress?: (completed: number, total: number) => void
+  onProgress?: (completed: number, total: number) => void,
+  lang: AppLanguage = DEFAULT_LANGUAGE
 ): Promise<boolean> {
-  const titleLabel = 'مکمل 12 مہینوں کا دائمی نقشہ (بنوں و مضافات PDF)';
+  const ex = getAppExtraStrings(lang);
+  const titleLabel = ex.dlTimetableLabel;
   try {
     const { blob, fileName } = await generateAllBannuMonthsPdfBlob(onProgress);
     const bridge = getAndroidBridge();
 
-    if (bridge && typeof bridge.saveBase64FileToDownloads === 'function') {
+    if (
+      bridge &&
+      typeof bridge.saveBase64FileToDownloads === 'function' &&
+      blob.size <= 12 * 1024 * 1024
+    ) {
       const ab = await blob.arrayBuffer();
       const base64 = uint8ToBase64(new Uint8Array(ab));
       const ok = bridge.saveBase64FileToDownloads(base64, fileName, 'application/pdf');
       if (ok) {
-        onNotify?.('مکمل 12 مہینوں کا دائمی نقشہ PDF ڈاؤنلوڈ فولڈر میں محفوظ ہو گیا');
+        onNotify?.(ex.bannuDownloadAllDone);
         emitDownloadPopup({
           status: 'success',
           title: titleLabel,
           fileName,
           category: 'timetable',
+          message: ex.dlPopupSavedNote,
         });
         return true;
       }
     }
 
-    triggerWebBlobDownload(blob, fileName);
-    onNotify?.('مکمل 12 مہینوں کی ایک PDF فائل ڈاؤنلوڈ ہو گئی');
+    await triggerWebBlobDownload(blob, fileName);
+    onNotify?.(ex.bannuDownloadAllDone);
     emitDownloadPopup({
       status: 'success',
       title: titleLabel,
       fileName,
       category: 'timetable',
+      message: ex.dlPopupSavedNote,
     });
     return true;
   } catch {
-    onNotify?.('12 مہینوں کی PDF ڈاؤنلوڈ میں مسئلہ پیش آیا');
+    onNotify?.(ex.bannuPdfError);
     emitDownloadPopup({
       status: 'error',
       title: titleLabel,
       category: 'timetable',
+      message: ex.dlPopupFallbackErrorNote,
     });
     return false;
   }
@@ -587,8 +625,10 @@ export async function downloadAllBannuMonthsPdf(
 
 export async function shareAllBannuMonthsPdfOnWhatsApp(
   onNotify?: (msg: string) => void,
-  onProgress?: (completed: number, total: number) => void
+  onProgress?: (completed: number, total: number) => void,
+  lang: AppLanguage = DEFAULT_LANGUAGE
 ): Promise<boolean> {
+  const ex = getAppExtraStrings(lang);
   const { blob, fileName } = await generateAllBannuMonthsPdfBlob(onProgress);
   const shareText =
     `🕌 *مکمل 12 مہینوں کا دائمی نقشہ اوقات نماز و روزہ — بنوں و مضافات (جنوری تا دسمبر)*\nمدرسہ عربیہ قاسم العلوم، بنوں\nگڑھی شیر احمد بنوں\n\n${SHARE_APP_FOOTER_TEXT}`;
@@ -599,7 +639,7 @@ export async function shareAllBannuMonthsPdfOnWhatsApp(
     const base64 = uint8ToBase64(new Uint8Array(ab));
     const ok = bridge.shareBase64File(base64, fileName, 'application/pdf', shareText);
     if (ok) {
-      onNotify?.('12 مہینوں کی مکمل PDF شیئر مینو کھل گیا — WhatsApp منتخب کریں');
+      onNotify?.(ex.bannuDownloadAllDone);
       return true;
     }
   }
@@ -612,11 +652,11 @@ export async function shareAllBannuMonthsPdfOnWhatsApp(
       (!navigator.canShare || navigator.canShare({ files: [pdfFile] }))
     ) {
       await navigator.share({
-        title: 'بنوں و مضافات اوقات نماز — مکمل 12 مہینے',
+        title: ex.bannuModalTitle,
         text: shareText,
         files: [pdfFile],
       });
-      onNotify?.('مکمل 12 مہینوں کی PDF شیئر کر دی گئی');
+      onNotify?.(ex.bannuDownloadAllDone);
       return true;
     }
   } catch (err) {
@@ -625,12 +665,12 @@ export async function shareAllBannuMonthsPdfOnWhatsApp(
     }
   }
 
-  triggerWebBlobDownload(blob, fileName);
+  await triggerWebBlobDownload(blob, fileName);
   const waUrl = `https://wa.me/?text=${encodeURIComponent(
-    `${shareText}\n\n(مکمل 12 مہینوں کی ایک PDF فائل ابھی ڈاؤنلوڈ ہو گئی ہے — اسے یہاں اٹیچ کر کے بھیجیں)`
+    `${shareText}\n\n(Complete 12-Month Bannu PDF downloaded — attach here to send)`
   )}`;
   window.open(waUrl, '_blank', 'noopener,noreferrer');
-  onNotify?.('12 مہینوں کی PDF ڈاؤنلوڈ ہو گئی اور واٹس ایپ شیئر کھل گیا');
+  onNotify?.(ex.bannuDownloadAllDone);
   return true;
 }
 

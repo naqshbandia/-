@@ -133,7 +133,7 @@ export const WebViewContainer: React.FC<Props> = ({
     <div className="relative flex-1 w-full h-full flex flex-col bg-[#eee] overflow-hidden select-none">
       {/* Top Loading Progress Bar */}
       {isLoading && (
-        <div className="absolute top-0 left-0 right-0 z-30 h-1 bg-[#20150d]/30 overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 z-30 h-1 bg-[#03150c]/30 overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-[#b08d43] via-[#ffd700] to-[#b08d43] transition-all duration-300 ease-out"
             style={{ width: `${progress}%` }}
@@ -161,7 +161,7 @@ export const WebViewContainer: React.FC<Props> = ({
         </div>
       ) : (
         /* Offline Error Layout */
-        <div className={`flex-1 flex flex-col items-center justify-center p-6 text-center ${isDark ? 'bg-[#18110b] text-amber-100' : 'bg-[#fdfaf3] text-[#3d2e21]'}`} dir="rtl">
+        <div className={`flex-1 flex flex-col items-center justify-center p-6 text-center ${isDark ? 'bg-[#03150c] text-amber-100' : 'bg-[#fdfaf3] text-[#113423]'}`} dir="rtl">
           <div className="w-20 h-20 rounded-full bg-amber-100/50 border-2 border-[#b08d43] flex items-center justify-center mb-4 text-[#b08d43] shadow-md animate-bounce">
             <WifiOff className="w-10 h-10" />
           </div>
@@ -175,7 +175,7 @@ export const WebViewContainer: React.FC<Props> = ({
 
           <button
             onClick={handleRetry}
-            className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#b08d43] to-[#8c6d2b] hover:from-[#c29c4c] hover:to-[#9f7d33] text-white font-lalezar text-base rounded-xl shadow-lg transition-all active:scale-95"
+            className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#b08d43] to-[#065f46] hover:from-[#c29c4c] hover:to-[#9f7d33] text-white font-lalezar text-base rounded-xl shadow-lg transition-all active:scale-95"
           >
             <RotateCw className="w-4 h-4" />
             دوبارہ کوشش کریں (Retry)
@@ -187,8 +187,8 @@ export const WebViewContainer: React.FC<Props> = ({
       <div
         className={`border-t h-11 px-4 flex items-center justify-between shrink-0 transition-colors ${
           isDark
-            ? 'bg-[#241910] border-[#b08d43]/40 text-amber-300/80'
-            : 'bg-[#f5eedc] border-[#b08d43]/50 text-[#3d2e21]'
+            ? 'bg-[#03150c] border-[#b08d43]/40 text-amber-300/80'
+            : 'bg-[#e2f2e9] border-[#b08d43]/50 text-[#113423]'
         }`}
         dir="ltr"
       >

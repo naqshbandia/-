@@ -9,6 +9,7 @@ import { SmartSearchBar } from './components/SmartSearchBar';
 import { HamburgerDrawer } from './components/HamburgerDrawer';
 import { SmartDashboardHome } from './components/SmartDashboardHome';
 import { AudioPlayerBar } from './components/AudioPlayerBar';
+import { FloatingSocialAndWhatsApp } from './components/FloatingSocialAndWhatsApp';
 import {
   IntroKhanqahModal,
   IntroSheikhModal,
@@ -39,7 +40,10 @@ const AutoSilentModal = lazy(() =>
 const SafeMobileModal = lazy(() =>
   import('./components/SafeMobileModal').then((m) => ({ default: m.SafeMobileModal }))
 );
-import { loadCachedKhanqahSchedule } from './utils/khanqahScheduleService';
+import {
+  loadCachedKhanqahSchedule,
+  loadCachedTickerMessage,
+} from './utils/khanqahScheduleService';
 import { PRAYER_CACHE_KEY, PrayerCache } from './utils/prayerEngine';
 import { getAndroidBridge, syncAutoSilentFromAppBoot } from './utils/nativeAutoSilent';
 import { BayanItem } from './data/bayanatData';
@@ -50,12 +54,15 @@ import {
 import { useBloggerTabs } from './utils/bloggerService';
 import { useArchiveBayanat, useArchiveBooks, useArchiveNewsPosters } from './utils/archiveService';
 import { PWAInstallBanner } from './components/PWAInstallBanner';
+import { OfflineManagerModal } from './components/OfflineManagerModal';
+import { useOfflineStatus } from './utils/offlineManager';
 import {
   DownloadCloud,
   CheckCircle2,
   AlertCircle,
   FolderOpen,
   X,
+  WifiOff,
 } from 'lucide-react';
 import type { DownloadPopupEventDetail } from './utils/downloadHelper';
 import {
@@ -63,6 +70,8 @@ import {
   DEFAULT_LANGUAGE,
   UI_STRINGS,
   getDir,
+  getAppExtraStrings,
+  pickLocalizedText,
 } from './data/translations';
 import {
   IslamicThemePalette,
@@ -100,17 +109,17 @@ class AppErrorBoundary extends React.Component<
       return (
         <div
           dir="rtl"
-          className="h-screen w-screen flex flex-col items-center justify-center p-6 text-center bg-[#09150f] text-emerald-50 space-y-4"
+          className="h-screen w-screen flex flex-col items-center justify-center p-6 text-center bg-[#09150f] text-[#f0faf4] space-y-4"
         >
-          <div className="rounded-2xl border-2 border-[#d4af37] bg-[#0c2317] p-6 max-w-sm w-full space-y-3 shadow-xl">
-            <h2 className="text-lg font-bold text-[#d4af37]">خانقاہ دارالفلاح</h2>
-            <p className="text-xs text-emerald-100/85">
+          <div className="rounded-2xl border-2 border-[#F5B942] bg-[#064326] p-6 max-w-sm w-full space-y-3 shadow-xl">
+            <h2 className="text-lg font-bold text-[#F5B942]">خانقاہ دارالفلاح</h2>
+            <p className="text-xs text-[#f0faf4]/85">
               صفحہ لوڈ کرنے میں عارضی مسئلہ پیش آیا۔ براہِ کرم دوبارہ لوڈ کریں۔
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white border border-[#d4af37] text-xs font-bold cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] border border-[#f0faf4]/40 text-xs font-extrabold cursor-pointer"
             >
               دوبارہ لوڈ کریں
             </button>
@@ -141,6 +150,8 @@ function AppContent() {
 
   // App Language state: Always starts in Urdu ('ur'); user can switch anytime during use
   const [lang, setLang] = useState<AppLanguage>(DEFAULT_LANGUAGE);
+  const ex = getAppExtraStrings(lang);
+  const { isOfflineActive } = useOfflineStatus();
 
   // Dynamic Blogger Posts & Libraries (used cleanly in search)
   const { tabs, isRefreshing, refreshPosts } = useBloggerTabs();
@@ -277,6 +288,7 @@ function AppContent() {
     savedInDownloads?: boolean;
   }>({ progress: 0, status: 'idle' });
   const [isApkReplaceGuideOpen, setIsApkReplaceGuideOpen] = useState(false);
+  const [isOfflineManagerOpen, setIsOfflineManagerOpen] = useState(false);
   const [downloadPopup, setDownloadPopup] = useState<DownloadPopupEventDetail | null>(null);
 
   useEffect(() => {
@@ -430,7 +442,11 @@ function AppContent() {
           }
           if ('caches' in window) {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map((k) => window.caches.delete(k)));
+            await Promise.all(
+              keys
+                .filter((k) => !k.startsWith('kdf-offline-media'))
+                .map((k) => window.caches.delete(k))
+            );
           }
         } catch {
           // Ignore cache cleanup errors
@@ -536,11 +552,29 @@ function AppContent() {
     setDisplayMode(nextMode);
     saveDisplayModePreference(nextMode);
     if (nextMode === 'auto') {
-      showNotification('اسمارٹ آٹو موڈ آن: باہر روشنی/دن میں نارمل اور رات/کمرے میں ڈارک موڈ!');
+      showNotification(
+        pickLocalizedText(
+          lang,
+          'اسمارٹ آٹو موڈ آن: باہر روشنی/دن میں نارمل اور رات/کمرے میں ڈارک موڈ!',
+          'Smart Auto mode enabled: Light during daylight/outdoors, Dark at night/indoors.'
+        )
+      );
     } else if (nextMode === 'light') {
-      showNotification('نارمل (لائٹ) موڈ فعال ہو گیا — دھوپ اور باہر واضح پڑھائی کے لیے');
+      showNotification(
+        pickLocalizedText(
+          lang,
+          'نارمل (لائٹ) موڈ فعال ہو گیا — دھوپ اور باہر واضح پڑھائی کے لیے',
+          'Light mode activated for bright outdoor reading.'
+        )
+      );
     } else {
-      showNotification('ڈارک موڈ فعال ہو گیا — کمرے اور رات کے لیے');
+      showNotification(
+        pickLocalizedText(
+          lang,
+          'ڈارک موڈ فعال ہو گیا — کمرے اور رات کے لیے',
+          'Golden Dark mode activated.'
+        )
+      );
     }
   };
 
@@ -600,6 +634,7 @@ function AppContent() {
     isDonationOpen ||
     isAutoSilentOpen ||
     isSafeMobileOpen ||
+    isOfflineManagerOpen ||
     downloadPopup !== null;
 
   backNavStateRef.current = {
@@ -676,6 +711,7 @@ function AppContent() {
       setIsDonationOpen(false);
       setIsAutoSilentOpen(false);
       setIsSafeMobileOpen(false);
+      setIsOfflineManagerOpen(false);
       setDownloadPopup(null);
       armBackGuard();
       return;
@@ -802,9 +838,15 @@ function AppContent() {
   const handleHeaderRefresh = async () => {
     const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
     if (!isOnline) {
-      showNotification('انٹرنیٹ بند ہے — ایپ آف لائن محفوظ ڈیٹا پر چل رہی ہے ✓');
+      showNotification(ex.offlineBannerText);
     } else {
-      showNotification('ایپ اور تازہ ترین اپڈیٹ ریفریش ہو رہا ہے...');
+      showNotification(
+        pickLocalizedText(
+          lang,
+          'ایپ اور تازہ ترین اپڈیٹ ریفریش ہو رہا ہے...',
+          'Refreshing library & latest updates...'
+        )
+      );
     }
     handleManualRefresh();
 
@@ -825,7 +867,11 @@ function AppContent() {
         }
         if ('caches' in window) {
           const keys = await window.caches.keys();
-          await Promise.all(keys.map((k) => window.caches.delete(k)));
+          await Promise.all(
+            keys
+              .filter((k) => !k.startsWith('kdf-offline-media'))
+              .map((k) => window.caches.delete(k))
+          );
         }
       } catch {
         // Ignore cache cleanup errors
@@ -845,7 +891,13 @@ function AppContent() {
     setThemeOverride(nextId);
     saveLocalThemeOverride(nextId);
     const chosen = nextId === 'auto' ? remoteTheme : getThemePaletteById(nextId);
-    showNotification(`اسلامک بیک گراؤنڈ تھیم تبدیل ہو گئی: ${chosen.nameUrdu}`);
+    showNotification(
+      pickLocalizedText(
+        lang,
+        `اسلامک بیک گراؤنڈ تھیم تبدیل ہو گئی: ${chosen.nameUrdu}`,
+        `Theme updated: ${chosen.nameUrdu}`
+      )
+    );
   };
 
   return (
@@ -866,10 +918,36 @@ function AppContent() {
         onChangeLang={handleChangeLanguage}
         onRefresh={handleHeaderRefresh}
         isRefreshing={isRefreshing || isSyncingArchive || isSyncingBooks || isSyncingPosters}
+        onOpenOfflineManager={() => setIsOfflineManagerOpen(true)}
+        isOfflineActive={isOfflineActive}
       />
 
       {/* PWA 1-Click Android App Install Banner */}
       <PWAInstallBanner isDark={isDark} onNotify={showNotification} lang={lang} />
+
+      {/* Active Offline Mode Indicator Strip */}
+      {isOfflineActive && (
+        <div
+          dir={getDir(lang)}
+          className={`w-full px-3 py-1.5 border-b flex items-center justify-between gap-2 text-xs font-bold z-30 ${
+            isDark
+              ? 'bg-[#0c2317] border-[#F5B942]/45 text-[#f0faf4]'
+              : 'bg-[#f0faf4] border-[#C49A45]/45 text-[#064326]'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <WifiOff className="w-3.5 h-3.5 text-[#F5B942] shrink-0" />
+            <span className="truncate text-[11px]">{ex.offlineBannerText}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsOfflineManagerOpen(true)}
+            className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#F5B942] to-[#C49A45] text-[#09150f] text-[10.5px] font-extrabold shrink-0 cursor-pointer"
+          >
+            {ex.offlineBtnLabel}
+          </button>
+        </div>
+      )}
 
       {/* Play-Store-Style 1-Tap In-App APK Update Banner + Conflict Replacement */}
       {apkUpdateInfo?.available && (
@@ -878,20 +956,28 @@ function AppContent() {
           className={`w-full px-3 py-2 border-b flex flex-col gap-1.5 shadow-sm z-30 ${
             apkDownloadState.status === 'conflict'
               ? isDark
-                ? 'bg-[#2a1d06] border-[#d4af37] text-amber-50'
-                : 'bg-[#fff8e6] border-[#d4af37] text-[#3a2500]'
+                ? 'bg-[#064326] border-[#F5B942] text-[#f0faf4]'
+                : 'bg-[#f0faf4] border-[#C49A45] text-[#064326]'
               : isDark
-              ? 'bg-[#0b2a1b] border-[#d4af37]/50 text-emerald-50'
-              : 'bg-[#edf7f1] border-[#064326]/25 text-[#064326]'
+              ? 'bg-[#03150c] border-[#F5B942]/50 text-[#f0faf4]'
+              : 'bg-[#f0faf4] border-[#C49A45]/35 text-[#064326]'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <DownloadCloud className="w-4 h-4 shrink-0 text-[#d4af37]" />
+              <DownloadCloud className="w-4 h-4 shrink-0 text-[#F5B942]" />
               <span className="text-xs sm:text-sm font-bold truncate">
                 {apkDownloadState.status === 'conflict'
-                  ? 'نیا ایپ آ گیا ہے — پرانی ایپ ہٹا کر انسٹال کریں'
-                  : `🆕 نیا ایپ ورژن ${apkUpdateInfo.versionName ? `(${apkUpdateInfo.versionName})` : ''} آ گیا ہے`}
+                  ? pickLocalizedText(
+                      lang,
+                      'نیا ایپ آ گیا ہے — پرانی ایپ ہٹا کر انسٹال کریں',
+                      'New update ready — remove old APK to install'
+                    )
+                  : pickLocalizedText(
+                      lang,
+                      `🆕 نیا ایپ ورژن ${apkUpdateInfo.versionName ? `(${apkUpdateInfo.versionName})` : ''} آ گیا ہے`,
+                      `🆕 New App Version ${apkUpdateInfo.versionName ? `(${apkUpdateInfo.versionName})` : ''} Available`
+                    )}
               </span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -899,9 +985,9 @@ function AppContent() {
                 <button
                   type="button"
                   onClick={() => setIsApkReplaceGuideOpen(true)}
-                  className="px-3 py-1.5 rounded-lg bg-[#d4af37] hover:bg-[#c5a028] text-[#051a0f] text-xs font-extrabold cursor-pointer transition-colors shadow-xs"
+                  className="px-3 py-1.5 rounded-lg bg-[#F5B942] hover:bg-[#F4A944] text-[#09150f] text-xs font-extrabold cursor-pointer transition-colors shadow-xs"
                 >
-                  🗑️ پرانی ہٹائیں و نئی لگائیں
+                  🗑️ {pickLocalizedText(lang, 'پرانی ہٹائیں و نئی لگائیں', 'Replace Old App')}
                 </button>
               ) : (
                 <>
@@ -912,25 +998,25 @@ function AppContent() {
                       setApkDownloadState({ progress: 1, status: 'downloading' });
                       getAndroidBridge()?.downloadAndInstallApkUpdate?.();
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#064326] hover:bg-[#095c34] disabled:opacity-75 text-white border border-[#d4af37] text-xs font-bold cursor-pointer transition-colors"
+                    className="px-3 py-1.5 rounded-lg bg-[#064326] hover:bg-[#095c34] disabled:opacity-75 text-white border border-[#F5B942] text-xs font-bold cursor-pointer transition-colors"
                   >
                     {apkDownloadState.status === 'downloading'
-                      ? `ڈاؤنلوڈ... ${apkDownloadState.progress}%`
+                      ? `${apkDownloadState.progress}%`
                       : apkDownloadState.status === 'installing'
-                      ? 'انسٹال کھل رہا ہے...'
-                      : '⬇️ اپڈیٹ کریں'}
+                      ? UI_STRINGS[lang].loadingLabel
+                      : `⬇️ ${ex.bannerUpgradeBtn}`}
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsApkReplaceGuideOpen(true)}
                     className={`px-2 py-1.5 rounded-lg border text-[10.5px] font-bold cursor-pointer transition-colors ${
                       isDark
-                        ? 'border-[#d4af37]/50 text-[#d4af37] hover:bg-white/10'
+                        ? 'border-[#F5B942]/50 text-[#F5B942] hover:bg-white/10'
                         : 'border-[#064326]/30 text-[#064326] hover:bg-black/5'
                     }`}
-                    title="پرانا ایپ ڈیلیٹ کر کے نیا انسٹال کریں"
+                    title={pickLocalizedText(lang, 'پرانا ایپ ڈیلیٹ کر کے نیا انسٹال کریں', 'Remove old app & install new')}
                   >
-                    پرانا ہٹائیں
+                    {pickLocalizedText(lang, 'پرانا ہٹائیں', 'Replace')}
                   </button>
                 </>
               )}
@@ -939,7 +1025,7 @@ function AppContent() {
           {apkDownloadState.status === 'downloading' && (
             <div className="w-full h-1.5 rounded-full bg-black/15 dark:bg-white/15 overflow-hidden">
               <div
-                className="h-full bg-[#d4af37] transition-all duration-200"
+                className="h-full bg-[#F5B942] transition-all duration-200"
                 style={{ width: `${Math.max(4, Math.min(100, apkDownloadState.progress))}%` }}
               />
             </div>
@@ -1008,60 +1094,65 @@ function AppContent() {
             onNotify={showNotification}
             currentPlayingBayanId={currentBayan?.id || null}
             installStats={installStats}
+            onOpenOfflineManager={() => setIsOfflineManagerOpen(true)}
+            isOfflineActive={isOfflineActive}
           />
         ) : (
           <Suspense
             fallback={
-              <div className="flex-1 flex items-center justify-center p-6 text-xs font-bold text-[#064326] dark:text-[#d4af37]">
-                لوڈ ہو رہا ہے...
+              <div className="flex-1 flex items-center justify-center p-6 text-xs font-bold text-[#064326] dark:text-[#F5B942]">
+                {UI_STRINGS[lang].loadingLabel}
               </div>
             }
           >
-            {activeView === 'library' ? (
-              <AudioLibraryView
-                onPlayAudio={handlePlayAudio}
-                onPauseFloatingAudio={() => setCurrentBayan(null)}
-                onNotify={showNotification}
-                onNavigateUrl={handleNavigateUrl}
-                onSwitchToWebView={() => handleNavigateUrl(GOLD_LIBRARY_URL)}
-                isDark={isDark}
-                currentPlayingBayanId={currentBayan?.id || null}
-                bayanatList={bayanat}
-                archiveFolders={archiveFolders}
-                initialFolderId={selectedLibraryFolderId}
-                lang={lang}
-              />
-            ) : activeView === 'books' ? (
-              <BooksLibraryView
-                books={books}
-                isSyncing={isSyncingBooks}
-                onRefreshBooks={() => syncBooks(showNotification)}
-                onGoHome={() => setActiveView('dashboard')}
-                onNotify={showNotification}
-                isDark={isDark}
-                lang={lang}
-                initialBookId={initialReadingBookId}
-                onClearInitialBook={() => setInitialReadingBookId(null)}
-              />
-            ) : activeView === 'news' ? (
-              <NewsUpdatesView
-                posters={posters}
-                isSyncing={isSyncingPosters}
-                onRefreshPosters={() => syncPosters(showNotification)}
-                onGoHome={() => setActiveView('dashboard')}
-                onNotify={showNotification}
-                isDark={isDark}
-                lang={lang}
-              />
-            ) : (
-              <WebViewContainer
-                currentUrl={currentUrl}
-                onUrlChange={setCurrentUrl}
-                onBackRequest={() => setIsAboutOpen(true)}
-                onGoHome={() => setActiveView('dashboard')}
-                isDark={isDark}
-              />
-            )}
+            <div key={activeView} className="kdf-view-slide-up flex-1 w-full h-full flex flex-col overflow-hidden">
+              {activeView === 'library' ? (
+                <AudioLibraryView
+                  onPlayAudio={handlePlayAudio}
+                  onPauseFloatingAudio={() => setCurrentBayan(null)}
+                  onNotify={showNotification}
+                  onNavigateUrl={handleNavigateUrl}
+                  onSwitchToWebView={() => handleNavigateUrl(GOLD_LIBRARY_URL)}
+                  onGoHome={() => setActiveView('dashboard')}
+                  isDark={isDark}
+                  currentPlayingBayanId={currentBayan?.id || null}
+                  bayanatList={bayanat}
+                  archiveFolders={archiveFolders}
+                  initialFolderId={selectedLibraryFolderId}
+                  lang={lang}
+                />
+              ) : activeView === 'books' ? (
+                <BooksLibraryView
+                  books={books}
+                  isSyncing={isSyncingBooks}
+                  onRefreshBooks={() => syncBooks(showNotification)}
+                  onGoHome={() => setActiveView('dashboard')}
+                  onNotify={showNotification}
+                  isDark={isDark}
+                  lang={lang}
+                  initialBookId={initialReadingBookId}
+                  onClearInitialBook={() => setInitialReadingBookId(null)}
+                />
+              ) : activeView === 'news' ? (
+                <NewsUpdatesView
+                  posters={posters}
+                  isSyncing={isSyncingPosters}
+                  onRefreshPosters={() => syncPosters(showNotification)}
+                  onGoHome={() => setActiveView('dashboard')}
+                  onNotify={showNotification}
+                  isDark={isDark}
+                  lang={lang}
+                />
+              ) : (
+                <WebViewContainer
+                  currentUrl={currentUrl}
+                  onUrlChange={setCurrentUrl}
+                  onBackRequest={() => setIsAboutOpen(true)}
+                  onGoHome={() => setActiveView('dashboard')}
+                  isDark={isDark}
+                />
+              )}
+            </div>
           </Suspense>
         )}
       </main>
@@ -1099,6 +1190,21 @@ function AppContent() {
         themeOverride={themeOverride}
         remoteTheme={remoteTheme}
         onChangeThemeOverride={handleChangeThemeOverride}
+        onOpenOfflineManager={() => setIsOfflineManagerOpen(true)}
+        isOfflineActive={isOfflineActive}
+      />
+
+      {/* Floating Right-Side Vertical Social Media Bar & Bottom-Right Floating WhatsApp Button */}
+      <FloatingSocialAndWhatsApp
+        hasActiveAudio={Boolean(currentBayan)}
+        hideOverlays={
+          isMenuOpen ||
+          hasAnyModalOpen ||
+          isExitConfirmOpen ||
+          isApkReplaceGuideOpen
+        }
+        onOpenWebsiteInApp={handleNavigateUrl}
+        lang={lang}
       />
 
       {/* Floating Audio Player with 1-Click Memory Download */}
@@ -1113,10 +1219,10 @@ function AppContent() {
       {/* Real-time Download & Sync Toast Notification */}
       {toastMessage && (
         <div
-          className="fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[max-content] max-w-[92vw] sm:max-w-md bg-[#064326] text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-[#d4af37] flex items-center gap-2.5 font-lalezar text-xs sm:text-sm animate-in slide-in-from-top-3 duration-200"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[max-content] max-w-[92vw] sm:max-w-md bg-[#064326] text-[#f0faf4] px-4 py-2.5 rounded-2xl shadow-2xl border border-[#F5B942] flex items-center gap-2.5 font-lalezar text-xs sm:text-sm animate-in slide-in-from-top-3 duration-200"
           dir={getDir(lang)}
         >
-          <DownloadCloud className="w-5 h-5 text-[#00ff99] shrink-0" />
+          <DownloadCloud className="w-5 h-5 text-[#F5B942] shrink-0" />
           <span className="leading-snug text-center">{toastMessage}</span>
         </div>
       )}
@@ -1207,6 +1313,19 @@ function AppContent() {
         </Suspense>
       )}
 
+      <OfflineManagerModal
+        isOpen={isOfflineManagerOpen}
+        onClose={() => setIsOfflineManagerOpen(false)}
+        isDark={isDark}
+        lang={lang}
+        bayanat={bayanat}
+        books={books}
+        posters={posters}
+        folders={archiveFolders}
+        tickerMessage={loadCachedTickerMessage()}
+        onNotify={showNotification}
+      />
+
       <ExitAppConfirmModal
         isOpen={isExitConfirmOpen}
         onStayHome={handleStayHomeFromExit}
@@ -1224,32 +1343,61 @@ function AppContent() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-md rounded-3xl border-2 border-[#d4af37] p-5 space-y-3.5 shadow-2xl ${
-              isDark ? 'bg-[#092014] text-emerald-50' : 'bg-white text-[#11261b]'
+            className={`w-full max-w-md rounded-3xl border-2 border-[#C49A45] p-5 space-y-3.5 shadow-2xl ${
+              isDark ? 'bg-[#09150f] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#064326]'
             }`}
           >
             <div className="space-y-1 text-center">
-              <div className="text-base sm:text-lg font-extrabold text-[#064326] dark:text-[#d4af37]">
-                🆕 نیا ایپ آ گیا ہے ({apkUpdateInfo?.versionName || 'تازہ ورژن'})
+              <div className="text-base sm:text-lg font-extrabold text-[#064326] dark:text-[#F5B942]">
+                {pickLocalizedText(
+                  lang,
+                  `🆕 نیا ایپ آ گیا ہے (${apkUpdateInfo?.versionName || 'تازہ ورژن'})`,
+                  `🆕 New App Available (${apkUpdateInfo?.versionName || 'Latest'})`
+                )}
               </div>
               <p className="text-xs opacity-85 leading-relaxed">
-                اگر پرانی ایپ پر نیا ورژن براہِ راست انسٹال نہ ہو (Package Conflict آئے)، تو نیا ایپ محفوظ کر کے پرانی ایپ ہٹا دیں اور نئی انسٹال کر لیں:
+                {pickLocalizedText(
+                  lang,
+                  'اگر پرانی ایپ پر نیا ورژن براہِ راست انسٹال نہ ہو (Package Conflict آئے)، تو نیا ایپ محفوظ کر کے پرانی ایپ ہٹا دیں اور نئی انسٹال کر لیں:',
+                  'If installing directly over the old APK shows a Package Conflict, save the new APK, uninstall the old app, and install from Downloads:'
+                )}
               </p>
             </div>
 
             <div
               className={`rounded-2xl border p-3 text-xs space-y-2 leading-relaxed ${
-                isDark ? 'bg-[#0e2a1b] border-[#d4af37]/35' : 'bg-[#f6faf7] border-emerald-900/15'
+                isDark ? 'bg-[#0c2317] border-[#C49A45]/45' : 'bg-white border-[#C49A45]/30'
               }`}
             >
               <div>
-                <b className="text-[#064326] dark:text-[#00ff99]">1️⃣ نیا ایپ محفوظ ہو رہا ہے:</b> نیا APK آپ کے موبائل کے <b>Downloads</b> فولڈر اور اوپر اسٹیٹس بار نوٹیفکیشن میں خودکار محفوظ ہو جائے گا۔
+                <b className="text-[#065f46] dark:text-[#F5B942]">
+                  {pickLocalizedText(lang, '1️⃣ نیا ایپ محفوظ ہو رہا ہے:', '1️⃣ Saving New APK:')}
+                </b>{' '}
+                {pickLocalizedText(
+                  lang,
+                  'نیا APK آپ کے موبائل کے Downloads فولڈر اور اوپر اسٹیٹس بار نوٹیفکیشن میں خودکار محفوظ ہو جائے گا۔',
+                  'The new APK is saved automatically into your device Downloads folder.'
+                )}
               </div>
               <div>
-                <b className="text-[#064326] dark:text-[#00ff99]">2️⃣ پرانا ایپ ڈیلیٹ کریں:</b> نیچے سرخ/سنہری بٹن دبا کر پرانی ایپ (Uninstall) ہٹا دیں۔
+                <b className="text-[#065f46] dark:text-[#F5B942]">
+                  {pickLocalizedText(lang, '2️⃣ پرانا ایپ ڈیلیٹ کریں:', '2️⃣ Uninstall Old App:')}
+                </b>{' '}
+                {pickLocalizedText(
+                  lang,
+                  'نیچے بٹن دبا کر پرانی ایپ (Uninstall) ہٹا دیں۔',
+                  'Tap the button below to remove the previous version.'
+                )}
               </div>
               <div>
-                <b className="text-[#064326] dark:text-[#00ff99]">3️⃣ نیا ایپ انسٹال کریں:</b> پرانا ہٹنے کے فوراً بعد اوپر ڈاؤنلوڈ نوٹیفکیشن یا <b>File Manager → Downloads</b> میں <b>Khanqah-Darul-Falah.apk</b> پر کلک کر کے انسٹال کر لیں۔
+                <b className="text-[#065f46] dark:text-[#F5B942]">
+                  {pickLocalizedText(lang, '3️⃣ نیا ایپ انسٹال کریں:', '3️⃣ Install New APK:')}
+                </b>{' '}
+                {pickLocalizedText(
+                  lang,
+                  'پرانا ہٹنے کے فوراً بعد Downloads میں Khanqah-Darul-Falah.apk پر کلک کر کے انسٹال کر لیں۔',
+                  'Open File Manager → Downloads and tap Khanqah-Darul-Falah.apk to install.'
+                )}
               </div>
             </div>
 
@@ -1260,9 +1408,9 @@ function AppContent() {
                   setIsApkReplaceGuideOpen(false);
                   getAndroidBridge()?.uninstallOldAppToInstallNew?.();
                 }}
-                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#991b1b] hover:brightness-110 text-white border border-[#facc15] text-xs sm:text-sm font-extrabold cursor-pointer shadow-md active:scale-[0.98] transition-all"
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#991b1b] hover:brightness-110 text-white border border-[#F5B942] text-xs sm:text-sm font-extrabold cursor-pointer shadow-md active:scale-[0.98] transition-all"
               >
-                🗑️ نیا Downloads میں محفوظ کر کے پرانا ایپ ڈیلیٹ کریں
+                🗑️ {pickLocalizedText(lang, 'نیا Downloads میں محفوظ کر کے پرانا ایپ ڈیلیٹ کریں', 'Save to Downloads & Uninstall Old App')}
               </button>
 
               <div className="grid grid-cols-2 gap-2">
@@ -1272,9 +1420,9 @@ function AppContent() {
                     setIsApkReplaceGuideOpen(false);
                     getAndroidBridge()?.installDownloadedApkAgain?.();
                   }}
-                  className="py-2.5 px-3 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white border border-[#d4af37]/60 text-xs font-bold cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] border border-[#C49A45]/60 text-xs font-bold cursor-pointer"
                 >
-                  🔁 دوبارہ انسٹال کوشش
+                  🔁 {pickLocalizedText(lang, 'دوبارہ انسٹال کوشش', 'Retry Install')}
                 </button>
                 <button
                   type="button"
@@ -1282,10 +1430,10 @@ function AppContent() {
                   className={`py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer ${
                     isDark
                       ? 'border-white/20 hover:bg-white/10'
-                      : 'border-emerald-950/15 hover:bg-black/5'
+                      : 'border-[#C49A45]/35 hover:bg-black/5'
                   }`}
                 >
-                  بند کریں
+                  {ex.dlPopupClose}
                 </button>
               </div>
             </div>
@@ -1305,18 +1453,18 @@ function AppContent() {
             className={`relative w-full max-w-sm rounded-3xl border-2 p-5 text-center space-y-3.5 shadow-2xl animate-in zoom-in-95 duration-200 ${
               downloadPopup.status === 'success'
                 ? isDark
-                  ? 'bg-gradient-to-b from-[#072616] to-[#04150c] border-[#d4af37] text-emerald-50'
-                  : 'bg-white border-[#064326] text-[#11261b]'
+                  ? 'bg-gradient-to-b from-[#0c2317] to-[#03150c] border-[#F5B942] text-[#f0faf4]'
+                  : 'bg-[#f0faf4] border-[#C49A45] text-[#064326]'
                 : isDark
                 ? 'bg-gradient-to-b from-[#2b1014] to-[#17080a] border-rose-400 text-rose-50'
-                : 'bg-white border-rose-500 text-[#11261b]'
+                : 'bg-white border-rose-500 text-[#064326]'
             }`}
           >
             <button
               type="button"
               onClick={() => setDownloadPopup(null)}
-              aria-label="بند کریں"
-              className="absolute top-3 left-3 w-8 h-8 rounded-full bg-black/15 hover:bg-black/25 flex items-center justify-center cursor-pointer"
+              aria-label={ex.dlPopupClose}
+              className="absolute top-3 end-3 w-8 h-8 rounded-full bg-black/15 hover:bg-black/25 flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1324,7 +1472,7 @@ function AppContent() {
             <div
               className={`w-14 h-14 mx-auto rounded-full border-2 flex items-center justify-center ${
                 downloadPopup.status === 'success'
-                  ? 'bg-[#00c853]/20 border-[#00c853] text-[#00c853]'
+                  ? 'bg-[#F5B942]/20 border-[#F5B942] text-[#F5B942]'
                   : 'bg-rose-500/20 border-rose-400 text-rose-400'
               }`}
             >
@@ -1339,20 +1487,20 @@ function AppContent() {
               <h3
                 className={`text-base sm:text-lg font-extrabold ${
                   downloadPopup.status === 'success'
-                    ? 'text-[#064326] dark:text-[#00ff99]'
+                    ? 'text-[#064326] dark:text-[#F5B942]'
                     : 'text-rose-600 dark:text-rose-300'
                 }`}
               >
                 {downloadPopup.status === 'success'
-                  ? 'آپ کا ڈاؤنلوڈ کامیاب ہو گیا ✓'
-                  : 'ڈاؤنلوڈ مکمل نہیں ہو سکا'}
+                  ? `${ex.dlPopupSuccessTitle} ✓`
+                  : ex.dlPopupErrorTitle}
               </h3>
 
               <div
                 className={`px-3 py-2 rounded-xl border text-xs font-bold leading-snug ${
                   isDark
-                    ? 'bg-black/25 border-[#d4af37]/35 text-[#fef08a]'
-                    : 'bg-emerald-50 border-emerald-800/20 text-[#064326]'
+                    ? 'bg-black/25 border-[#C49A45]/40 text-[#F5B942]'
+                    : 'bg-white border-[#C49A45]/35 text-[#064326]'
                 }`}
               >
                 {downloadPopup.title}
@@ -1366,13 +1514,13 @@ function AppContent() {
 
             <p className="text-xs leading-relaxed opacity-90 flex items-start justify-center gap-1.5">
               {downloadPopup.status === 'success' && (
-                <FolderOpen className="w-4 h-4 text-[#d4af37] shrink-0 mt-0.5" />
+                <FolderOpen className="w-4 h-4 text-[#F5B942] shrink-0 mt-0.5" />
               )}
               <span>
                 {downloadPopup.message ||
                   (downloadPopup.status === 'success'
-                    ? 'فائل آپ کے موبائل کی میموری (Downloads فولڈر) میں محفوظ کر دی گئی ہے، براہِ کرم میموری میں چیک کریں۔'
-                    : 'ڈاؤنلوڈ مکمل نہیں ہو سکا — براہِ کرم انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔')}
+                    ? ex.dlPopupSavedNote
+                    : ex.dlPopupFallbackErrorNote)}
               </span>
             </p>
 
@@ -1381,11 +1529,11 @@ function AppContent() {
               onClick={() => setDownloadPopup(null)}
               className={`w-full py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm border shadow-md active:scale-95 transition-all cursor-pointer ${
                 downloadPopup.status === 'success'
-                  ? 'bg-[#064326] hover:bg-[#095c34] text-white border-[#d4af37]'
+                  ? 'bg-gradient-to-r from-[#F5B942] to-[#C49A45] text-[#09150f] border-[#f0faf4]/40'
                   : 'bg-rose-700 hover:bg-rose-600 text-white border-rose-300'
               }`}
             >
-              ٹھیک ہے ✓
+              {ex.dlPopupClose} ✓
             </button>
           </div>
         </div>

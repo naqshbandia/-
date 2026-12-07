@@ -20,8 +20,8 @@ export default defineConfig(() => {
     short_name: 'دارالفلاح',
     description:
       'خانقاہ دارالفلاح - حضرت مولانا پیر محمد جمشید نقشبندی مجددی (دامت برکاتہم العالیہ)',
-    theme_color: '#064326',
-    background_color: '#053b2d',
+    theme_color: '#252525',
+    background_color: '#252525',
     display: 'standalone' as const,
     orientation: 'portrait-primary' as const,
     start_url: base,
@@ -110,6 +110,7 @@ export default defineConfig(() => {
           'app-logo.webp',
           'sheikh-glass-banner.webp',
           'khanqah-theme.html',
+          'khanqah-blogger-template.html',
           'khanqah-auto-silent.html',
           'khanqah-jamaat.html',
         ],
@@ -134,6 +135,68 @@ export default defineConfig(() => {
                   maxEntries: 10,
                   maxAgeSeconds: 7 * 24 * 60 * 60,
                 },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-cache',
+                expiration: {
+                  maxEntries: 12,
+                  maxAgeSeconds: 365 * 24 * 60 * 60,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'gstatic-fonts-cache',
+                expiration: {
+                  maxEntries: 20,
+                  maxAgeSeconds: 365 * 24 * 60 * 60,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/naqshbandia\.github\.io\/.*/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'kdf-github-feed-cache',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 30 * 24 * 60 * 60,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/archive\.org\/(metadata|advancedsearch|services|cors)\/.*/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'kdf-archive-meta-cache',
+                networkTimeoutSeconds: 5,
+                expiration: {
+                  maxEntries: 60,
+                  maxAgeSeconds: 30 * 24 * 60 * 60,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/(.*\.)?archive\.org\/download\/.*\.(png|jpg|jpeg|webp|gif)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'kdf-archive-images-cache',
+                expiration: {
+                  maxEntries: 120,
+                  maxAgeSeconds: 90 * 24 * 60 * 60,
+                },
+                cacheableResponse: { statuses: [0, 200] },
               },
             },
           ],

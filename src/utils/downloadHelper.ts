@@ -1,6 +1,13 @@
 import { BayanItem } from '../data/bayanatData';
 import type { BookItem, NewsPosterItem } from './archiveService';
 import { getAndroidBridge } from './nativeAutoSilent';
+import { getCachedOfflineBlob, saveBlobToOfflineCache } from './offlineManager';
+import {
+  AppLanguage,
+  DEFAULT_LANGUAGE,
+  getAppExtraStrings,
+  pickLocalizedText,
+} from '../data/translations';
 
 export interface DownloadPopupEventDetail {
   status: 'success' | 'error';
@@ -15,7 +22,6 @@ export function emitDownloadPopup(detail: DownloadPopupEventDetail): void {
   window.dispatchEvent(new CustomEvent('kdf-download-popup', { detail }));
 }
 
-// Track currently active downloads by Bayan ID so buttons can show spinners
 const activeDownloads = new Set<string>();
 const listeners = new Set<(activeIds: Set<string>) => void>();
 
@@ -36,9 +42,6 @@ export function isBayanDownloading(bayanId: string): boolean {
   return activeDownloads.has(bayanId);
 }
 
-/**
- * Sanitizes a filename for Android / iOS / Desktop storage
- */
 function sanitizeFilename(name: string): string {
   return name
     .replace(/[\\/:*?"<>|]/g, '_')
@@ -46,37 +49,173 @@ function sanitizeFilename(name: string): string {
     .trim();
 }
 
-/**
- * Downloads a single Bayan MP3 file directly into the device's storage/memory.
- * STRICT GUARANTEE: Never navigates away, never opens another page, tab, or external player.
- */
+function uint8ToBase64Chunked(bytes: Uint8Array): string {
+  let binary = '';
+  const chunkSize = 0x4000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+
+async function fetchBlobWithProgress(
+  url: string,
+  acceptHeader: string,
+  mimeType: string,
+  onProgress?: (percent: number) => void
+): Promise<Blob> {
+  const response = await fetch(url, {
+    method: 'GET',
+    mode: 'cors',
+    redirect: 'follow',
+    headers: { Accept: acceptHeader },
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error ${response.status}`);
+  }
+
+  const totalStr = response.headers.get('content-length');
+  const totalBytes = totalStr ? Number(totalStr) : 0;
+
+  if (response.body && totalBytes > 0 && onProgress) {
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let loaded = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        chunks.push(value);
+        loaded += value.byteLength;
+        onProgress(Math.min(99, Math.round((loaded / totalBytes) * 100)));
+      }
+    }
+    const parts: BlobPart[] = chunks.map((c) => {
+      const copy = new Uint8Array(c.byteLength);
+      copy.set(c);
+      return copy.buffer;
+    });
+    onProgress(100);
+    return new Blob(parts, { type: mimeType });
+  }
+
+  const rawBlob = await response.blob();
+  onProgress?.(100);
+  return new Blob([rawBlob], { type: mimeType || rawBlob.type });
+}
+
+async function saveBlobToDeviceStorage(
+  blob: Blob,
+  filename: string,
+  mimeType: string
+): Promise<boolean> {
+  const bridge = getAndroidBridge();
+  // Native Android bridge handles files up to 12 MB cleanly over Binder/WebView
+  if (
+    bridge &&
+    typeof bridge.saveBase64FileToDownloads === 'function' &&
+    blob.size <= 12 * 1024 * 1024
+  ) {
+    try {
+      const ab = await blob.arrayBuffer();
+      const base64 = uint8ToBase64Chunked(new Uint8Array(ab));
+      const saved = bridge.saveBase64FileToDownloads(base64, filename, mimeType);
+      if (saved) return true;
+    } catch {}
+  }
+
+  // On iOS Safari, navigator.share({ files }) lets the user Save to Files / Downloads reliably
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent.toLowerCase() : '';
+  const isIOS = /iphone|ipad|ipod/.test(ua);
+  if (isIOS && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      const file = new File([blob], filename, { type: mimeType });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return true;
+      }
+    } catch {}
+  }
+
+  // Web / Desktop / Chrome Android standard Blob URL download with 60s safe revoke window
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = filename;
+  link.style.display = 'none';
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+
+  setTimeout(() => {
+    try {
+      document.body.removeChild(link);
+    } catch {}
+    URL.revokeObjectURL(blobUrl);
+  }, 60000);
+
+  return true;
+}
+
+function triggerDirectAnchorFallback(url: string, filename: string): void {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    try {
+      document.body.removeChild(a);
+    } catch {}
+  }, 3000);
+}
+
 export async function downloadSingleBayan(
   bayan: BayanItem,
   onNotify?: (message: string) => void,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  lang: AppLanguage = DEFAULT_LANGUAGE
 ): Promise<boolean> {
-  const rawTitle = (bayan.urduTitle || bayan.title || 'bayan').trim();
+  const ex = getAppExtraStrings(lang);
+  const rawTitle = pickLocalizedText(lang, bayan.urduTitle, bayan.title) || 'bayan';
   let filename = sanitizeFilename(bayan.filename || rawTitle);
   if (!filename.toLowerCase().endsWith('.mp3')) {
     filename += '.mp3';
   }
 
-  // Prevent duplicate concurrent download of the same file
   if (activeDownloads.has(bayan.id)) {
-    if (onNotify) {
-      onNotify(`یہ بیان پہلے سے ڈاؤنلوڈ ہو رہا ہے: ${rawTitle}`);
-    }
+    onNotify?.(`${ex.dlAlreadyRunning} ${rawTitle}`);
     return false;
   }
 
   activeDownloads.add(bayan.id);
   notifyListeners();
-
-  if (onNotify) {
-    onNotify(`ڈاؤنلوڈ شروع ہو رہا ہے: ${rawTitle}...`);
-  }
+  onNotify?.(`${ex.dlStarted} ${rawTitle}...`);
 
   try {
+    // 1. Check offline cache first (instant offline device-memory save)
+    const cachedBlob = await getCachedOfflineBlob(bayan.audioUrl);
+    if (cachedBlob && cachedBlob.size > 0) {
+      const mp3Blob = new Blob([cachedBlob], { type: 'audio/mpeg' });
+      await saveBlobToDeviceStorage(mp3Blob, filename, 'audio/mpeg');
+      onProgress?.(100);
+      onNotify?.(`${ex.dlCompletedMemory} ${rawTitle}`);
+      emitDownloadPopup({
+        status: 'success',
+        title: rawTitle,
+        fileName: filename,
+        category: 'bayan',
+        message: ex.dlPopupSavedNote,
+      });
+      return true;
+    }
+
+    // 2. Native Android APK DownloadManager for large remote MP3 streams
     const bridge = getAndroidBridge();
     if (bridge && typeof bridge.downloadRemoteFileToDownloads === 'function') {
       const queued = bridge.downloadRemoteFileToDownloads(
@@ -86,106 +225,58 @@ export async function downloadSingleBayan(
         rawTitle
       );
       if (queued) {
-        if (onNotify) {
-          onNotify(`ڈاؤنلوڈ شروع ہو گیا: ${rawTitle}`);
-        }
+        onNotify?.(`${ex.dlAndroidStartedMsg} ${rawTitle}`);
+        emitDownloadPopup({
+          status: 'success',
+          title: rawTitle,
+          fileName: filename,
+          category: 'bayan',
+          message: `${ex.dlAndroidStartedMsg} ${filename}`,
+        });
         return true;
       }
     }
 
-    // Direct fetch of MP3 binary blob using CORS with redirect follow
-    const response = await fetch(bayan.audioUrl, {
-      method: 'GET',
-      mode: 'cors',
-      redirect: 'follow',
-      headers: {
-        Accept: 'audio/mpeg,audio/*,*/*',
-      },
-    });
+    // 3. Direct fetch with live progress + cache persistence + 60s safe Blob download
+    const mp3Blob = await fetchBlobWithProgress(
+      bayan.audioUrl,
+      'audio/mpeg,audio/*,*/*',
+      'audio/mpeg',
+      onProgress
+    );
+    saveBlobToOfflineCache(bayan.audioUrl, mp3Blob, 'audio/mpeg').catch(() => {});
+    await saveBlobToDeviceStorage(mp3Blob, filename, 'audio/mpeg');
 
-    if (!response.ok) {
-      throw new Error(`HTTP error ${response.status}`);
-    }
-
-    // Read response as Blob
-    const blob = await response.blob();
-    const mp3Blob = new Blob([blob], { type: 'audio/mpeg' });
-
-    // Create a local blob URL - Same-Origin guaranteed, honored by all browsers
-    const blobUrl = URL.createObjectURL(mp3Blob);
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = filename;
-    link.style.display = 'none';
-    link.setAttribute('download', filename);
-
-    // Append and trigger direct browser download without opening any page
-    document.body.appendChild(link);
-    link.click();
-
-    // Clean up
-    setTimeout(() => {
-      try {
-        document.body.removeChild(link);
-      } catch {}
-      URL.revokeObjectURL(blobUrl);
-    }, 15000);
-
-    if (onNotify) {
-      onNotify(`ڈاؤنلوڈ مکمل! بیان موبائل میموری میں محفوظ ہو گیا: ${rawTitle}`);
-    }
+    onNotify?.(`${ex.dlCompletedMemory} ${rawTitle}`);
     emitDownloadPopup({
       status: 'success',
       title: rawTitle,
       fileName: filename,
       category: 'bayan',
+      message: ex.dlPopupSavedNote,
     });
-
     return true;
   } catch (err) {
-    console.warn('Direct blob fetch failed, using silent hidden iframe download:', err);
-
-    // STRICT SAFETY FALLBACK: Use a completely hidden iframe so the current page NEVER changes and no new tab opens
+    console.warn('Direct MP3 blob fetch failed, triggering browser download fallback:', err);
     try {
-      let hiddenFrame = document.getElementById('kh_download_silent_frame') as HTMLIFrameElement;
-      if (!hiddenFrame) {
-        hiddenFrame = document.createElement('iframe');
-        hiddenFrame.id = 'kh_download_silent_frame';
-        hiddenFrame.style.display = 'none';
-        hiddenFrame.style.width = '0px';
-        hiddenFrame.style.height = '0px';
-        hiddenFrame.style.position = 'fixed';
-        hiddenFrame.style.top = '-9999px';
-        hiddenFrame.style.left = '-9999px';
-        hiddenFrame.style.opacity = '0';
-        hiddenFrame.style.pointerEvents = 'none';
-        document.body.appendChild(hiddenFrame);
-      }
-
-      // Trigger download via hidden iframe
-      hiddenFrame.src = bayan.audioUrl;
-
-      if (onNotify) {
-        onNotify(`ڈاؤنلوڈ شروع کر دیا گیا ہے: ${rawTitle}`);
-      }
+      triggerDirectAnchorFallback(bayan.audioUrl, filename);
+      onNotify?.(`${ex.dlBrowserStarted} ${rawTitle}`);
       emitDownloadPopup({
         status: 'success',
         title: rawTitle,
         fileName: filename,
         category: 'bayan',
-        message: 'بیان کا ڈاؤنلوڈ شروع ہو گیا ہے — چند لمحوں بعد موبائل کی میموری / Downloads فولڈر میں چیک کریں۔',
+        message: ex.dlBrowserStartedMsg,
       });
       return true;
-    } catch (fallbackErr) {
-      console.error('Silent download failed:', fallbackErr);
-      if (onNotify) {
-        onNotify(`ڈاؤنلوڈ میں مسئلہ پیش آیا۔ براہِ کرم انٹرنیٹ کنکشن چیک کیجیے۔`);
-      }
+    } catch {
+      onNotify?.(ex.dlFailed);
       emitDownloadPopup({
         status: 'error',
         title: rawTitle,
         fileName: filename,
         category: 'bayan',
+        message: ex.dlPopupFallbackErrorNote,
       });
       return false;
     }
@@ -195,62 +286,64 @@ export async function downloadSingleBayan(
   }
 }
 
-/**
- * Downloads all Bayanat of a folder sequentially into device memory
- */
 export async function downloadFolderBayanat(
   folderTitle: string,
   bayans: BayanItem[],
   onProgress?: (current: number, total: number, filename: string) => void,
-  onComplete?: () => void
+  onComplete?: () => void,
+  lang: AppLanguage = DEFAULT_LANGUAGE
 ) {
   if (!bayans || bayans.length === 0) return;
 
   for (let i = 0; i < bayans.length; i++) {
     const bayan = bayans[i];
-    const cleanTitle = bayan.urduTitle || bayan.title;
-    if (onProgress) {
-      onProgress(i + 1, bayans.length, cleanTitle);
-    }
+    const cleanTitle = pickLocalizedText(lang, bayan.urduTitle, bayan.title);
+    onProgress?.(i + 1, bayans.length, cleanTitle);
 
-    await downloadSingleBayan(bayan);
-    // Pause between files so the browser doesn't block parallel downloads
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await downloadSingleBayan(bayan, undefined, undefined, lang);
+    await new Promise((resolve) => setTimeout(resolve, 1400));
   }
 
-  if (onComplete) {
-    onComplete();
-  }
+  onComplete?.();
 }
 
-/**
- * Downloads a single PDF Book directly into device storage/memory without leaving the app.
- */
 export async function downloadSingleBook(
   book: BookItem,
-  onNotify?: (message: string) => void
+  onNotify?: (message: string) => void,
+  lang: AppLanguage = DEFAULT_LANGUAGE
 ): Promise<boolean> {
-  const rawTitle = (book.urduTitle || book.title || 'book').trim();
+  const ex = getAppExtraStrings(lang);
+  const rawTitle = pickLocalizedText(lang, book.urduTitle, book.title) || 'book';
   let filename = sanitizeFilename(book.filename || rawTitle);
   if (!filename.toLowerCase().endsWith('.pdf')) {
     filename += '.pdf';
   }
 
   if (activeDownloads.has(book.id)) {
-    if (onNotify) {
-      onNotify(`یہ کتاب پہلے سے ڈاؤنلوڈ ہو رہی ہے: ${rawTitle}`);
-    }
+    onNotify?.(`${ex.dlAlreadyRunning} ${rawTitle}`);
     return false;
   }
 
   activeDownloads.add(book.id);
   notifyListeners();
-
-  if (onNotify) {
-    onNotify(`کتاب ڈاؤنلوڈ شروع ہو رہی ہے: ${rawTitle}...`);
-  }
+  onNotify?.(`${ex.dlStarted} ${rawTitle}...`);
 
   try {
+    const cachedBlob = await getCachedOfflineBlob(book.pdfUrl);
+    if (cachedBlob && cachedBlob.size > 0) {
+      const pdfBlob = new Blob([cachedBlob], { type: 'application/pdf' });
+      await saveBlobToDeviceStorage(pdfBlob, filename, 'application/pdf');
+      onNotify?.(`${ex.dlCompletedMemory} ${rawTitle}`);
+      emitDownloadPopup({
+        status: 'success',
+        title: rawTitle,
+        fileName: filename,
+        category: 'book',
+        message: ex.dlPopupSavedNote,
+      });
+      return true;
+    }
+
     const bridge = getAndroidBridge();
     if (bridge && typeof bridge.downloadRemoteFileToDownloads === 'function') {
       const queued = bridge.downloadRemoteFileToDownloads(
@@ -260,93 +353,56 @@ export async function downloadSingleBook(
         rawTitle
       );
       if (queued) {
-        if (onNotify) {
-          onNotify(`کتاب ڈاؤنلوڈ شروع ہو گئی: ${rawTitle}`);
-        }
+        onNotify?.(`${ex.dlAndroidStartedMsg} ${rawTitle}`);
+        emitDownloadPopup({
+          status: 'success',
+          title: rawTitle,
+          fileName: filename,
+          category: 'book',
+          message: `${ex.dlAndroidStartedMsg} ${filename}`,
+        });
         return true;
       }
     }
 
-    const response = await fetch(book.pdfUrl, {
-      method: 'GET',
-      mode: 'cors',
-      redirect: 'follow',
-      headers: {
-        Accept: 'application/pdf,*/*',
-      },
-    });
+    const pdfBlob = await fetchBlobWithProgress(
+      book.pdfUrl,
+      'application/pdf,*/*',
+      'application/pdf'
+    );
+    saveBlobToOfflineCache(book.pdfUrl, pdfBlob, 'application/pdf').catch(() => {});
+    await saveBlobToDeviceStorage(pdfBlob, filename, 'application/pdf');
 
-    if (!response.ok) {
-      throw new Error(`HTTP error ${response.status}`);
-    }
-
-    const blob = await response.blob();
-    const pdfBlob = new Blob([blob], { type: 'application/pdf' });
-    const blobUrl = URL.createObjectURL(pdfBlob);
-
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = filename;
-    link.style.display = 'none';
-    link.setAttribute('download', filename);
-    document.body.appendChild(link);
-    link.click();
-
-    setTimeout(() => {
-      try {
-        document.body.removeChild(link);
-      } catch {}
-      URL.revokeObjectURL(blobUrl);
-    }, 15000);
-
-    if (onNotify) {
-      onNotify(`ڈاؤنلوڈ مکمل! کتاب موبائل میں محفوظ ہو گئی: ${rawTitle}`);
-    }
+    onNotify?.(`${ex.dlCompletedMemory} ${rawTitle}`);
     emitDownloadPopup({
       status: 'success',
       title: rawTitle,
       fileName: filename,
       category: 'book',
+      message: ex.dlPopupSavedNote,
     });
     return true;
   } catch (err) {
-    console.warn('Direct PDF blob fetch failed, using silent hidden iframe download:', err);
+    console.warn('Direct PDF blob fetch failed, triggering anchor fallback:', err);
     try {
-      let hiddenFrame = document.getElementById('kh_download_silent_frame') as HTMLIFrameElement;
-      if (!hiddenFrame) {
-        hiddenFrame = document.createElement('iframe');
-        hiddenFrame.id = 'kh_download_silent_frame';
-        hiddenFrame.style.display = 'none';
-        hiddenFrame.style.width = '0px';
-        hiddenFrame.style.height = '0px';
-        hiddenFrame.style.position = 'fixed';
-        hiddenFrame.style.top = '-9999px';
-        hiddenFrame.style.left = '-9999px';
-        hiddenFrame.style.opacity = '0';
-        hiddenFrame.style.pointerEvents = 'none';
-        document.body.appendChild(hiddenFrame);
-      }
-      hiddenFrame.src = book.pdfUrl;
-      if (onNotify) {
-        onNotify(`کتاب ڈاؤنلوڈ شروع کر دی گئی ہے: ${rawTitle}`);
-      }
+      triggerDirectAnchorFallback(book.pdfUrl, filename);
+      onNotify?.(`${ex.dlBrowserStarted} ${rawTitle}`);
       emitDownloadPopup({
         status: 'success',
         title: rawTitle,
         fileName: filename,
         category: 'book',
-        message: 'کتاب کا ڈاؤنلوڈ شروع ہو گیا ہے — چند لمحوں بعد موبائل کی میموری / Downloads فولڈر میں چیک کریں۔',
+        message: ex.dlBrowserStartedMsg,
       });
       return true;
     } catch {
-      if (onNotify) {
-        onNotify('کتاب ڈاؤنلوڈ میں مسئلہ پیش آیا۔ براہِ کرم انٹرنیٹ کنکشن چیک کریں۔');
-      }
+      onNotify?.(ex.dlFailed);
       emitDownloadPopup({
         status: 'error',
         title: rawTitle,
         fileName: filename,
         category: 'book',
+        message: ex.dlPopupFallbackErrorNote,
       });
       return false;
     }
@@ -356,40 +412,48 @@ export async function downloadSingleBook(
   }
 }
 
-/**
- * Downloads a single Ishtehar / News Poster image directly into device storage.
- */
 export async function downloadSinglePoster(
   poster: NewsPosterItem,
-  onNotify?: (message: string) => void
+  onNotify?: (message: string) => void,
+  lang: AppLanguage = DEFAULT_LANGUAGE
 ): Promise<boolean> {
+  const ex = getAppExtraStrings(lang);
   const rawTitle = (poster.title || 'ishtehar').trim();
   const filename = sanitizeFilename(poster.filename || `${rawTitle}.png`);
+  const lowerName = filename.toLowerCase();
+  const mimeType =
+    lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')
+      ? 'image/jpeg'
+      : lowerName.endsWith('.webp')
+      ? 'image/webp'
+      : 'image/png';
 
   if (activeDownloads.has(poster.id)) {
-    if (onNotify) {
-      onNotify(`یہ اشتہار پہلے سے ڈاؤنلوڈ ہو رہا ہے: ${rawTitle}`);
-    }
+    onNotify?.(`${ex.dlAlreadyRunning} ${rawTitle}`);
     return false;
   }
 
   activeDownloads.add(poster.id);
   notifyListeners();
-
-  if (onNotify) {
-    onNotify(`اشتہار ڈاؤنلوڈ شروع ہو رہا ہے: ${rawTitle}...`);
-  }
+  onNotify?.(`${ex.dlStarted} ${rawTitle}...`);
 
   try {
+    const cachedBlob = await getCachedOfflineBlob(poster.imageUrl);
+    if (cachedBlob && cachedBlob.size > 0) {
+      await saveBlobToDeviceStorage(cachedBlob, filename, mimeType);
+      onNotify?.(`${ex.dlCompletedMemory} ${rawTitle}`);
+      emitDownloadPopup({
+        status: 'success',
+        title: rawTitle,
+        fileName: filename,
+        category: 'poster',
+        message: ex.dlPopupSavedNote,
+      });
+      return true;
+    }
+
     const bridge = getAndroidBridge();
     if (bridge && typeof bridge.downloadRemoteFileToDownloads === 'function') {
-      const lowerName = filename.toLowerCase();
-      const mimeType =
-        lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')
-          ? 'image/jpeg'
-          : lowerName.endsWith('.webp')
-          ? 'image/webp'
-          : 'image/png';
       const queued = bridge.downloadRemoteFileToDownloads(
         poster.imageUrl,
         filename,
@@ -397,82 +461,51 @@ export async function downloadSinglePoster(
         rawTitle
       );
       if (queued) {
-        if (onNotify) {
-          onNotify(`اشتہار ڈاؤنلوڈ شروع ہو گیا: ${rawTitle}`);
-        }
+        onNotify?.(`${ex.dlAndroidStartedMsg} ${rawTitle}`);
+        emitDownloadPopup({
+          status: 'success',
+          title: rawTitle,
+          fileName: filename,
+          category: 'poster',
+          message: `${ex.dlAndroidStartedMsg} ${filename}`,
+        });
         return true;
       }
     }
 
-    const response = await fetch(poster.imageUrl, {
-      method: 'GET',
-      mode: 'cors',
-      redirect: 'follow',
-    });
+    const imgBlob = await fetchBlobWithProgress(poster.imageUrl, 'image/*,*/*', mimeType);
+    saveBlobToOfflineCache(poster.imageUrl, imgBlob, mimeType).catch(() => {});
+    await saveBlobToDeviceStorage(imgBlob, filename, mimeType);
 
-    if (!response.ok) {
-      throw new Error(`HTTP error ${response.status}`);
-    }
-
-    const blob = await response.blob();
-    const blobUrl = URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = filename;
-    link.style.display = 'none';
-    link.setAttribute('download', filename);
-    document.body.appendChild(link);
-    link.click();
-
-    setTimeout(() => {
-      try {
-        document.body.removeChild(link);
-      } catch {}
-      URL.revokeObjectURL(blobUrl);
-    }, 15000);
-
-    if (onNotify) {
-      onNotify(`اشتہار موبائل میں محفوظ ہو گیا: ${rawTitle}`);
-    }
+    onNotify?.(`${ex.dlCompletedMemory} ${rawTitle}`);
     emitDownloadPopup({
       status: 'success',
       title: rawTitle,
       fileName: filename,
       category: 'poster',
+      message: ex.dlPopupSavedNote,
     });
     return true;
   } catch {
     try {
-      const a = document.createElement('a');
-      a.href = poster.imageUrl;
-      a.download = filename;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      if (onNotify) {
-        onNotify(`اشتہار ڈاؤنلوڈ شروع ہو گیا: ${rawTitle}`);
-      }
+      triggerDirectAnchorFallback(poster.imageUrl, filename);
+      onNotify?.(`${ex.dlBrowserStarted} ${rawTitle}`);
       emitDownloadPopup({
         status: 'success',
         title: rawTitle,
         fileName: filename,
         category: 'poster',
-        message: 'اشتہار کا ڈاؤنلوڈ شروع ہو گیا ہے — براہِ کرم موبائل کی میموری / Downloads فولڈر میں چیک کریں۔',
+        message: ex.dlBrowserStartedMsg,
       });
       return true;
     } catch {
-      if (onNotify) {
-        onNotify('اشتہار ڈاؤنلوڈ میں مسئلہ پیش آیا۔ براہِ کرم انٹرنیٹ چیک کریں۔');
-      }
+      onNotify?.(ex.dlFailed);
       emitDownloadPopup({
         status: 'error',
         title: rawTitle,
         fileName: filename,
         category: 'poster',
+        message: ex.dlPopupFallbackErrorNote,
       });
       return false;
     }

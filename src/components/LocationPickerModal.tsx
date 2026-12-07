@@ -22,6 +22,14 @@ import {
   getAndroidBridge,
   isRunningInNativeApk,
 } from '../utils/nativeAutoSilent';
+import {
+  AppLanguage,
+  DEFAULT_LANGUAGE,
+  UI_STRINGS,
+  getAppExtraStrings,
+  getDir,
+  pickLocalizedText,
+} from '../data/translations';
 
 interface Props {
   isOpen: boolean;
@@ -32,7 +40,45 @@ interface Props {
   onRetryGps: () => Promise<void>;
   onSelectBannuPermanent: () => void;
   isDark: boolean;
+  lang?: AppLanguage;
 }
+
+const EN_CITY_NAMES: Record<string, string> = {
+  peshawar: 'Peshawar, Pakistan',
+  kohat: 'Kohat, Pakistan',
+  karak: 'Karak, Pakistan',
+  lakki: 'Lakki Marwat, Pakistan',
+  dikhan: 'Dera Ismail Khan, Pakistan',
+  tank: 'Tank, Pakistan',
+  islamabad: 'Islamabad, Pakistan',
+  rawalpindi: 'Rawalpindi, Pakistan',
+  lahore: 'Lahore, Pakistan',
+  karachi: 'Karachi, Pakistan',
+  multan: 'Multan, Pakistan',
+  faisalabad: 'Faisalabad, Pakistan',
+  quetta: 'Quetta, Pakistan',
+  abbottabad: 'Abbottabad, Pakistan',
+  swat: 'Swat (Mingora), Pakistan',
+  mardan: 'Mardan, Pakistan',
+  nowshera: 'Nowshera, Pakistan',
+  muzaffarabad: 'Muzaffarabad, Kashmir',
+  makkah: 'Makkah, Saudi Arabia',
+  madinah: 'Madinah, Saudi Arabia',
+  riyadh: 'Riyadh, Saudi Arabia',
+  jeddah: 'Jeddah, Saudi Arabia',
+  dubai: 'Dubai, UAE',
+  abudhabi: 'Abu Dhabi, UAE',
+  doha: 'Doha, Qatar',
+  kuwait: 'Kuwait City, Kuwait',
+  muscat: 'Muscat, Oman',
+  london: 'London, UK',
+  birmingham: 'Birmingham, UK',
+  manchester: 'Manchester, UK',
+  istanbul: 'Istanbul, Turkey',
+  newyork: 'New York, USA',
+  toronto: 'Toronto, Canada',
+  kualalumpur: 'Kuala Lumpur, Malaysia',
+};
 
 export const LocationPickerModal: React.FC<Props> = ({
   isOpen,
@@ -43,7 +89,12 @@ export const LocationPickerModal: React.FC<Props> = ({
   onRetryGps,
   onSelectBannuPermanent,
   isDark,
+  lang = DEFAULT_LANGUAGE,
 }) => {
+  const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
+  const dir = getDir(lang);
+  const isUrFamily = lang === 'ur' || lang === 'fa' || lang === 'ps' || lang === 'ar';
   const [searchQuery, setSearchQuery] = useState('');
   const [cities, setCities] = useState<CityLocationPreset[]>(PRESET_WORLD_CITIES.slice(0, 12));
   const [isSearching, setIsSearching] = useState(false);
@@ -122,31 +173,47 @@ export const LocationPickerModal: React.FC<Props> = ({
     switch (failureReason) {
       case 'OLD_APK_NO_GPS':
         return {
-          title: 'پرانے ایپ ورژن میں آٹو GPS اجازت شامل نہیں',
-          body: 'آپ کے موبائل میں ایپ کا پرانا APK انسٹال ہے اس لیے موبائل GPS کی اجازت نہیں مانگ سکا۔ اوپر سبز/سنہری پٹی میں "اپڈیٹ کریں" دبا کر نیا ایپ انسٹال کریں — یا ابھی نیچے سے خودکار انٹرنیٹ لوکیشن یا اپنا شہر منتخب کر لیں!',
+          title: isUrFamily
+            ? 'پرانے ایپ ورژن میں آٹو GPS اجازت شامل نہیں'
+            : 'Older APK version lacks GPS permission',
+          body: isUrFamily
+            ? 'آپ کے موبائل میں ایپ کا پرانا APK انسٹال ہے اس لیے موبائل GPS کی اجازت نہیں مانگ سکا۔ اوپر سنہری پٹی میں "اپڈیٹ کریں" دبا کر نیا ایپ انسٹال کریں — یا ابھی نیچے سے خودکار انٹرنیٹ لوکیشن یا اپنا شہر منتخب کر لیں!'
+            : 'Your installed APK is an older build without GPS prompt. Please install the latest APK update or select your city / IP location below.',
           showUpdateHint: true,
         };
       case 'PERMISSION_PERMANENTLY_DENIED':
         return {
-          title: 'موبائل سیٹنگز سے لوکیشن کی اجازت بند ہے',
-          body: 'نیچے "ایپ اجازت کھولیں" بٹن دبائیں، پھر Permissions → Location کو Allow کر کے واپس آئیں — یا نیچے سے اپنا شہر منتخب کریں۔',
+          title: isUrFamily
+            ? 'موبائل سیٹنگز سے لوکیشن کی اجازت بند ہے'
+            : 'Location permission is blocked in Settings',
+          body: isUrFamily
+            ? 'نیچے "ایپ اجازت کھولیں" بٹن دبائیں، پھر Permissions → Location کو Allow کر کے واپس آئیں — یا نیچے سے اپنا شہر منتخب کریں۔'
+            : 'Tap Open App Permissions below and allow Location, or pick your city below.',
           showAppSettingsBtn: Boolean(bridge?.openAppLocationSettings),
         };
       case 'LOCATION_DISABLED':
         return {
-          title: 'موبائل کا GPS / Location بٹن بند ہے',
-          body: 'براہِ کرم موبائل کا Location (GPS) آن کر کے دوبارہ کوشش کریں، یا نیچے سے اپنا شہر منتخب کریں۔',
+          title: isUrFamily
+            ? 'موبائل کا GPS / Location بٹن بند ہے'
+            : 'Device GPS / Location is turned off',
+          body: isUrFamily
+            ? 'براہِ کرم موبائل کا Location (GPS) آن کر کے دوبارہ کوشش کریں، یا نیچے سے اپنا شہر منتخب کریں۔'
+            : 'Please enable device Location (GPS) and retry, or select your city below.',
           showDeviceLocationBtn: Boolean(bridge?.openDeviceLocationSettings),
         };
       case 'TIMEOUT':
         return {
-          title: 'GPS سگنل فوری موصول نہیں ہوا',
-          body: 'اندرونی کمرے میں سگنل کمزور ہونے کی وجہ سے GPS وقت پر نہیں ملا۔ آپ نیچے سے خودکار انٹرنیٹ لوکیشن یا اپنا شہر 1 کلک میں سیٹ کر سکتے ہیں۔',
+          title: isUrFamily ? 'GPS سگنل فوری موصول نہیں ہوا' : 'GPS Signal Timed Out',
+          body: isUrFamily
+            ? 'اندرونی کمرے میں سگنل کمزور ہونے کی وجہ سے GPS وقت پر نہیں ملا۔ آپ نیچے سے خودکار انٹرنیٹ لوکیشن یا اپنا شہر 1 کلک میں سیٹ کر سکتے ہیں۔'
+            : 'Weak indoor GPS signal. You can use automatic IP location or select your city below.',
         };
       default:
         return {
-          title: 'GPS لوکیشن کی اجازت نہیں ملی',
-          body: 'موبائل یا براؤزر نے GPS کی اجازت روکی ہوئی ہے۔ آپ نیچے دی گئی خودکار انٹرنیٹ لوکیشن استعمال کر سکتے ہیں یا اپنا شہر خود منتخب کر سکتے ہیں۔',
+          title: isUrFamily ? 'GPS لوکیشن کی اجازت نہیں ملی' : 'GPS Location Permission Unavailable',
+          body: isUrFamily
+            ? 'موبائل یا براؤزر نے GPS کی اجازت روکی ہوئی ہے۔ آپ نیچے دی گئی خودکار انٹرنیٹ لوکیشن استعمال کر سکتے ہیں یا اپنا شہر خود منتخب کر سکتے ہیں۔'
+            : 'GPS permission was denied. You can apply the automatic IP location or select any city below.',
           showAppSettingsBtn: Boolean(isNative && bridge?.openAppLocationSettings),
         };
     }
@@ -183,25 +250,25 @@ export const LocationPickerModal: React.FC<Props> = ({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-4"
-      dir="rtl"
+      dir={dir}
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-md max-h-[88vh] rounded-3xl border-2 border-[#d4af37] shadow-2xl flex flex-col overflow-hidden ${
-          isDark ? 'bg-[#081b11] text-emerald-50' : 'bg-[#f8fbf9] text-[#0f2419]'
+        className={`w-full max-w-md max-h-[88vh] rounded-3xl border-2 border-[#C49A45] shadow-2xl flex flex-col overflow-hidden ${
+          isDark ? 'bg-[#09150f] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#064326]'
         }`}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#064326] via-[#095932] to-[#064326] text-white px-4 py-3 border-b border-[#d4af37]/60 flex items-center justify-between gap-2 shrink-0">
+        <div className="bg-gradient-to-r from-[#064326] via-[#0c2317] to-[#064326] text-white px-4 py-3 border-b border-[#C49A45]/70 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <MapPin className="w-5 h-5 text-[#00ff99] shrink-0" />
+            <MapPin className="w-5 h-5 text-[#F5B942] shrink-0" />
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-extrabold text-[#fef08a] leading-tight">
-                لوکیشن اور شہر کا انتخاب
+              <h2 className="text-sm sm:text-base font-extrabold text-[#F5B942] leading-tight">
+                {ex.locationModalTitle}
               </h2>
-              <p className="text-[11px] text-emerald-100/85 truncate">
-                موجودہ فعال: {currentCityLabel}
+              <p className="text-[11px] text-[#f0faf4]/80 truncate">
+                {currentCityLabel}
               </p>
             </div>
           </div>
@@ -209,7 +276,7 @@ export const LocationPickerModal: React.FC<Props> = ({
             type="button"
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer shrink-0"
-            aria-label="بند کریں"
+            aria-label={t.closeBtn}
           >
             <X className="w-4 h-4" />
           </button>
@@ -242,10 +309,10 @@ export const LocationPickerModal: React.FC<Props> = ({
                       onClose();
                       bridge.downloadAndInstallApkUpdate?.();
                     }}
-                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#064326] text-white border border-[#d4af37] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#064326] text-white border border-[#F5B942] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <DownloadCloud className="w-3.5 h-3.5 text-[#00ff99]" />
-                    <span>نیا ایپ APK ابھی اپڈیٹ کریں</span>
+                    <DownloadCloud className="w-3.5 h-3.5 text-[#F5B942]" />
+                    <span>{ex.bannerUpgradeBtn}</span>
                   </button>
                 )}
 
@@ -253,10 +320,10 @@ export const LocationPickerModal: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => bridge.openAppLocationSettings?.()}
-                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#064326] text-white border border-[#d4af37] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#064326] text-white border border-[#F5B942] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Settings className="w-3.5 h-3.5 text-[#00ff99]" />
-                    <span>ایپ لوکیشن اجازت کھولیں</span>
+                    <Settings className="w-3.5 h-3.5 text-[#F5B942]" />
+                    <span>{isUrFamily ? 'ایپ لوکیشن اجازت کھولیں' : 'Open App Permissions'}</span>
                   </button>
                 )}
 
@@ -264,10 +331,10 @@ export const LocationPickerModal: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => bridge.openDeviceLocationSettings?.()}
-                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#064326] text-white border border-[#d4af37] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#064326] text-white border border-[#F5B942] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <LocateFixed className="w-3.5 h-3.5 text-[#00ff99]" />
-                    <span>موبائل GPS آن کریں</span>
+                    <LocateFixed className="w-3.5 h-3.5 text-[#F5B942]" />
+                    <span>{isUrFamily ? 'موبائل GPS آن کریں' : 'Enable Device GPS'}</span>
                   </button>
                 )}
 
@@ -286,7 +353,7 @@ export const LocationPickerModal: React.FC<Props> = ({
                   ) : (
                     <LocateFixed className="w-3.5 h-3.5" />
                   )}
-                  <span>GPS دوبارہ آزمائیں</span>
+                  <span>{ex.locationAutoGpsBtn}</span>
                 </button>
               </div>
             </div>
@@ -296,28 +363,30 @@ export const LocationPickerModal: React.FC<Props> = ({
           <div
             className={`rounded-2xl border p-3 flex items-center justify-between gap-2 ${
               isDark
-                ? 'bg-[#0d2719] border-[#00ff99]/35'
-                : 'bg-white border-emerald-800/20 shadow-2xs'
+                ? 'bg-[#0c2317] border-[#C49A45]/45'
+                : 'bg-white border-[#C49A45]/30 shadow-2xs'
             }`}
           >
             <div className="min-w-0 flex items-center gap-2">
-              <Globe className="w-4 h-4 text-[#0284c7] dark:text-[#00ff99] shrink-0" />
+              <Globe className="w-4 h-4 text-[#F5B942] shrink-0" />
               <div className="min-w-0">
                 <div className="text-[11px] font-bold opacity-75">
-                  انٹرنیٹ کے ذریعے خودکار لوکیشن:
+                  {ex.locationAutoGpsBtn}
                 </div>
                 <div className="text-xs sm:text-sm font-extrabold truncate">
                   {ipLookupState === 'loading'
-                    ? 'شہر تلاش کیا جا رہا ہے...'
+                    ? t.loadingLabel
                     : ipLookupState === 'ready' && ipLocation
                     ? ipLocation.cityName
-                    : 'انٹرنیٹ لوکیشن دستیاب نہیں — نیچے سے شہر چُنیں'}
+                    : isUrFamily
+                      ? 'انٹرنیٹ لوکیشن دستیاب نہیں — نیچے سے شہر چُنیں'
+                      : 'Auto IP location unavailable — select city below'}
                 </div>
               </div>
             </div>
 
             {ipLookupState === 'loading' ? (
-              <Loader2 className="w-4 h-4 animate-spin text-[#00ff99] shrink-0" />
+              <Loader2 className="w-4 h-4 animate-spin text-[#F5B942] shrink-0" />
             ) : (
               ipLookupState === 'ready' &&
               ipLocation && (
@@ -332,9 +401,9 @@ export const LocationPickerModal: React.FC<Props> = ({
                     )
                   }
                   disabled={Boolean(isApplyingCity)}
-                  className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white border border-[#d4af37] text-[11px] font-bold shrink-0 cursor-pointer disabled:opacity-60"
+                  className="min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#F5B942] to-[#C49A45] text-[#09150f] border border-[#f0faf4]/40 text-[11px] font-extrabold shrink-0 cursor-pointer disabled:opacity-60"
                 >
-                  {isApplyingCity === 'ip-auto' ? 'سیٹ ہو رہا...' : 'یہ لگائیں'}
+                  {isApplyingCity === 'ip-auto' ? t.loadingLabel : ex.locationApplyBtn}
                 </button>
               )
             )}
@@ -347,54 +416,56 @@ export const LocationPickerModal: React.FC<Props> = ({
               onSelectBannuPermanent();
               onClose();
             }}
-            className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#d4af37]/20 via-[#facc15]/18 to-[#d4af37]/20 border border-[#d4af37] text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer hover:brightness-105"
+            className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#C49A45]/20 via-[#F5B942]/18 to-[#C49A45]/20 border border-[#F5B942] text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer hover:brightness-105"
           >
-            <CalendarDays className="w-4 h-4 text-[#b45309] dark:text-[#facc15] shrink-0" />
-            <span>بنوں و مضافات (آفیشل دائمی نقشہ) فعال کریں</span>
+            <CalendarDays className="w-4 h-4 text-[#b45309] dark:text-[#F5B942] shrink-0" />
+            <span>{ex.bannuModalTitle}</span>
           </button>
 
           {/* Search Worldwide Cities */}
           <div className="space-y-2">
             <div className="relative">
-              <Search className="w-4 h-4 opacity-55 absolute top-1/2 -translate-y-1/2 right-3 pointer-events-none" />
+              <Search className="w-4 h-4 opacity-55 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="اپنا شہر لکھیں (مثلاً Peshawar, Lahore, Makkah, بنوں)..."
-                className={`w-full min-h-[42px] pr-9 pl-3 py-2 rounded-xl border text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#d4af37] ${
+                placeholder={ex.locationSearchPh}
+                className={`w-full min-h-[42px] ps-9 pe-3 py-2 rounded-xl border text-xs sm:text-sm outline-none focus:ring-2 focus:ring-[#F5B942] ${
                   isDark
-                    ? 'bg-[#0c2417] border-[#d4af37]/35 text-white placeholder:text-emerald-200/45'
-                    : 'bg-white border-emerald-900/20 text-[#0f2419] placeholder:text-emerald-900/45'
+                    ? 'bg-[#09150f] border-[#C49A45]/40 text-[#f0faf4] placeholder:text-[#f0faf4]/45'
+                    : 'bg-white border-[#C49A45]/25 text-[#064326] placeholder:text-[#064326]/45'
                 }`}
               />
               {isSearching && (
-                <Loader2 className="w-4 h-4 animate-spin text-[#d4af37] absolute top-1/2 -translate-y-1/2 left-3" />
+                <Loader2 className="w-4 h-4 animate-spin text-[#F5B942] absolute top-1/2 -translate-y-1/2 end-3" />
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-1.5">
               {cities.map((city) => {
                 const busy = isApplyingCity === city.id;
+                const enName = EN_CITY_NAMES[city.id] || city.labelUrdu;
+                const cityLabel = pickLocalizedText(lang, city.labelUrdu, enName);
                 return (
                   <button
                     key={city.id}
                     type="button"
                     onClick={() =>
-                      handleApplyCity(city.id, city.lat, city.lng, city.labelUrdu)
+                      handleApplyCity(city.id, city.lat, city.lng, cityLabel)
                     }
                     disabled={Boolean(isApplyingCity)}
-                    className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-right text-[11px] sm:text-xs font-bold flex items-center justify-between gap-1.5 transition-colors cursor-pointer disabled:opacity-60 ${
+                    className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-start text-[11px] sm:text-xs font-bold flex items-center justify-between gap-1.5 transition-colors cursor-pointer disabled:opacity-60 ${
                       isDark
-                        ? 'bg-[#0e2a1b] border-[#d4af37]/25 hover:border-[#d4af37] text-emerald-50'
-                        : 'bg-white border-emerald-900/15 hover:border-[#064326] text-[#11261b]'
+                        ? 'bg-[#0c2317] border-[#C49A45]/35 hover:border-[#F5B942] text-[#f0faf4]'
+                        : 'bg-white border-[#C49A45]/25 hover:border-[#064326] text-[#064326]'
                     }`}
                   >
-                    <span className="truncate">{city.labelUrdu}</span>
+                    <span className="truncate">{cityLabel}</span>
                     {busy ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 text-[#00ff99]" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 text-[#F5B942]" />
                     ) : (
-                      <MapPin className="w-3.5 h-3.5 shrink-0 text-[#d4af37]" />
+                      <MapPin className="w-3.5 h-3.5 shrink-0 text-[#F5B942]" />
                     )}
                   </button>
                 );
@@ -403,7 +474,7 @@ export const LocationPickerModal: React.FC<Props> = ({
 
             {cities.length === 0 && !isSearching && (
               <p className="text-center text-xs opacity-70 py-2">
-                کوئی شہر نہیں ملا — براہِ کرم انگریزی یا اردو میں قریبی بڑا شہر لکھیں
+                {ex.searchNoResults}
               </p>
             )}
           </div>

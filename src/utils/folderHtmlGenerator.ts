@@ -120,7 +120,7 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         .category-box {
             background: transparent;
             overflow: visible;
-            font-family: 'Segoe UI', 'Noto Sans Arabic', Tahoma, sans-serif;
+            font-family: 'Noto Sans Arabic', 'Tajawal', 'DM Sans', 'Segoe UI', Tahoma, sans-serif;
             ${categoryBoxCss}
             direction: rtl;
         }
@@ -136,21 +136,21 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         .search-input {
             width: 100%;
             padding: 8px 34px 8px 12px;
-            border: 1.5px solid #c9b382;
+            border: 1.5px solid #C49A45;
             border-radius: 25px;
             font-size: 12px;
             outline: none;
             text-align: right;
-            background: #fffdf8;
-            color: #004d00;
-            box-shadow: 0 2px 6px rgba(0, 77, 0, 0.06);
+            background: #f0faf4;
+            color: #064326;
+            box-shadow: 0 2px 6px rgba(69, 48, 34, 0.12);
             transition: all 0.3s ease;
             box-sizing: border-box;
         }
 
         .search-input:focus {
-            border-color: #006400;
-            box-shadow: 0 0 8px rgba(0, 100, 0, 0.2);
+            border-color: #F5B942;
+            box-shadow: 0 0 8px rgba(245, 185, 66, 0.35);
             background: #ffffff;
         }
 
@@ -158,14 +158,14 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             position: absolute;
             right: 12px;
             font-size: 13px;
-            color: #b08d43;
+            color: #C49A45;
             pointer-events: none;
         }
 
         /* ہیڈر */
         .cat-header {
-            background: linear-gradient(135deg, #004d00 0%, #007300 50%, #004d00 100%);
-            color: #fff;
+            background: linear-gradient(135deg, #09150f 0%, #064326 50%, #09150f 100%);
+            color: #F5B942;
             padding: 10px 12px;
             display: flex;
             flex-direction: row-reverse;
@@ -174,10 +174,10 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             flex-wrap: wrap;
             gap: 6px;
             font-weight: bold;
-            border-bottom: 3px solid #d4af37;
+            border-bottom: 3px solid #F5B942;
             border-radius: 12px 12px 4px 4px;
             font-size: 12px;
-            box-shadow: 0 4px 10px rgba(0, 77, 0, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
         }
 
         .header-title-wrap {
@@ -188,9 +188,9 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         }
 
         .cat-count {
-            background: rgba(255, 255, 255, 0.18);
-            border: 1px solid #d4af37;
-            color: #fff7b2;
+            background: rgba(245, 185, 66, 0.16);
+            border: 1px solid #F5B942;
+            color: #f0faf4;
             font-size: 10px;
             padding: 1px 7px;
             border-radius: 12px;
@@ -200,9 +200,9 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         }
 
         .download-all-btn {
-            background: linear-gradient(135deg, #d4af37, #a67c2e);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: linear-gradient(135deg, #F5B942, #C49A45);
+            color: #09150f;
+            border: 1px solid rgba(255, 248, 236, 0.65);
             padding: 5px 10px;
             border-radius: 20px;
             cursor: pointer;
@@ -217,7 +217,7 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         }
 
         .download-all-btn:hover {
-            filter: brightness(1.1);
+            filter: brightness(1.08);
             transform: scale(1.03);
         }
 
@@ -225,14 +225,19 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         .audio-item {
             padding: 10px;
             margin-top: 8px;
-            background: linear-gradient(180deg, #fffdf8 0%, #f7efdc 100%);
+            background: linear-gradient(180deg, #f0faf4 0%, #e2f2e9 100%);
             text-align: right;
             position: relative;
-            border: 1.5px solid #d4c4a8;
+            border: 1.5px solid #C49A45;
             border-radius: 12px;
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 3px 8px rgba(69, 48, 34, 0.12);
             overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.25s ease;
+        }
+
+        .audio-item:hover {
+            border-color: #F5B942;
+            box-shadow: 0 6px 14px rgba(196, 154, 69, 0.24);
         }
 
         .audio-item > * {
@@ -240,11 +245,11 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             z-index: 2;
         }
 
-        /* چلتے وقت گھومنے والی گولڈ و سبز چمکدار لکیر */
+        /* چلتے وقت گھومنے والی شاہی سنہری و براؤن چمکدار لکیر */
         .audio-item.is-playing {
             border-color: transparent;
             transform: translateY(-1px);
-            box-shadow: 0 0 14px rgba(255, 215, 0, 0.7), 0 0 26px rgba(0, 150, 0, 0.45);
+            box-shadow: 0 0 14px rgba(245, 185, 66, 0.72), 0 0 26px rgba(196, 154, 69, 0.45);
             animation: cardOuterGlow 1.6s ease-in-out infinite alternate;
         }
 
@@ -252,17 +257,17 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             content: "";
             position: absolute;
             inset: -60%;
-            background-color: #ffd700;
+            background-color: #F5B942;
             background: conic-gradient(
                 from 0deg,
-                #006400,
-                #ffd700,
-                #00e676,
-                #fff700,
-                #b08d43,
-                #008000,
-                #ffd700,
-                #006400
+                #064326,
+                #F5B942,
+                #F4A944,
+                #f0faf4,
+                #C49A45,
+                #064326,
+                #F5B942,
+                #09150f
             );
             animation: rotateShineBorder 2.4s linear infinite;
             z-index: 0;
@@ -272,12 +277,12 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             content: "";
             position: absolute;
             inset: 3px;
-            background: linear-gradient(180deg, #fffff7 0%, #f5ebd2 100%);
+            background: linear-gradient(180deg, #FFFFFF 0%, #f0faf4 100%);
             border-radius: 9.5px;
             z-index: 1;
             box-shadow:
-                inset 8px 0 16px -6px rgba(255, 215, 0, 0.9),
-                inset -8px 0 16px -6px rgba(0, 170, 0, 0.85);
+                inset 8px 0 16px -6px rgba(245, 185, 66, 0.85),
+                inset -8px 0 16px -6px rgba(244, 169, 68, 0.75);
             animation: sideShimmer 1.4s ease-in-out infinite alternate;
         }
 
@@ -288,23 +293,23 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
 
         @keyframes cardOuterGlow {
             0% {
-                box-shadow: 0 0 10px rgba(255, 215, 0, 0.55), 0 0 18px rgba(0, 130, 0, 0.35);
+                box-shadow: 0 0 10px rgba(245, 185, 66, 0.55), 0 0 18px rgba(196, 154, 69, 0.35);
             }
             100% {
-                box-shadow: 0 0 18px rgba(255, 215, 0, 0.95), 0 0 32px rgba(0, 190, 60, 0.65);
+                box-shadow: 0 0 18px rgba(245, 185, 66, 0.95), 0 0 32px rgba(244, 169, 68, 0.65);
             }
         }
 
         @keyframes sideShimmer {
             0% {
                 box-shadow:
-                    inset 6px 0 12px -5px rgba(255, 215, 0, 0.65),
-                    inset -6px 0 12px -5px rgba(0, 160, 0, 0.55);
+                    inset 6px 0 12px -5px rgba(245, 185, 66, 0.55),
+                    inset -6px 0 12px -5px rgba(196, 154, 69, 0.45);
             }
             100% {
                 box-shadow:
-                    inset 12px 0 20px -4px rgba(255, 215, 0, 1),
-                    inset -12px 0 20px -4px rgba(0, 200, 60, 0.95);
+                    inset 12px 0 20px -4px rgba(245, 185, 66, 0.95),
+                    inset -12px 0 20px -4px rgba(244, 169, 68, 0.85);
             }
         }
 
@@ -322,8 +327,8 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         }
 
         .bayan-num {
-            background: linear-gradient(135deg, #d4af37, #9e7728);
-            color: #ffffff;
+            background: linear-gradient(135deg, #F5B942, #C49A45);
+            color: #09150f;
             min-width: 22px;
             height: 22px;
             padding: 0 4px;
@@ -334,7 +339,7 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             font-size: 10.5px;
             font-weight: bold;
             margin-left: 7px;
-            border: 1.5px solid #006400;
+            border: 1.5px solid #064326;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
             flex-shrink: 0;
             box-sizing: border-box;
@@ -343,8 +348,8 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         .audio-title {
             font-size: 12.5px;
             font-weight: bold;
-            color: #004d00;
-            line-height: 1.35;
+            color: #064326;
+            line-height: 1.45;
         }
 
         .new-label {
@@ -368,9 +373,9 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             gap: 2px;
             height: 14px;
             padding: 2px 5px;
-            background: #006400;
+            background: #064326;
             border-radius: 6px;
-            border: 1px solid #ffd700;
+            border: 1px solid #F5B942;
             flex-shrink: 0;
         }
 
@@ -380,7 +385,7 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
 
         .eq-bar {
             width: 2.5px;
-            background: #ffd700;
+            background: #F5B942;
             border-radius: 2px;
             animation: eqBounce 0.6s ease-in-out infinite alternate;
         }
@@ -393,23 +398,23 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         }
 
         .player-bg {
-            background: linear-gradient(90deg, #004d00, #d4af37, #004d00);
+            background: linear-gradient(90deg, #064326, #F5B942, #064326);
             background-size: 200% 100%;
             padding: 2.5px;
             border-radius: 9px;
             margin-top: 7px;
-            border: 1px solid #fff;
+            border: 1px solid #f0faf4;
             position: relative;
             z-index: 2;
             direction: ltr;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
         }
 
         .audio-item.is-playing .player-bg {
-            background: linear-gradient(90deg, #006400, #fff000, #00c853, #ffd700, #006400);
+            background: linear-gradient(90deg, #064326, #F5B942, #F4A944, #f0faf4, #064326);
             background-size: 300% 100%;
             animation: playerShine 2s linear infinite;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.85);
+            box-shadow: 0 0 10px rgba(245, 185, 66, 0.85);
         }
 
         @keyframes playerShine {
@@ -433,7 +438,7 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             height: 20px;
             border: 2.5px solid rgba(255, 255, 255, 0.35);
             border-radius: 50%;
-            border-top-color: #ff0000;
+            border-top-color: #F5B942;
             animation: spin 0.9s linear infinite;
             display: none;
             z-index: 10;
@@ -444,7 +449,7 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             to { transform: translate(-50%, -50%) rotate(360deg); }
         }
 
-        /* بٹن رو: ڈاؤن لوڈ اور واٹس ایپ */
+        /* بٹن رو: ڈاؤن لوڈ، واٹس ایپ اور کمنٹ */
         .action-row {
             display: flex;
             gap: 6px;
@@ -476,10 +481,10 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         }
 
         .dl-btn {
-            background: linear-gradient(135deg, #005c00, #008200);
-            color: #ffffff;
-            border: 1px solid #d4af37;
-            box-shadow: 0 2px 5px rgba(0, 100, 0, 0.2);
+            background: linear-gradient(135deg, #09150f, #064326);
+            color: #f0faf4;
+            border: 1px solid #F5B942;
+            box-shadow: 0 2px 5px rgba(69, 48, 34, 0.24);
         }
 
         .dl-progress {
@@ -488,7 +493,7 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             right: 0;
             bottom: 0;
             width: 0%;
-            background: linear-gradient(90deg, rgba(212, 175, 55, 0.5), rgba(255, 215, 0, 0.78));
+            background: linear-gradient(90deg, rgba(245, 185, 66, 0.45), rgba(244, 169, 68, 0.78));
             transition: width 0.15s linear;
             z-index: 0;
         }
@@ -509,17 +514,17 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         }
 
         .cmt-btn {
-            background: linear-gradient(135deg, #d4af37, #a67c2e);
-            color: #051a0f;
-            border: 1px solid #f7e7a9;
-            box-shadow: 0 2px 5px rgba(176, 141, 67, 0.25);
+            background: linear-gradient(135deg, #F5B942, #C49A45);
+            color: #09150f;
+            border: 1px solid #f0faf4;
+            box-shadow: 0 2px 5px rgba(196, 154, 69, 0.28);
         }
 
         .meta-row {
             display: flex;
             justify-content: space-between;
             font-size: 9.5px;
-            color: #555;
+            color: #064326;
             margin-top: 6px;
             padding: 0 4px;
             direction: ltr;
@@ -527,7 +532,7 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         }
 
         .maqam-text {
-            color: #c40000;
+            color: #8c2d19;
             font-weight: bold;
             font-size: 10px;
             direction: rtl;
@@ -541,16 +546,16 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
             gap: 6px;
             margin-top: 10px;
             padding: 8px 10px;
-            background: linear-gradient(135deg, #004d00 0%, #006b00 100%);
-            border: 1.5px solid #d4af37;
+            background: linear-gradient(135deg, #09150f 0%, #064326 100%);
+            border: 1.5px solid #F5B942;
             border-radius: 12px;
-            box-shadow: 0 3px 8px rgba(0, 77, 0, 0.18);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
         }
 
         .page-btn {
-            background: linear-gradient(135deg, #d4af37, #a67c2e);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: linear-gradient(135deg, #F5B942, #C49A45);
+            color: #09150f;
+            border: 1px solid rgba(255, 248, 236, 0.55);
             padding: 6px 15px;
             border-radius: 20px;
             font-size: 11px;
@@ -575,7 +580,7 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         }
 
         .page-info {
-            color: #fff7b2;
+            color: #f0faf4;
             font-size: 11px;
             font-weight: bold;
             text-align: center;
@@ -585,10 +590,10 @@ function getRamzanStyleCss(isEmbedded = false, isCombined = false): string {
         .empty-msg {
             text-align: center;
             padding: 18px 10px;
-            color: #006400;
+            color: #064326;
             font-size: 12px;
-            background: #fdfaf3;
-            border: 1px dashed #c9b382;
+            background: #f0faf4;
+            border: 1px dashed #C49A45;
             border-radius: 10px;
             margin-top: 6px;
         }
@@ -825,6 +830,22 @@ export function generateCategoryBoxBlockHtml(config: {
                     labelEl.textContent = "⏳ شروع ہو رہا ہے...";
                     progressFill.style.width = "0%";
 
+                    if (window.Android && typeof window.Android.downloadRemoteFileToDownloads === "function") {
+                        try {
+                            const queued = window.Android.downloadRemoteFileToDownloads(url, fileName, "audio/mpeg", fileName);
+                            if (queued) {
+                                labelEl.textContent = "✅ ڈاؤنلوڈ شروع!";
+                                progressFill.style.width = "100%";
+                                setTimeout(() => {
+                                    labelEl.innerHTML = originalHTML;
+                                    progressFill.style.width = "0%";
+                                    btn.dataset.downloading = "false";
+                                }, 2500);
+                                return;
+                            }
+                        } catch {}
+                    }
+
                     const xhr = new XMLHttpRequest();
                     xhr.open("GET", url, true);
                     xhr.responseType = "blob";
@@ -832,7 +853,7 @@ export function generateCategoryBoxBlockHtml(config: {
                     xhr.onprogress = function (event) {
                         if (event.lengthComputable && event.total > 0) {
                             const percent = Math.round((event.loaded / event.total) * 100);
-                            labelEl.textContent = \`⏳ \${percent}% ڈاؤن لوڈ...\`;
+                            labelEl.textContent = \`⏳ \${percent}% ڈاؤنلوڈ...\`;
                             progressFill.style.width = percent + "%";
                         } else {
                             const mb = (event.loaded / (1024 * 1024)).toFixed(1);
@@ -851,12 +872,12 @@ export function generateCategoryBoxBlockHtml(config: {
                             document.body.appendChild(a);
                             a.click();
                             setTimeout(() => {
-                                document.body.removeChild(a);
+                                try { document.body.removeChild(a); } catch {}
                                 URL.revokeObjectURL(blobUrl);
-                            }, 5000);
+                            }, 60000);
 
                             progressFill.style.width = "100%";
-                            labelEl.textContent = "✅ ڈاؤن لوڈ مکمل!";
+                            labelEl.textContent = "✅ ڈاؤنلوڈ مکمل!";
                             setTimeout(() => {
                                 labelEl.innerHTML = originalHTML;
                                 progressFill.style.width = "0%";
@@ -875,12 +896,14 @@ export function generateCategoryBoxBlockHtml(config: {
                         const a = document.createElement("a");
                         a.href = url;
                         a.setAttribute("download", fileName);
+                        a.target = "_blank";
+                        a.rel = "noopener noreferrer";
                         a.style.display = "none";
                         document.body.appendChild(a);
                         a.click();
                         document.body.removeChild(a);
 
-                        labelEl.textContent = "⬇️ ڈاؤن لوڈ...";
+                        labelEl.textContent = "⬇️ ڈاؤنلوڈ...";
                         progressFill.style.width = "0%";
                         setTimeout(() => {
                             labelEl.innerHTML = originalHTML;

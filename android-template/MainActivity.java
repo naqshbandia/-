@@ -1724,9 +1724,11 @@ public class MainActivity extends BridgeActivity {
                         values.clear();
                         values.put(MediaStore.Downloads.IS_PENDING, 0);
                         resolver.update(itemUri, values, null, null);
+                        String typeLabel = safeMime.startsWith("audio/") ? "آڈیو"
+                            : (safeMime.startsWith("image/") ? "تصویر" : "PDF");
                         runOnUiThread(() -> Toast.makeText(
                             MainActivity.this,
-                            "PDF ڈاؤنلوڈ فولڈر میں محفوظ ہو گئی: " + safeName,
+                            typeLabel + " ڈاؤنلوڈ فولڈر میں محفوظ ہو گئی: " + safeName,
                             Toast.LENGTH_LONG
                         ).show());
                         return true;
@@ -1740,9 +1742,11 @@ public class MainActivity extends BridgeActivity {
                             fos.write(bytes);
                             fos.flush();
                         }
+                        String typeLabel = safeMime.startsWith("audio/") ? "آڈیو"
+                            : (safeMime.startsWith("image/") ? "تصویر" : "PDF");
                         runOnUiThread(() -> Toast.makeText(
                             MainActivity.this,
-                            "PDF ڈاؤنلوڈ فولڈر میں محفوظ ہو گئی: " + safeName,
+                            typeLabel + " ڈاؤنلوڈ فولڈر میں محفوظ ہو گئی: " + safeName,
                             Toast.LENGTH_LONG
                         ).show());
                         return dest.exists();
@@ -1845,10 +1849,15 @@ public class MainActivity extends BridgeActivity {
                 request.setNotificationVisibility(
                     DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
                 );
+                request.allowScanningByMediaScanner();
+                String oemSafeName = safeName.replaceAll("[^0-9A-Za-z._\\-\\s]", "_").trim();
+                if (oemSafeName.isEmpty() || oemSafeName.startsWith("_")) {
+                    oemSafeName = "kdf-" + System.currentTimeMillis() + "-" + oemSafeName;
+                }
                 try {
-                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName);
+                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, oemSafeName);
                 } catch (Exception e) {
-                    request.setDestinationInExternalFilesDir(MainActivity.this, Environment.DIRECTORY_DOWNLOADS, safeName);
+                    request.setDestinationInExternalFilesDir(MainActivity.this, Environment.DIRECTORY_DOWNLOADS, oemSafeName);
                 }
 
                 DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);

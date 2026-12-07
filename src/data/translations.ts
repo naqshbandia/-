@@ -1695,4 +1695,593 @@ export function getAutoSilentLabels(lang: AppLanguage): AutoSilentLabels {
   };
 }
 
+export function pickLocalizedText(
+  lang: AppLanguage,
+  urduOrNativeText: string | undefined | null,
+  englishText: string | undefined | null
+): string {
+  const rtlLike = lang === 'ur' || lang === 'ps' || lang === 'ar' || lang === 'fa';
+  if (rtlLike) {
+    return (urduOrNativeText || englishText || '').trim();
+  }
+  return (englishText || urduOrNativeText || '').trim();
+}
+
+export interface AppExtraStrings {
+  // Offline System
+  offlineBtnLabel: string;
+  offlineBtnSub: string;
+  offlineActiveBadge: string;
+  onlineBadge: string;
+  offlineBannerText: string;
+  offlineModalTitle: string;
+  offlineModalSubtitle: string;
+  offlineToggleLabel: string;
+  offlineToggleHint: string;
+  offlineStatsAudio: string;
+  offlineStatsDocs: string;
+  offlineStatsSize: string;
+  offlineNoticeMinutes: string;
+  offlineCacheEssentialBtn: string;
+  offlineCacheAllBtn: string;
+  offlinePauseBtn: string;
+  offlineClearBtn: string;
+  offlineFolderListTitle: string;
+  offlineFolderCacheBtn: string;
+  offlineAlreadyCached: string;
+  offlineCachedPill: string;
+  offlineClearedToast: string;
+  offlineDoneToast: string;
+  offlinePausedToast: string;
+
+  // Blogger HTML Exporter
+  bloggerBtnTitle: string;
+  bloggerBtnSub: string;
+  bloggerModalTitle: string;
+  bloggerModalSub: string;
+  bloggerTabHtml: string;
+  bloggerTabXml: string;
+  bloggerCopyBtn: string;
+  bloggerCopiedBtn: string;
+  bloggerDownloadHtmlBtn: string;
+  bloggerDownloadXmlBtn: string;
+  bloggerOpenSiteBtn: string;
+  bloggerStepsTitle: string;
+  bloggerStep1: string;
+  bloggerStep2: string;
+  bloggerStep3: string;
+  bloggerStep4: string;
+
+  // Header & Audio Player
+  autoLocationBadge: string;
+  audioSpeedTooltip: string;
+  audioMuteTooltip: string;
+  audioUnmuteTooltip: string;
+
+  // Downloads & Popup
+  dlAlreadyRunning: string;
+  dlStarted: string;
+  dlCompletedMemory: string;
+  dlBrowserStarted: string;
+  dlBrowserStartedMsg: string;
+  dlAndroidStartedMsg: string;
+  dlFailed: string;
+  dlBayanLabel: string;
+  dlBookLabel: string;
+  dlPosterLabel: string;
+  dlTimetableLabel: string;
+  dlPopupSuccessTitle: string;
+  dlPopupErrorTitle: string;
+  dlPopupSavedNote: string;
+  dlPopupFallbackErrorNote: string;
+  dlPopupClose: string;
+
+  // Bannu 12-Month Timetable Modal
+  bannuModalTitle: string;
+  bannuModalSub: string;
+  bannuTabAll: string;
+  bannuTabMonthPrefix: string;
+  bannuDownloadMonthBtn: string;
+  bannuShareMonthBtn: string;
+  bannuDownloadAllBtn: string;
+  bannuShareAllBtn: string;
+  bannuGeneratingBtn: string;
+  bannuCloseBtn: string;
+  bannuPrecautionNote: string;
+  bannuColDate: string;
+  bannuColSehar: string;
+  bannuColFajr: string;
+  bannuColSunrise: string;
+  bannuColIshraq: string;
+  bannuColDhuhr: string;
+  bannuColAsrShafi: string;
+  bannuColAsrHanafi: string;
+  bannuColMaghrib: string;
+  bannuColIsha: string;
+  bannuFooterNotice: string;
+  bannuDownloadMonthDone: string;
+  bannuDownloadAllDone: string;
+  bannuPdfError: string;
+
+  // SmartDashboardHome & Search & Libraries
+  dashboardLocationChange: string;
+  dashboardPermanentChartBtn: string;
+  dashboardAllFoldersTitle: string;
+  dashboardAllFoldersSub: string;
+  dashboardFolderTracksCount: string;
+  dashboardLatestBooksTitle: string;
+  dashboardLatestNewsTitle: string;
+  dashboardLiveViewers: string;
+  dashboardTotalDownloads: string;
+  searchModalTitle: string;
+  searchPlaceholder: string;
+  searchFilterAll: string;
+  searchFilterBayanat: string;
+  searchFilterBooks: string;
+  searchFilterPosters: string;
+  searchFilterFolders: string;
+  searchNoResults: string;
+  searchResultsLabel: string;
+  libraryBackHome: string;
+  libraryDownloadAllFolder: string;
+  libraryListenBtn: string;
+  libraryReadBookBtn: string;
+  libraryOpenFolder: string;
+  libraryNoItems: string;
+
+  // Drawer & Floating Launcher
+  drawerDisplaySection: string;
+  drawerDisplayMobile: string;
+  drawerDisplayAuto: string;
+  drawerDisplayDesktop: string;
+  drawerIslamicTheme: string;
+  drawerNotificationsTitle: string;
+  drawerNotificationsSub: string;
+  drawerTestBeepBtn: string;
+  drawerWhatsAppHeading: string;
+  drawerSafeMobileTitle: string;
+  drawerSafeMobileSub: string;
+  floatingLauncherTooltip: string;
+  floatingWaGroups: string;
+  floatingWaChannel: string;
+  floatingYoutube: string;
+  floatingFacebook: string;
+  floatingWebsite: string;
+
+  // Comments, Location, Modals
+  commentsHeading: string;
+  commentsNamePh: string;
+  commentsTextPh: string;
+  commentsSubmitBtn: string;
+  commentsSubmitting: string;
+  commentsEmpty: string;
+  commentsJustNow: string;
+  locationModalTitle: string;
+  locationAutoGpsBtn: string;
+  locationSearchPh: string;
+  locationApplyBtn: string;
+  aboutBadge: string;
+  contactNamePh: string;
+  contactPhonePh: string;
+  contactMsgPh: string;
+  contactSendWaBtn: string;
+  waGroupsJoinBtn: string;
+  apkModalTitle: string;
+  apkModalDesc: string;
+  apkDownloadNowBtn: string;
+  bannerUpgradeTitle: string;
+  bannerUpgradeSub: string;
+  bannerUpgradeBtn: string;
+}
+
+const EXTRA_EN: AppExtraStrings = {
+  offlineBtnLabel: 'Offline Mode',
+  offlineBtnSub: 'Save all bayanat here in Offline Mode so you can play them later without internet',
+  offlineActiveBadge: 'Offline',
+  onlineBadge: 'Online',
+  offlineBannerText: 'Offline Mode active — Playing and browsing from saved device storage.',
+  offlineModalTitle: 'Offline Mode & Full Data Cache',
+  offlineModalSubtitle: 'Save all bayanat here in Offline Mode so you can play them later without internet',
+  offlineToggleLabel: 'Force Offline Mode',
+  offlineToggleHint: 'Switch app to use saved offline cache first even on weak signal',
+  offlineStatsAudio: 'Cached MP3s',
+  offlineStatsDocs: 'Books & Posters',
+  offlineStatsSize: 'Saved Cache',
+  offlineNoticeMinutes: 'Save all bayanat here in Offline Mode so you can play them later without internet. Note: Saving all MP3s takes a few minutes depending on internet speed.',
+  offlineCacheEssentialBtn: 'Save Essential Data, Books & Posters (Fast)',
+  offlineCacheAllBtn: 'Save ALL Bayanat & Data for Offline',
+  offlinePauseBtn: 'Pause Caching',
+  offlineClearBtn: 'Clear Offline Cache',
+  offlineFolderListTitle: 'Or Save Specific Folder for Offline',
+  offlineFolderCacheBtn: 'Save Folder Offline',
+  offlineAlreadyCached: 'Cached',
+  offlineCachedPill: 'Offline Ready',
+  offlineClearedToast: 'Offline media cache cleared.',
+  offlineDoneToast: 'Offline caching complete! Data is now available without internet.',
+  offlinePausedToast: 'Offline caching paused. Cached items are kept safely.',
+
+  bloggerBtnTitle: 'Blogger HTML Template',
+  bloggerBtnSub: 'Copy Emerald Islamic Code for Blogspot',
+  bloggerModalTitle: 'Blogger Website Complete HTML Code',
+  bloggerModalSub: 'Copy & paste into khanqahdarulfalah.blogspot.com for an identical Emerald Islamic look',
+  bloggerTabHtml: 'Complete Single HTML',
+  bloggerTabXml: 'Blogger XML Theme',
+  bloggerCopyBtn: 'Copy Full Code',
+  bloggerCopiedBtn: 'Copied to Clipboard ✓',
+  bloggerDownloadHtmlBtn: 'Download .HTML File',
+  bloggerDownloadXmlBtn: 'Download .XML Theme',
+  bloggerOpenSiteBtn: 'Open Blogger Site',
+  bloggerStepsTitle: 'How to apply on Blogger.com:',
+  bloggerStep1: '1. Open Blogger.com Dashboard → Theme → click the arrow next to Customize → Edit HTML (or create a Full Page).',
+  bloggerStep2: '2. For Blogger Theme Editor: select "Blogger XML Theme" tab, copy all code, replace existing XML, and click Save.',
+  bloggerStep3: '3. For standalone hosting or HTML Page: select "Complete Single HTML" tab and copy or download the .html file.',
+  bloggerStep4: '4. All Archive.org bayanat, books, posters, live clock, 12-month Bannu chart, language toggle & WhatsApp launcher work automatically.',
+
+  autoLocationBadge: 'Auto',
+  audioSpeedTooltip: 'Change playback speed',
+  audioMuteTooltip: 'Mute audio',
+  audioUnmuteTooltip: 'Unmute audio',
+
+  dlAlreadyRunning: 'Already downloading:',
+  dlStarted: 'Starting download:',
+  dlCompletedMemory: 'Download complete! Saved to device storage:',
+  dlBrowserStarted: 'Download started in device manager:',
+  dlBrowserStartedMsg: 'File transfer started — please check your Downloads folder shortly.',
+  dlAndroidStartedMsg: 'Download queued in Android Downloads folder:',
+  dlFailed: 'Download failed. Please check your internet connection.',
+  dlBayanLabel: 'Audio Bayan',
+  dlBookLabel: 'PDF Book',
+  dlPosterLabel: 'Poster Image',
+  dlTimetableLabel: '12-Month Timetable PDF',
+  dlPopupSuccessTitle: 'Saved to Device Downloads',
+  dlPopupErrorTitle: 'Download Could Not Complete',
+  dlPopupSavedNote: 'File has been written cleanly to your Downloads storage.',
+  dlPopupFallbackErrorNote: 'Please verify internet connectivity and storage permission, then try again.',
+  dlPopupClose: 'Close',
+
+  bannuModalTitle: 'Permanent Prayer Timetable — Bannu & Surroundings',
+  bannuModalSub: 'Authentic 12-Month Chart (Jan–Dec) • Madrasah Qasimul Uloom, Bannu',
+  bannuTabAll: 'Full 12 Months',
+  bannuTabMonthPrefix: '',
+  bannuDownloadMonthBtn: 'Download Month PDF',
+  bannuShareMonthBtn: 'Share Month WhatsApp',
+  bannuDownloadAllBtn: 'Download All 12 Months PDF',
+  bannuShareAllBtn: 'Share 12-Month PDF',
+  bannuGeneratingBtn: 'Generating PDF...',
+  bannuCloseBtn: 'Close',
+  bannuPrecautionNote: 'True Dawn (Fajr) follows authentic Sehar end with a 5-minute safety margin; Maghrib includes a 2-minute Iftar precaution.',
+  bannuColDate: 'Date',
+  bannuColSehar: 'Sehar End',
+  bannuColFajr: 'Fajr',
+  bannuColSunrise: 'Sunrise',
+  bannuColIshraq: 'Ishraq',
+  bannuColDhuhr: 'Dhuhr',
+  bannuColAsrShafi: 'Asr (Shafi)',
+  bannuColAsrHanafi: 'Asr (Hanafi)',
+  bannuColMaghrib: 'Maghrib',
+  bannuColIsha: 'Isha',
+  bannuFooterNotice: 'Verified by Darul Ifta Darul Uloom Karachi & Fiqhi Majlis Bannu • Compiled by Maulana Abdul Wadood Qureshi',
+  bannuDownloadMonthDone: 'PDF chart saved to Downloads folder:',
+  bannuDownloadAllDone: 'Complete 12-Month Bannu Timetable PDF saved to Downloads!',
+  bannuPdfError: 'Could not generate Timetable PDF. Please try again.',
+
+  dashboardLocationChange: 'Change City',
+  dashboardPermanentChartBtn: '12-Month Bannu Chart (PDF)',
+  dashboardAllFoldersTitle: 'Official Audio Collections',
+  dashboardAllFoldersSub: 'Complete spiritual & scholarly lectures archive',
+  dashboardFolderTracksCount: 'Recordings',
+  dashboardLatestBooksTitle: 'Islamic Urdu Books Library',
+  dashboardLatestNewsTitle: 'Latest News & Posters',
+  dashboardLiveViewers: 'App Visits',
+  dashboardTotalDownloads: 'APK Installs',
+  searchModalTitle: 'Smart Library Search',
+  searchPlaceholder: 'Search bayanat, books, posters, folders...',
+  searchFilterAll: 'All',
+  searchFilterBayanat: 'Bayanat',
+  searchFilterBooks: 'Books',
+  searchFilterPosters: 'News/Posters',
+  searchFilterFolders: 'Folders',
+  searchNoResults: 'No matching items found.',
+  searchResultsLabel: 'Results',
+  libraryBackHome: 'Back to Home',
+  libraryDownloadAllFolder: 'Download Entire Folder',
+  libraryListenBtn: 'Listen',
+  libraryReadBookBtn: 'Read PDF',
+  libraryOpenFolder: 'Open Folder',
+  libraryNoItems: 'No items available right now.',
+
+  drawerDisplaySection: 'Display & Screen Mode',
+  drawerDisplayMobile: 'Mobile',
+  drawerDisplayAuto: 'Auto',
+  drawerDisplayDesktop: 'Desktop',
+  drawerIslamicTheme: 'Emerald Green Islamic Theme',
+  drawerNotificationsTitle: 'Prayer Beep & Alerts',
+  drawerNotificationsSub: 'Gentle chime when prayer or jamaat begins',
+  drawerTestBeepBtn: 'Test Beep Sound',
+  drawerWhatsAppHeading: 'Official WhatsApp Channels & Groups',
+  drawerSafeMobileTitle: 'Safe Mobile / Anti-Theft',
+  drawerSafeMobileSub: 'Device security & alert shield',
+  floatingLauncherTooltip: 'Social & WhatsApp Menu',
+  floatingWaGroups: 'WhatsApp Groups',
+  floatingWaChannel: 'WhatsApp Channel',
+  floatingYoutube: 'YouTube',
+  floatingFacebook: 'Facebook',
+  floatingWebsite: 'Official Website',
+
+  commentsHeading: 'Feedback & Duas',
+  commentsNamePh: 'Your Name...',
+  commentsTextPh: 'Write your message or feedback...',
+  commentsSubmitBtn: 'Submit Comment',
+  commentsSubmitting: 'Posting...',
+  commentsEmpty: 'No comments yet. Be the first to share!',
+  commentsJustNow: 'Just now',
+  locationModalTitle: 'Select City / Coordinates',
+  locationAutoGpsBtn: 'Detect via GPS / Auto',
+  locationSearchPh: 'Search city name...',
+  locationApplyBtn: 'Save City',
+  aboutBadge: 'Official Spiritual Center',
+  contactNamePh: 'Your Full Name',
+  contactPhonePh: 'WhatsApp / Phone Number',
+  contactMsgPh: 'Your message or question...',
+  contactSendWaBtn: 'Send via WhatsApp',
+  waGroupsJoinBtn: 'Join Group / Channel',
+  apkModalTitle: 'Install Official Khanqah Android App',
+  apkModalDesc: 'Get offline support, background audio, and automatic prayer silent mode on Android.',
+  apkDownloadNowBtn: 'Download Official APK',
+  bannerUpgradeTitle: 'New Official App Available (100% Auto Prayer Silent)',
+  bannerUpgradeSub: 'Update to the latest APK for improved offline & auto-silent reliability',
+  bannerUpgradeBtn: 'Install Update',
+};
+
+const EXTRA_UR: AppExtraStrings = {
+  offlineBtnLabel: 'آف لائن موڈ',
+  offlineBtnSub: 'تمام بیانات یہاں آف لائن موڈ میں محفوظ کر دیں تاکہ بعد میں انٹرنیٹ کے بغیر بھی چلا سکیں',
+  offlineActiveBadge: 'آف لائن',
+  onlineBadge: 'آن لائن',
+  offlineBannerText: 'آف لائن موڈ فعال ہے — تمام بیانات اور ڈیٹا محفوظ میموری سے چل رہے ہیں۔',
+  offlineModalTitle: 'آف لائن سسٹم اور مکمل ڈیٹا محفوظ کریں',
+  offlineModalSubtitle: 'تمام بیانات یہاں آف لائن موڈ میں محفوظ کر دیں تاکہ بعد میں انٹرنیٹ کے بغیر بھی چلا سکیں',
+  offlineToggleLabel: 'آف لائن موڈ آن کریں',
+  offlineToggleHint: 'کمزور نیٹ یا بغیر نیٹ کے ایپ کو محفوظ شدہ آف لائن ڈیٹا پر چلائیں',
+  offlineStatsAudio: 'محفوظ آڈیوز',
+  offlineStatsDocs: 'کتب و اشتہارات',
+  offlineStatsSize: 'محفوظ حجم',
+  offlineNoticeMinutes: 'تمام بیانات یہاں آف لائن موڈ میں محفوظ کر دیں تاکہ بعد میں انٹرنیٹ کے بغیر بھی چلا سکیں۔ نوٹ: مکمل ڈیٹا محفوظ ہونے میں انٹرنیٹ کی رفتار کے مطابق چند منٹ لگ سکتے ہیں۔',
+  offlineCacheEssentialBtn: 'ضروری ڈیٹا، کتب اور اشتہارات محفوظ کریں (تیز)',
+  offlineCacheAllBtn: 'تمام بیانات اور مکمل ڈیٹا آف لائن محفوظ کریں',
+  offlinePauseBtn: 'روکیں (Pause)',
+  offlineClearBtn: 'آف لائن کیش صاف کریں',
+  offlineFolderListTitle: 'یا کسی مخصوص فولڈر کو آف لائن محفوظ کریں',
+  offlineFolderCacheBtn: 'فولڈر آف لائن کریں',
+  offlineAlreadyCached: 'محفوظ شدہ',
+  offlineCachedPill: 'آف لائن دستیاب',
+  offlineClearedToast: 'آف لائن میموری کیش صاف کر دیا گیا۔',
+  offlineDoneToast: 'مکمل آف لائن ڈیٹا محفوظ ہو گیا! اب آپ بغیر انٹرنیٹ کے سن اور پڑھ سکتے ہیں۔',
+  offlinePausedToast: 'آف لائن سیونگ روک دی گئی۔ محفوظ شدہ بیانات بدستور موجود ہیں۔',
+
+  bloggerBtnTitle: 'بلاگر مکمل HTML کوڈ',
+  bloggerBtnSub: 'ویب سائٹ کے لیے یکساں سبز اسلامک ٹیمپلیٹ',
+  bloggerModalTitle: 'بلاگر ویب سائٹ کا مکمل HTML / تھیم کوڈ',
+  bloggerModalSub: 'یہ کوڈ کاپی کر کے اپنی بلاگر ویب سائٹ میں پیسٹ کریں تاکہ لک بالکل ایک جیسا رہے',
+  bloggerTabHtml: 'مکمل سنگل HTML کوڈ',
+  bloggerTabXml: 'بلاگر XML تھیم',
+  bloggerCopyBtn: 'مکمل کوڈ کاپی کریں',
+  bloggerCopiedBtn: 'کوڈ کاپی ہو گیا ✓',
+  bloggerDownloadHtmlBtn: 'HTML فائل ڈاؤنلوڈ',
+  bloggerDownloadXmlBtn: 'XML تھیم ڈاؤنلوڈ',
+  bloggerOpenSiteBtn: 'بلاگر ویب سائٹ کھولیں',
+  bloggerStepsTitle: 'بلاگر میں لگانے کا آسان طریقہ:',
+  bloggerStep1: '1۔ Blogger.com پر جائیں → Theme → Customize کے ساتھ والے تیر پر کلک کر کے Edit HTML کھولیں۔',
+  bloggerStep2: '2۔ تھیم ایڈیٹر کے لیے "بلاگر XML تھیم" ٹیب سے مکمل کوڈ کاپی کر کے پرانے کوڈ کی جگہ پیسٹ اور Save کریں۔',
+  bloggerStep3: '3۔ مکمل اسٹینڈ الون پیج یا ہوستنگ کے لیے "مکمل سنگل HTML کوڈ" کاپی یا .html فائل ڈاؤنلوڈ کریں۔',
+  bloggerStep4: '4۔ اس میں لائیو آرکائیو فولڈرز، آڈیو پلیئر، ڈاؤنلوڈز، 12 ماہ کا نقشہ، زبان کی تبدیلی اور واٹس ایپ بٹن خودکار کام کریں گے۔',
+
+  autoLocationBadge: 'آٹو',
+  audioSpeedTooltip: 'آواز کی رفتار تبدیل کریں',
+  audioMuteTooltip: 'میوٹ کریں',
+  audioUnmuteTooltip: 'آواز کھولیں',
+
+  dlAlreadyRunning: 'یہ فائل پہلے سے ڈاؤنلوڈ ہو رہی ہے:',
+  dlStarted: 'ڈاؤنلوڈ شروع ہو رہا ہے:',
+  dlCompletedMemory: 'ڈاؤنلوڈ مکمل! موبائل میموری میں محفوظ ہو گیا:',
+  dlBrowserStarted: 'ڈاؤنلوڈ شروع کر دیا گیا ہے:',
+  dlBrowserStartedMsg: 'فائل کا ڈاؤنلوڈ شروع ہو گیا ہے — چند لمحوں بعد موبائل کی Downloads میموری میں چیک کریں۔',
+  dlAndroidStartedMsg: 'اینڈرائڈ Downloads فولڈر میں ڈاؤنلوڈ شروع ہو گیا:',
+  dlFailed: 'ڈاؤنلوڈ میں مسئلہ پیش آیا۔ براہِ کرم انٹرنیٹ کنکشن چیک کیجیے۔',
+  dlBayanLabel: 'آڈیو بیان',
+  dlBookLabel: 'PDF کتاب',
+  dlPosterLabel: 'اشتہار تصویر',
+  dlTimetableLabel: '12 مہینوں کا نقشہ PDF',
+  dlPopupSuccessTitle: 'فائل موبائل میموری میں محفوظ ہو گئی',
+  dlPopupErrorTitle: 'ڈاؤنلوڈ مکمل نہ ہو سکا',
+  dlPopupSavedNote: 'فائل آپ کے ڈیوائس کے Downloads فولڈر میں محفوظ کر دی گئی ہے۔',
+  dlPopupFallbackErrorNote: 'براہِ کرم انٹرنیٹ کنکشن اور اسٹوریج کی اجازت چیک کر کے دوبارہ کوشش کریں۔',
+  dlPopupClose: 'بند کریں',
+
+  bannuModalTitle: 'دائمی نقشہ اوقات نماز و روزہ — بنوں و مضافات',
+  bannuModalSub: 'مکمل 12 مہینوں کا مستند نقشہ (جنوری تا دسمبر) • مدرسہ عربیہ قاسم العلوم بنوں',
+  bannuTabAll: 'مکمل 12 مہینے',
+  bannuTabMonthPrefix: '',
+  bannuDownloadMonthBtn: 'اس مہینے کی PDF ڈاؤنلوڈ',
+  bannuShareMonthBtn: 'واٹس ایپ شیئر',
+  bannuDownloadAllBtn: 'مکمل 12 مہینوں کی PDF ڈاؤنلوڈ',
+  bannuShareAllBtn: '12 مہینوں کی PDF شیئر',
+  bannuGeneratingBtn: 'PDF تیار ہو رہی ہے...',
+  bannuCloseBtn: 'بند کریں',
+  bannuPrecautionNote: 'صبح صادق کا درست وقت ختم سحر کے تحت درج کیا گیا ہے (۵ منٹ احتیاطی کالم کے ساتھ)، جبکہ مغرب میں ۲ منٹ مع احتیاط شامل ہیں۔',
+  bannuColDate: 'تاریخ',
+  bannuColSehar: 'انتہائے سحر',
+  bannuColFajr: 'فجر',
+  bannuColSunrise: 'طلوع آفتاب',
+  bannuColIshraq: 'اشراق',
+  bannuColDhuhr: 'ظہر',
+  bannuColAsrShafi: 'عصر شافعی',
+  bannuColAsrHanafi: 'عصر حنفی',
+  bannuColMaghrib: 'مغرب',
+  bannuColIsha: 'عشاء',
+  bannuFooterNotice: 'دارالافتاء دارالعلوم کراچی اور فقہی مجلس بنوں سے تصدیق شدہ • مرتب کنندہ: حضرت مولانا عبدالودود قریشی',
+  bannuDownloadMonthDone: 'نقشہ PDF ڈاؤنلوڈ فولڈر میں محفوظ ہو گئی:',
+  bannuDownloadAllDone: 'مکمل 12 مہینوں کا دائمی نقشہ PDF ڈاؤنلوڈ فولڈر میں محفوظ ہو گیا!',
+  bannuPdfError: 'PDF بنانے میں مسئلہ پیش آیا، براہِ کرم دوبارہ کوشش کریں۔',
+
+  dashboardLocationChange: 'شہر تبدیل کریں',
+  dashboardPermanentChartBtn: '12 ماہ کا نقشہ (PDF)',
+  dashboardAllFoldersTitle: 'آفیشل آڈیو فولڈرز',
+  dashboardAllFoldersSub: 'شیخ صاحب کے بیانات، دروس اور اصلاحی مجالس',
+  dashboardFolderTracksCount: 'بیانات',
+  dashboardLatestBooksTitle: 'اسلامی اردو کتب لائبریری',
+  dashboardLatestNewsTitle: 'تازہ ترین اعلانات و اشتہارات',
+  dashboardLiveViewers: 'مجموعی وزٹس',
+  dashboardTotalDownloads: 'ایپ ڈاؤنلوڈز',
+  searchModalTitle: 'اسمارٹ لائبریری سرچ',
+  searchPlaceholder: 'بیانات، کتب، اشتہارات یا فولڈر تلاش کریں...',
+  searchFilterAll: 'سب',
+  searchFilterBayanat: 'بیانات',
+  searchFilterBooks: 'کتب',
+  searchFilterPosters: 'اشتہارات',
+  searchFilterFolders: 'فولڈرز',
+  searchNoResults: 'کوئی متعلقہ نتیجہ نہیں ملا۔',
+  searchResultsLabel: 'نتائج',
+  libraryBackHome: 'واپس ہوم پیج',
+  libraryDownloadAllFolder: 'پورا فولڈر ڈاؤنلوڈ کریں',
+  libraryListenBtn: 'سنیں',
+  libraryReadBookBtn: 'کتاب پڑھیں',
+  libraryOpenFolder: 'فولڈر کھولیں',
+  libraryNoItems: 'فی الحال کوئی مواد موجود نہیں ہے۔',
+
+  drawerDisplaySection: 'اسکرین اور ڈسپلے موڈ',
+  drawerDisplayMobile: 'موبائل',
+  drawerDisplayAuto: 'آٹو',
+  drawerDisplayDesktop: 'ڈیسک ٹاپ',
+  drawerIslamicTheme: 'سبز اسلامک تھیم',
+  drawerNotificationsTitle: 'نماز الرٹ اور بیپ',
+  drawerNotificationsSub: 'نماز یا جماعت کے وقت ہلکی گھنٹی',
+  drawerTestBeepBtn: 'ٹیسٹ بیپ سنیں',
+  drawerWhatsAppHeading: 'آفیشل واٹس ایپ چینل و گروپس',
+  drawerSafeMobileTitle: 'سیف موبائل / حفاظتی موڈ',
+  drawerSafeMobileSub: 'موبائل کی حفاظت اور الرٹ سسٹم',
+  floatingLauncherTooltip: 'سوشل میڈیا اور واٹس ایپ مینیو',
+  floatingWaGroups: 'واٹس ایپ گروپس',
+  floatingWaChannel: 'واٹس ایپ چینل',
+  floatingYoutube: 'یوٹیوب',
+  floatingFacebook: 'فیس بک',
+  floatingWebsite: 'ویب سائٹ',
+
+  commentsHeading: 'تاثرات اور کمنٹس',
+  commentsNamePh: 'آپ کا نام...',
+  commentsTextPh: 'اپنا پیغام یا تاثر لکھیں...',
+  commentsSubmitBtn: 'کمنٹ پوسٹ کریں',
+  commentsSubmitting: 'بھیجا جا رہا ہے...',
+  commentsEmpty: 'ابھی کوئی کمنٹ نہیں ہے۔',
+  commentsJustNow: 'ابھی ابھی',
+  locationModalTitle: 'شہر اور مقام منتخب کریں',
+  locationAutoGpsBtn: 'GPS / آٹو لوکیشن',
+  locationSearchPh: 'شہر کا نام لکھیں...',
+  locationApplyBtn: 'محفوظ کریں',
+  aboutBadge: 'مرکزِ روحانیت و اصلاح',
+  contactNamePh: 'آپ کا پورا نام',
+  contactPhonePh: 'واٹس ایپ / فون نمبر',
+  contactMsgPh: 'اپنا پیغام یا سوال تحریر کریں...',
+  contactSendWaBtn: 'واٹس ایپ پر بھیجیں',
+  waGroupsJoinBtn: 'گروپ / چینل جوائن کریں',
+  apkModalTitle: 'آفیشل اینڈرائڈ ایپ انسٹال کریں',
+  apkModalDesc: 'بغیر نیٹ آف لائن استعمال، بیک گراؤنڈ آڈیو اور نماز کے وقت آٹو سائلنٹ موڈ کے لیے APK ڈاؤنلوڈ کریں۔',
+  apkDownloadNowBtn: 'آفیشل APK ڈاؤنلوڈ کریں',
+  bannerUpgradeTitle: 'نیا آفیشل ایپ آ گیا (100% خودکار نماز سائلنٹ موڈ)',
+  bannerUpgradeSub: 'پرانا ایپ اپڈیٹ کر کے نیا آفیشل APK انسٹال کریں',
+  bannerUpgradeBtn: 'نیا ایپ انسٹال کریں',
+};
+
+const EXTRA_PS: AppExtraStrings = {
+  ...EXTRA_EN,
+  offlineBtnLabel: 'آف لائن موډ',
+  offlineBtnSub: 'ټول بیانات دلته په آف لائن موډ کې خوندي کړئ ترڅو وروسته له انټرنیټ پرته هم واورئ',
+  offlineActiveBadge: 'آف لائن',
+  onlineBadge: 'آن لائن',
+  offlineBannerText: 'آف لائن موډ فعال دی — خوندي شوي بیانات او معلومات کار کوي.',
+  offlineModalTitle: 'آف لائن سیسټم او مکمل ډیټا',
+  offlineModalSubtitle: 'ټول بیانات دلته په آف لائن موډ کې خوندي کړئ ترڅو وروسته له انټرنیټ پرته هم واورئ',
+  offlineToggleLabel: 'آف لائن موډ فعال کړئ',
+  offlineToggleHint: 'کمزوري نیټ یا بې انټرنیټ حالت کې خوندي شوی کیش وکاروئ',
+  offlineNoticeMinutes: 'ټول بیانات دلته په آف لائن موډ کې خوندي کړئ ترڅو وروسته له انټرنیټ پرته هم چلولی شئ. یادونه: د بشپړ معلوماتو خوندي کولو کې څو دقیقې لګیدلی شي.',
+  offlineCacheEssentialBtn: 'ضروري ډیټا او کتابونه خوندي کړئ',
+  offlineCacheAllBtn: 'ټول بیانات او ډیټا آف لائن خوندي کړئ',
+  offlinePauseBtn: 'ودرول',
+  offlineClearBtn: 'آف لائن کیش پاک کړئ',
+  bloggerBtnTitle: 'بلاګر HTML کوډ',
+  bloggerBtnSub: 'ویب پاڼې لپاره یو شان ګولډن ډارک کوډ',
+  bloggerModalTitle: 'د بلاګر ویب پاڼې مکمل HTML کوډ',
+  bloggerCopyBtn: 'مکمل کوډ کاپي کړئ',
+  bloggerCopiedBtn: 'کاپي شو ✓',
+  autoLocationBadge: 'آټو',
+  bannuModalTitle: 'دائمي نقشه اوقات نماز و روزه — بنوں و مضافات',
+  bannuDownloadMonthBtn: 'د دې میاشتې PDF ډاونلوډ',
+  bannuDownloadAllBtn: 'ټولې ۱۲ میاشتې PDF ډاونلوډ',
+  bannuCloseBtn: 'بند کړئ',
+  dashboardLocationChange: 'ښار بدل کړئ',
+  dashboardAllFoldersTitle: 'آفیشل آډیو فولډرونه',
+  searchPlaceholder: 'بیانات، کتابونه، اعلانونه ولټوئ...',
+  libraryBackHome: 'کور پاڼې ته ستنیدل',
+  libraryListenBtn: 'اوریدل',
+  libraryReadBookBtn: 'لوستل',
+  libraryOpenFolder: 'فولډر پرانیزئ',
+  floatingLauncherTooltip: 'سوشل میډیا او واټس اپ مینو',
+  floatingWaGroups: 'واټس اپ ګروپونه',
+  floatingWaChannel: 'واټس اپ چینل',
+  floatingYoutube: 'یوټیوب',
+  floatingFacebook: 'فیسبوک',
+  floatingWebsite: 'ویب پاڼه',
+};
+
+const EXTRA_AR: AppExtraStrings = {
+  ...EXTRA_EN,
+  offlineBtnLabel: 'وضع عدم الاتصال',
+  offlineBtnSub: 'احفظ جميع المحاضرات هنا في وضع عدم الاتصال لتتمكن من تشغيلها لاحقاً بدون إنترنت',
+  offlineActiveBadge: 'غير متصل',
+  onlineBadge: 'متصل',
+  offlineBannerText: 'وضع عدم الاتصال نشط — يتم التشغيل من ذاكرة الجهاز المحفوظة.',
+  offlineModalTitle: 'وضع عدم الاتصال وحفظ البيانات الكامل',
+  offlineModalSubtitle: 'احفظ جميع المحاضرات هنا في وضع عدم الاتصال لتتمكن من تشغيلها لاحقاً بدون إنترنت',
+  offlineNoticeMinutes: 'احفظ جميع المحاضرات هنا في وضع عدم الاتصال لتتمكن من تشغيلها لاحقاً بدون إنترنت. ملاحظة: قد يستغرق حفظ الملفات بضع دقائق حسب سرعة الإنترنت.',
+  offlineToggleLabel: 'تفعيل وضع عدم الاتصال',
+  offlineCacheEssentialBtn: 'حفظ البيانات الأساسية والكتب (سريع)',
+  offlineCacheAllBtn: 'حفظ جميع المحاضرات والبيانات أوفلاين',
+  offlinePauseBtn: 'إيقاف مؤقت',
+  offlineClearBtn: 'مسح ذاكرة الأوفلاين',
+  bloggerBtnTitle: 'كود HTML لبلوجر',
+  bloggerBtnSub: 'قالب ذهبي داكن مطابق للتطبيق',
+  bloggerModalTitle: 'الكود الكامل لموقع بلوجر (HTML / XML)',
+  bloggerCopyBtn: 'نسخ الكود بالكامل',
+  bloggerCopiedBtn: 'تم النسخ ✓',
+  autoLocationBadge: 'تلقائي',
+  bannuDownloadMonthBtn: 'تحميل PDF للشهر',
+  bannuDownloadAllBtn: 'تحميل جميع الـ 12 شهراً PDF',
+  bannuCloseBtn: 'إغلاق',
+  libraryBackHome: 'العودة للرئيسية',
+  libraryListenBtn: 'استماع',
+  libraryReadBookBtn: 'قراءة',
+  libraryOpenFolder: 'فتح المجلد',
+  floatingLauncherTooltip: 'قائمة التواصل وواتساب',
+  floatingWaGroups: 'مجموعات واتساب',
+  floatingWaChannel: 'قناة واتساب',
+  floatingYoutube: 'يوتيوب',
+  floatingFacebook: 'فيسبوك',
+  floatingWebsite: 'الموقع الرسمي',
+};
+
+export function getAppExtraStrings(lang: AppLanguage): AppExtraStrings {
+  switch (lang) {
+    case 'ur':
+    case 'fa':
+      return EXTRA_UR;
+    case 'ps':
+      return EXTRA_PS;
+    case 'ar':
+      return EXTRA_AR;
+    default:
+      return EXTRA_EN;
+  }
+}
+
+
 

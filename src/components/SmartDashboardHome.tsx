@@ -24,11 +24,18 @@ import {
   X,
   MessageSquare,
   ShieldCheck,
+  WifiOff,
+  Wifi,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  LayoutGrid,
 } from 'lucide-react';
 import { BannuTimetableModal } from './BannuTimetableModal';
 import { LocationPickerModal } from './LocationPickerModal';
 import { CommentsBox, CommentsModal, AllCommentsModal } from './CommentsBox';
 import { CompactSignInBar, AdminRegistryModal } from './UserAuthAndAdminList';
+import { ScrollRevealItem } from './ScrollRevealItem';
 import { CommentTargetType, makeCommentTargetId } from '../utils/commentsService';
 import {
   initPrayerBeepAudioUnlock,
@@ -39,7 +46,6 @@ import {
   ColorfulBooksLibraryIcon,
   ColorfulIshteharatIcon,
   ColorfulAutoSilentIcon,
-  ColorfulWhatsAppIcon,
   ColorfulDonationIcon,
   ColorfulSafeMobileIcon,
   ColorfulKhanqahIcon,
@@ -122,6 +128,8 @@ import {
   getNawafilLabel,
   getDonationLabels,
   getAutoSilentLabels,
+  getAppExtraStrings,
+  pickLocalizedText,
 } from '../data/translations';
 
 interface Props {
@@ -153,6 +161,8 @@ interface Props {
   onNotify: (msg: string) => void;
   currentPlayingBayanId?: string | null;
   installStats?: CombinedInstallStats & { refreshStats: () => void };
+  onOpenOfflineManager?: () => void;
+  isOfflineActive?: boolean;
 }
 
 const NOTIFY_EMAIL_KEY = 'khanqah_live_notify_email_v1';
@@ -223,23 +233,23 @@ const LiveClockCrystalBox: React.FC<{
   });
 
   return (
-    <div className="relative max-w-md mx-auto w-full mt-1 mb-2 -translate-y-1.5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#38bdf8] via-[#0284c7] to-[#0369a1] border-2 border-[#d4af37] ring-1 ring-[#fef08a]/50 ring-inset px-4 py-3.5 sm:px-6 sm:py-4 text-center shadow-[0_0_20px_rgba(255,255,255,0.55),0_16px_28px_-8px_rgba(0,0,0,0.7)]">
-      {/* Subtle top glass shine */}
+    <div className="relative max-w-md mx-auto w-full mt-1 mb-2 -translate-y-1.5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#03150c] via-[#064326] to-[#03150c] border-2 border-[#F5B942] ring-1 ring-[#F4A944]/45 ring-inset px-4 py-3.5 sm:px-6 sm:py-4 text-center shadow-[0_0_22px_rgba(245,185,66,0.22),0_16px_28px_-8px_rgba(0,0,0,0.75)]">
+      {/* Subtle top warm gold sheen */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/35 via-white/10 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#F5B942]/18 via-[#F5B942]/5 to-transparent"
       />
       <div className="relative z-10">
         <div
-          className="text-3xl sm:text-4xl font-extrabold text-white tracking-wider tabular-nums font-sans leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.38)]"
+          className="text-3xl sm:text-4xl font-extrabold text-[#FFFFFF] tracking-wider tabular-nums font-dm leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
           dir="ltr"
         >
           {formattedClock}
         </div>
-        <div className="text-sm sm:text-base font-bold text-[#fef08a] mt-1 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
+        <div className="text-sm sm:text-base font-bold text-[#F5B942] font-arabic mt-1 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]">
           {hijriDate || hijriLoading}
         </div>
-        <div className="text-[11.5px] sm:text-xs font-semibold text-sky-50 mt-0.5 tabular-nums drop-shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+        <div className="text-[11.5px] sm:text-xs font-semibold text-[#f0faf4] mt-0.5 tabular-nums drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
           {now.toLocaleDateString(getDateLocale(lang), {
             weekday: 'long',
             year: 'numeric',
@@ -247,21 +257,373 @@ const LiveClockCrystalBox: React.FC<{
             day: 'numeric',
           })}
         </div>
-        <div className="mt-1 flex items-center justify-center">
+        <div className="mt-1.5 flex items-center justify-center">
           <button
             type="button"
             onClick={onLocationClick}
-            className="inline-flex items-center justify-center gap-1 px-2.5 py-0.5 rounded-full bg-black/18 hover:bg-black/28 border border-white/25 text-[11px] font-bold text-[#fef08a] drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)] cursor-pointer transition-colors"
-            title="شہر یا لوکیشن تبدیل کریں"
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-0.5 rounded-full bg-black/30 hover:bg-black/45 border border-[#C49A45]/75 text-[11px] font-bold text-[#f0faf4] drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] cursor-pointer transition-colors"
+            title={getAppExtraStrings(lang).dashboardLocationChange}
           >
-            <MapPin className="w-3 h-3 text-[#00ff99] shrink-0" />
+            <MapPin className="w-3 h-3 text-[#F5B942] shrink-0" />
             <span className="truncate max-w-[210px]">
-              {locationLabel || 'بنوں و مضافات'}
+              {locationLabel || pickLocalizedText(lang, 'بنوں و مضافات', 'Bannu & Surroundings')}
             </span>
           </button>
         </div>
       </div>
     </div>
+  );
+});
+
+const InlineNewsPostersShowcase: React.FC<{
+  posters: NewsPosterItem[];
+  isDark: boolean;
+  lang: AppLanguage;
+  activeDownloadIds: Set<string>;
+  onNotify: (msg: string) => void;
+  onOpenAllNews?: () => void;
+}> = React.memo(({ posters, isDark, lang, activeDownloadIds, onNotify, onOpenAllNews }) => {
+  const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
+  const dir = getDir(lang);
+  const isUrFamily = lang === 'ur' || lang === 'ps' || lang === 'fa' || lang === 'ar';
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [exitingSlide, setExitingSlide] = useState<{
+    poster: NewsPosterItem;
+    seq: number;
+  } | null>(null);
+  const [fullscreenPoster, setFullscreenPoster] = useState<NewsPosterItem | null>(null);
+  const pauseAutoUntilRef = useRef(0);
+  const touchStartXRef = useRef(0);
+  const slideSeqRef = useRef(0);
+  const exitTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setActiveIndex((prev) => (posters.length > 0 ? prev % posters.length : 0));
+  }, [posters.length]);
+
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
+    };
+  }, []);
+
+  const transitionToSlide = (computeNext: (prev: number) => number) => {
+    setActiveIndex((prev) => {
+      const next = computeNext(prev);
+      if (next !== prev && posters[prev]) {
+        const seq = slideSeqRef.current + 1;
+        slideSeqRef.current = seq;
+        setExitingSlide({ poster: posters[prev], seq });
+        if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = window.setTimeout(() => {
+          setExitingSlide(null);
+        }, 1000);
+      }
+      return next;
+    });
+  };
+
+  // Auto-slide every 4.8 seconds directly on the main dashboard page with slow Zoom-In/Zoom-Out
+  useEffect(() => {
+    if (posters.length <= 1 || fullscreenPoster) return;
+    const timer = window.setInterval(() => {
+      if (Date.now() < pauseAutoUntilRef.current) return;
+      transitionToSlide((prev) => (prev + 1) % posters.length);
+    }, 4800);
+    return () => window.clearInterval(timer);
+  }, [posters, fullscreenPoster]);
+
+  // Android back button closes fullscreen preview cleanly
+  useEffect(() => {
+    if (!fullscreenPoster) return;
+    const handleBackIntercept = (e: Event) => {
+      e.preventDefault();
+      setFullscreenPoster(null);
+    };
+    window.addEventListener('kdf-back-intercept', handleBackIntercept);
+    return () => window.removeEventListener('kdf-back-intercept', handleBackIntercept);
+  }, [fullscreenPoster]);
+
+  const currentPoster = posters[activeIndex] || posters[0];
+  if (!currentPoster) return null;
+
+  const handleNext = () => {
+    if (posters.length <= 1) return;
+    pauseAutoUntilRef.current = Date.now() + 6500;
+    transitionToSlide((prev) => (prev + 1) % posters.length);
+  };
+
+  const handlePrev = () => {
+    if (posters.length <= 1) return;
+    pauseAutoUntilRef.current = Date.now() + 6500;
+    transitionToSlide((prev) => (prev - 1 + posters.length) % posters.length);
+  };
+
+  return (
+    <>
+      <div
+        className={`rounded-2xl border-2 border-[#C49A45]/80 overflow-hidden shadow-lg transition-colors ${
+          isDark
+            ? 'bg-[#0c2317] text-[#f0faf4]'
+            : 'bg-[#f0faf4] text-[#064326]'
+        }`}
+      >
+        {/* Top Royal Header Bar */}
+        <div className="bg-gradient-to-l from-[#09150f] via-[#064326] to-[#09150f] text-white px-3 py-2.5 border-b-[2px] border-[#F5B942] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <ColorfulIshteharatIcon className="w-8 h-8 shrink-0" />
+            <div className="min-w-0 text-start">
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#F5B942] truncate">
+                {ex.dashboardLatestNewsTitle}
+              </h3>
+              <p className="text-[10px] text-[#f0faf4]/85 truncate font-medium">
+                {currentPoster.title}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span
+              className="px-2 py-0.5 rounded-full bg-black/45 border border-[#C49A45] text-[#f0faf4] text-[10px] font-bold tabular-nums font-dm"
+              dir="ltr"
+            >
+              {activeIndex + 1} / {posters.length}
+            </span>
+            {onOpenAllNews && (
+              <button
+                type="button"
+                onClick={onOpenAllNews}
+                className="px-2 py-1 rounded-lg bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] text-[10px] font-extrabold cursor-pointer transition-all active:scale-95 whitespace-nowrap"
+              >
+                {isUrFamily ? 'تمام +' : 'View All +'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Open Auto-Sliding Poster Image */}
+        <div
+          className="relative w-full h-[320px] sm:h-[400px] bg-gradient-to-b from-[#03150c] via-[#0c2317] to-[#03150c] flex items-center justify-center overflow-hidden select-none"
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            const endX = e.changedTouches[0].clientX;
+            if (touchStartXRef.current - endX > 45) handleNext();
+            if (endX - touchStartXRef.current > 45) handlePrev();
+          }}
+        >
+          {exitingSlide && (
+            <img
+              key={`dash-exit-${exitingSlide.poster.id}-${exitingSlide.seq}`}
+              src={exitingSlide.poster.imageUrl}
+              alt={exitingSlide.poster.title}
+              decoding="async"
+              aria-hidden="true"
+              className="kdf-poster-zoom-out absolute inset-0 w-full h-full object-contain p-2 sm:p-3 z-0"
+            />
+          )}
+          <img
+            key={`dash-active-${currentPoster.id}-${activeIndex}`}
+            src={currentPoster.imageUrl}
+            alt={currentPoster.title}
+            onClick={() => setFullscreenPoster(currentPoster)}
+            decoding="async"
+            className="kdf-poster-zoom-in relative z-10 w-full h-full object-contain p-2 sm:p-3 cursor-zoom-in"
+          />
+
+          {isPosterNew(currentPoster) && (
+            <span className="khanqah-new-neon-badge absolute top-2.5 start-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold">
+              {t.newBadge}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setFullscreenPoster(currentPoster)}
+            className="absolute top-2.5 end-2.5 px-2.5 py-1 rounded-xl bg-black/70 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center gap-1 text-[10px] font-bold cursor-pointer transition-colors"
+            title={isUrFamily ? 'فل اسکرین دیکھیں' : 'Fullscreen'}
+          >
+            <Maximize2 className="w-3 h-3" />
+            <span>{isUrFamily ? 'فل اسکرین' : 'Fullscreen'}</span>
+          </button>
+
+          {posters.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={handlePrev}
+                className="absolute start-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/65 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center justify-center cursor-pointer transition-colors shadow-md"
+                aria-label={pickLocalizedText(lang, 'پچھلا اشتہار', 'Previous Poster')}
+              >
+                <ChevronRight className={`w-4 h-4 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                className="absolute end-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/65 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center justify-center cursor-pointer transition-colors shadow-md"
+                aria-label={pickLocalizedText(lang, 'اگلا اشتہار', 'Next Poster')}
+              >
+                <ChevronLeft className={`w-4 h-4 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Dot Indicators */}
+        {posters.length > 1 && (
+          <div className="flex items-center justify-center gap-1.5 py-1.5 border-t border-[#C49A45]/25">
+            {posters.map((p, idx) => (
+              <button
+                key={`dash-dot-${p.id}`}
+                type="button"
+                onClick={() => {
+                  pauseAutoUntilRef.current = Date.now() + 6500;
+                  transitionToSlide(() => idx);
+                }}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  idx === activeIndex
+                    ? 'w-5 bg-[#F5B942]'
+                    : 'w-2 bg-gray-400/60 hover:bg-[#C49A45]/70'
+                }`}
+                aria-label={p.title}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Compact Action Row: Download · Share · View All + */}
+        <div className="px-2.5 pb-2.5 pt-1.5 grid grid-cols-3 gap-1.5">
+          <button
+            type="button"
+            onClick={() => downloadSinglePoster(currentPoster, onNotify, lang)}
+            disabled={activeDownloadIds.has(currentPoster.id)}
+            className="h-9 px-2 rounded-xl bg-gradient-to-r from-[#09150f] to-[#064326] hover:brightness-110 text-[#f0faf4] border border-[#F5B942] text-[10.5px] sm:text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60 active:scale-95 transition-all whitespace-nowrap"
+          >
+            {activeDownloadIds.has(currentPoster.id) ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+            ) : (
+              <Download className="w-3.5 h-3.5 shrink-0" />
+            )}
+            <span>{t.downloadLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => sharePosterOnWhatsApp(currentPoster)}
+            className="h-9 px-2 rounded-xl bg-gradient-to-r from-[#25d366] to-[#128c7e] hover:brightness-105 text-white border border-[#0e6f63] text-[10.5px] sm:text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-all whitespace-nowrap"
+          >
+            <Share2 className="w-3.5 h-3.5 shrink-0" />
+            <span>{t.shareLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => (onOpenAllNews ? onOpenAllNews() : setFullscreenPoster(currentPoster))}
+            className="h-9 px-2 rounded-xl bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] border border-[#f0faf4]/60 text-[10.5px] sm:text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-all whitespace-nowrap shadow-xs"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+            <span>{isUrFamily ? 'تمام اشتہارات +' : 'View All +'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Fullscreen Lightbox directly on Dashboard */}
+      {fullscreenPoster && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-between p-3 sm:p-5 animate-in fade-in duration-150"
+          dir={dir}
+        >
+          <div className="w-full max-w-4xl flex items-center justify-between gap-2 text-white">
+            <h3 className="text-xs sm:text-base font-bold text-[#F5B942] truncate">
+              {fullscreenPoster.title}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setFullscreenPoster(null)}
+              className="w-9 h-9 rounded-full bg-white/15 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
+              aria-label={t.closeBtn}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="relative flex-1 w-full max-w-4xl flex items-center justify-center my-2 min-h-0">
+            <img
+              key={`dash-fs-${fullscreenPoster.id}`}
+              src={fullscreenPoster.imageUrl}
+              alt={fullscreenPoster.title}
+              decoding="async"
+              className="kdf-poster-zoom-in max-w-full max-h-full object-contain rounded-xl shadow-2xl"
+            />
+
+            {posters.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = posters.findIndex((p) => p.id === fullscreenPoster.id);
+                    const prevIdx = ((idx >= 0 ? idx : 0) - 1 + posters.length) % posters.length;
+                    setFullscreenPoster(posters[prevIdx]);
+                    setActiveIndex(prevIdx);
+                  }}
+                  className="absolute start-1 sm:start-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/75 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45] flex items-center justify-center cursor-pointer shadow-lg"
+                >
+                  <ChevronRight className={`w-5 h-5 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = posters.findIndex((p) => p.id === fullscreenPoster.id);
+                    const nextIdx = (idx >= 0 ? idx + 1 : 0) % posters.length;
+                    setFullscreenPoster(posters[nextIdx]);
+                    setActiveIndex(nextIdx);
+                  }}
+                  className="absolute end-1 sm:end-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/75 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45] flex items-center justify-center cursor-pointer shadow-lg"
+                >
+                  <ChevronLeft className={`w-5 h-5 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="w-full max-w-md grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() => downloadSinglePoster(fullscreenPoster, onNotify, lang)}
+              disabled={activeDownloadIds.has(fullscreenPoster.id)}
+              className="h-10 rounded-xl bg-gradient-to-r from-[#09150f] to-[#064326] text-[#f0faf4] border border-[#F5B942] text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60"
+            >
+              {activeDownloadIds.has(fullscreenPoster.id) ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              <span>{t.downloadLabel}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => sharePosterOnWhatsApp(fullscreenPoster)}
+              className="h-10 rounded-xl bg-[#25D366] text-white text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>{t.shareLabel}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setFullscreenPoster(null)}
+              className="h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold flex items-center justify-center cursor-pointer"
+            >
+              {t.closeBtn}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 });
 
@@ -281,7 +643,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
   onOpenBooks,
   onOpenBookReader,
   onOpenNews,
-  onOpenWhatsAppGroups,
   onOpenDonations,
   onOpenAutoSilent,
   onOpenSafeMobile,
@@ -294,8 +655,11 @@ export const SmartDashboardHome: React.FC<Props> = ({
   onNotify,
   currentPlayingBayanId,
   installStats,
+  onOpenOfflineManager,
+  isOfflineActive = false,
 }) => {
   const t = UI_STRINGS[lang];
+  const ex = getAppExtraStrings(lang);
   const donationLabels = getDonationLabels(lang);
   const autoSilentLabels = getAutoSilentLabels(lang);
   const dir = getDir(lang);
@@ -601,7 +965,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
       setLocationFailureReason(null);
       setIsLocationPickerOpen(false);
       if (notifyUser) {
-        onNotify(`📍 لوکیشن سیٹ ہو گئی: ${cityName}`);
+        onNotify(pickLocalizedText(lang, `📍 لوکیشن سیٹ ہو گئی: ${cityName}`, `📍 Location set: ${cityName}`));
       }
     } catch (err) {
       if (notifyUser) {
@@ -625,13 +989,19 @@ export const SmartDashboardHome: React.FC<Props> = ({
   const handleUseBannuOnHome = () => {
     const nextLoc: UserPrayerLocation = {
       mode: 'bannu',
-      cityName: 'بنوں و مضافات',
+      cityName: pickLocalizedText(lang, 'بنوں و مضافات', 'Bannu & Surroundings'),
       updatedAt: Date.now(),
     };
     saveUserPrayerLocation(nextLoc);
     setUserLocation(nextLoc);
     syncBannuSchedule();
-    onNotify('بنوں و مضافات کا دائمی نقشہ ہوم اسکرین پر فعال ہو گیا');
+    onNotify(
+      pickLocalizedText(
+        lang,
+        'بنوں و مضافات کا دائمی نقشہ ہوم اسکرین پر فعال ہو گیا',
+        'Permanent Bannu & Surroundings timetable activated on Home screen'
+      )
+    );
   };
 
   useEffect(() => {
@@ -768,8 +1138,8 @@ export const SmartDashboardHome: React.FC<Props> = ({
         ? [
             {
               id: 'books-library',
-              label: 'کتب لائبریری (PDF)',
-              subLabel: `${booksCount} کتب · پڑھیں و ڈاؤنلوڈ`,
+              label: ex.dashboardLatestBooksTitle,
+              subLabel: `${booksCount} ${pickLocalizedText(lang, 'کتب · پڑھیں و ڈاؤنلوڈ', 'Books · Read & Download')}`,
               renderIcon: () => <ColorfulBooksLibraryIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
               onClick: onOpenBooks,
             },
@@ -779,20 +1149,13 @@ export const SmartDashboardHome: React.FC<Props> = ({
         ? [
             {
               id: 'news-updates',
-              label: 'اشتہارات و تازہ اعلانات',
-              subLabel: `${postersCount} اشتہارات · تازہ پوسٹرز`,
+              label: ex.dashboardLatestNewsTitle,
+              subLabel: `${postersCount} ${pickLocalizedText(lang, 'اشتہارات · تازہ پوسٹرز', 'Posters · Latest Updates')}`,
               renderIcon: () => <ColorfulIshteharatIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
               onClick: onOpenNews,
             },
           ]
         : []),
-      {
-        id: 'whatsapp-groups',
-        label: t.whatsappGroupsTitle,
-        subLabel: t.whatsappGroupsSub,
-        renderIcon: () => <ColorfulWhatsAppIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
-        onClick: onOpenWhatsAppGroups,
-      },
       {
         id: 'donations-sadaqah',
         label: donationLabels.folderTitle,
@@ -815,10 +1178,29 @@ export const SmartDashboardHome: React.FC<Props> = ({
         ? [
             {
               id: 'safe-mobile-guard',
-              label: 'پاک موبائل سیفٹی',
-              subLabel: 'فحاشی، گندے ایڈز و ویڈیوز بلاک کریں',
+              label: ex.drawerSafeMobileTitle,
+              subLabel: ex.drawerSafeMobileSub,
               renderIcon: () => <ColorfulSafeMobileIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
               onClick: onOpenSafeMobile,
+            },
+          ]
+        : []),
+      ...(onOpenOfflineManager
+        ? [
+            {
+              id: 'offline-mode',
+              label: ex.offlineBtnLabel,
+              subLabel: isOfflineActive ? `${ex.offlineActiveBadge} · ${ex.offlineBtnSub}` : ex.offlineBtnSub,
+              renderIcon: () => (
+                <div className="w-13 h-13 sm:w-15 sm:h-15 rounded-2xl bg-gradient-to-br from-[#F5B942] via-[#C49A45] to-[#064326] text-[#09150f] border-2 border-[#f0faf4]/50 shadow-md flex items-center justify-center">
+                  {isOfflineActive ? (
+                    <WifiOff className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.2]" />
+                  ) : (
+                    <Wifi className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.2]" />
+                  )}
+                </div>
+              ),
+              onClick: onOpenOfflineManager,
             },
           ]
         : []),
@@ -830,14 +1212,21 @@ export const SmartDashboardHome: React.FC<Props> = ({
       onOpenLibrary,
       onOpenBooks,
       onOpenNews,
-      onOpenWhatsAppGroups,
       onOpenDonations,
       onOpenAutoSilent,
       onOpenSafeMobile,
+      onOpenOfflineManager,
+      isOfflineActive,
+      lang,
       t.audioLibraryTitle,
       t.audioLibrarySubSuffix,
-      t.whatsappGroupsTitle,
-      t.whatsappGroupsSub,
+      ex.dashboardLatestBooksTitle,
+      ex.dashboardLatestNewsTitle,
+      ex.drawerSafeMobileTitle,
+      ex.drawerSafeMobileSub,
+      ex.offlineBtnLabel,
+      ex.offlineBtnSub,
+      ex.offlineActiveBadge,
       donationLabels.folderTitle,
       donationLabels.folderSub,
       autoSilentLabels.folderTitle,
@@ -855,29 +1244,29 @@ export const SmartDashboardHome: React.FC<Props> = ({
       className="kdf-app-canvas flex-1 w-full h-full overflow-y-auto transition-colors duration-200"
       dir={dir}
     >
-      <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 space-y-3">
-        {/* 1. Top Sheikh Title Calligraphy Banner (Luxury Emerald & Gold Stepped Bezel around intact Glass PNG) */}
-        <section className="relative rounded-3xl p-[3px] bg-gradient-to-br from-[#d4af37] via-[#f7e7a9] to-[#9b7420] shadow-[0_14px_32px_-12px_rgba(6,67,38,0.5)]">
+      <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 pb-24 space-y-3">
+        {/* 1. Top Sheikh Title Calligraphy Banner (Royal Charcoal & Gold Stepped Bezel around intact Glass Banner) */}
+        <section className="relative rounded-3xl p-[3px] bg-gradient-to-br from-[#C49A45] via-[#F5B942] to-[#065f46] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]">
           <div
             className={`relative rounded-[21px] overflow-hidden p-2.5 sm:p-3.5 transition-colors ${
               isDark
-                ? 'bg-gradient-to-b from-[#042414] via-[#073b22] to-[#041e11]'
-                : 'bg-gradient-to-b from-[#063c22] via-[#0a4d2c] to-[#052d19]'
+                ? 'bg-gradient-to-b from-[#09150f] via-[#03150c] to-[#03150c]'
+                : 'bg-gradient-to-b from-[#064326] via-[#03150c] to-[#09150f]'
             }`}
           >
             {/* Subtle radial gold glow & top hairline highlight */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(212,175,55,0.2),transparent_72%)]" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f7e7a9]/70 to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(245,185,66,0.22),transparent_72%)]" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F5B942]/80 to-transparent" />
 
             {/* Ornamental Gold Corner Brackets */}
-            <span className="pointer-events-none absolute top-2 right-2.5 w-3.5 h-3.5 border-t-2 border-r-2 border-[#d4af37]/80 rounded-tr-sm" />
-            <span className="pointer-events-none absolute top-2 left-2.5 w-3.5 h-3.5 border-t-2 border-l-2 border-[#d4af37]/80 rounded-tl-sm" />
-            <span className="pointer-events-none absolute bottom-2 right-2.5 w-3.5 h-3.5 border-b-2 border-r-2 border-[#d4af37]/80 rounded-br-sm" />
-            <span className="pointer-events-none absolute bottom-2 left-2.5 w-3.5 h-3.5 border-b-2 border-l-2 border-[#d4af37]/80 rounded-bl-sm" />
+            <span className="pointer-events-none absolute top-2 right-2.5 w-3.5 h-3.5 border-t-2 border-r-2 border-[#F5B942]/85 rounded-tr-sm" />
+            <span className="pointer-events-none absolute top-2 left-2.5 w-3.5 h-3.5 border-t-2 border-l-2 border-[#F5B942]/85 rounded-tl-sm" />
+            <span className="pointer-events-none absolute bottom-2 right-2.5 w-3.5 h-3.5 border-b-2 border-r-2 border-[#F5B942]/85 rounded-br-sm" />
+            <span className="pointer-events-none absolute bottom-2 left-2.5 w-3.5 h-3.5 border-b-2 border-l-2 border-[#F5B942]/85 rounded-bl-sm" />
 
             {!glassBannerError ? (
-              <div className="relative mx-auto max-w-2xl rounded-2xl p-[2px] bg-gradient-to-r from-[#b08d43] via-[#f6e29b] to-[#b08d43] shadow-lg">
-                <div className="rounded-[14px] overflow-hidden bg-gradient-to-b from-[#f8fbf9] to-[#edf4f0] px-2.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-center">
+              <div className="relative mx-auto max-w-2xl rounded-2xl p-[2px] bg-gradient-to-r from-[#C49A45] via-[#F5B942] to-[#C49A45] shadow-lg">
+                <div className="rounded-[14px] overflow-hidden bg-gradient-to-b from-[#f0faf4] to-[#e2f2e9] px-2.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-center">
                   <img
                     src={SHEIKH_GLASS_BANNER_URL}
                     alt={t.sheikhFullTitle}
@@ -889,10 +1278,10 @@ export const SmartDashboardHome: React.FC<Props> = ({
               </div>
             ) : (
               <div className="py-5 px-4 text-center text-white">
-                <p className="text-lg sm:text-xl font-bold text-[#f7e7a9]">
+                <p className="text-lg sm:text-xl font-bold text-[#F5B942]">
                   {t.appName} ({t.appSubtitle})
                 </p>
-                <p className="text-xs sm:text-sm text-emerald-100 mt-1">
+                <p className="text-xs sm:text-sm text-[#f0faf4] mt-1">
                   {t.sheikhFullTitle}
                 </p>
               </div>
@@ -908,21 +1297,21 @@ export const SmartDashboardHome: React.FC<Props> = ({
           <button
             type="button"
             onClick={onOpenIntroKhanqah}
-            className={`group relative overflow-hidden rounded-2xl border-2 border-[#d4af37]/85 px-2.5 py-2 flex items-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
+            className={`group relative overflow-hidden rounded-2xl border-2 border-[#C49A45]/85 px-2.5 py-2 flex items-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
               isDark
-                ? 'bg-gradient-to-br from-[#07361f] via-[#0a4729] to-[#052414] text-white hover:border-[#f7e7a9]'
-                : 'bg-gradient-to-br from-[#064326] via-[#095530] to-[#04321c] text-white hover:border-[#f7e7a9]'
+                ? 'bg-gradient-to-br from-[#0c2317] via-[#064326] to-[#09150f] text-white hover:border-[#F5B942]'
+                : 'bg-gradient-to-br from-[#064326] via-[#095c34] to-[#03150c] text-white hover:border-[#F5B942]'
             }`}
           >
-            <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f7e7a9]/60 to-transparent" />
+            <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F5B942]/70 to-transparent" />
             <div className="shrink-0 group-hover:scale-105 transition-transform">
               <ColorfulKhanqahIcon className="w-11 h-11 sm:w-12 sm:h-12" />
             </div>
             <div className="min-w-0 text-start">
-              <div className="text-[11.5px] sm:text-xs font-extrabold leading-tight truncate text-[#fef9e7]">
+              <div className="text-[11.5px] sm:text-xs font-extrabold leading-tight truncate text-[#f0faf4]">
                 {t.footerFolderKhanqah}
               </div>
-              <div className="text-[9.5px] text-[#d4af37] font-medium truncate mt-0.5">
+              <div className="text-[9.5px] text-[#F5B942] font-medium truncate mt-0.5">
                 {t.footerFolderKhanqahSub}
               </div>
             </div>
@@ -931,21 +1320,21 @@ export const SmartDashboardHome: React.FC<Props> = ({
           <button
             type="button"
             onClick={onOpenIntroSheikh}
-            className={`group relative overflow-hidden rounded-2xl border-2 border-[#d4af37]/85 px-2.5 py-2 flex items-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
+            className={`group relative overflow-hidden rounded-2xl border-2 border-[#C49A45]/85 px-2.5 py-2 flex items-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
               isDark
-                ? 'bg-gradient-to-br from-[#07361f] via-[#0a4729] to-[#052414] text-white hover:border-[#f7e7a9]'
-                : 'bg-gradient-to-br from-[#064326] via-[#095530] to-[#04321c] text-white hover:border-[#f7e7a9]'
+                ? 'bg-gradient-to-br from-[#0c2317] via-[#064326] to-[#09150f] text-white hover:border-[#F5B942]'
+                : 'bg-gradient-to-br from-[#064326] via-[#095c34] to-[#03150c] text-white hover:border-[#F5B942]'
             }`}
           >
-            <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f7e7a9]/60 to-transparent" />
+            <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F5B942]/70 to-transparent" />
             <div className="shrink-0 group-hover:scale-105 transition-transform">
               <ColorfulSheikhBookIcon className="w-11 h-11 sm:w-12 sm:h-12" />
             </div>
             <div className="min-w-0 text-start">
-              <div className="text-[11.5px] sm:text-xs font-extrabold leading-tight truncate text-[#fef9e7]">
+              <div className="text-[11.5px] sm:text-xs font-extrabold leading-tight truncate text-[#f0faf4]">
                 {t.footerFolderSheikh}
               </div>
-              <div className="text-[9.5px] text-[#d4af37] font-medium truncate mt-0.5">
+              <div className="text-[9.5px] text-[#F5B942] font-medium truncate mt-0.5">
                 {t.footerFolderSheikhSub}
               </div>
             </div>
@@ -955,12 +1344,12 @@ export const SmartDashboardHome: React.FC<Props> = ({
         {/* 2. Single-Line Urdu Scrolling Ticker Bar (Synced from GitHub khanqah-message.html) */}
         <section
           aria-label={t.tickerBadge}
-          className={`rounded-2xl border-2 border-[#d4af37]/80 shadow-sm overflow-hidden flex items-center transition-colors ${
-            isDark ? 'bg-[#0c2317] text-emerald-50' : 'bg-white text-[#064326]'
+          className={`rounded-2xl border-2 border-[#C49A45]/85 shadow-sm overflow-hidden flex items-center transition-colors ${
+            isDark ? 'bg-[#0c2317] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#064326]'
           }`}
         >
-          <div className="bg-[var(--kdf-primary,#064326)] text-[var(--kdf-accent,#d4af37)] px-3 py-2.5 flex items-center gap-1.5 text-xs font-bold shrink-0 border-e border-[var(--kdf-accent,#d4af37)]/40">
-            <Megaphone className="w-3.5 h-3.5 text-[var(--kdf-led,#00ff99)] shrink-0" />
+          <div className="bg-[#064326] text-[#F5B942] px-3 py-2.5 flex items-center gap-1.5 text-xs font-bold shrink-0 border-e border-[#C49A45]/50">
+            <Megaphone className="w-3.5 h-3.5 text-[#F4A944] shrink-0" />
             <span>{t.tickerBadge}</span>
           </div>
 
@@ -968,7 +1357,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
             <span
               dir="rtl"
               style={{ animationDuration: `${tickerDurationSeconds}s` }}
-              className="urdu-ticker-track text-xs sm:text-sm font-bold text-[#064326] dark:text-[#d4af37]"
+              className="urdu-ticker-track text-xs sm:text-sm font-bold text-[#064326] dark:text-[#F5B942]"
             >
               {tickerMessage}
             </span>
@@ -976,18 +1365,18 @@ export const SmartDashboardHome: React.FC<Props> = ({
         </section>
 
         {/* 2B. Compact Single-Line Sign-In / Registration Strip (Name + Mobile + Device ID) */}
-        <CompactSignInBar isDark={isDark} onNotify={onNotify} />
+        <CompactSignInBar isDark={isDark} onNotify={onNotify} lang={lang} />
 
         {/* 3. Standalone Smart Clock & Prayer Timings Display Box */}
-        <section className="islamic-panel-pattern border-2 border-[#d4af37] rounded-3xl p-4 sm:p-5 text-white shadow-xl space-y-3.5">
-          {/* Elevated Floating Sky-Blue Crystal Box: Isolated 1-second Clock, Hijri Date, Weekday & Location */}
+        <section className="islamic-panel-pattern border-2 border-[#F5B942] rounded-3xl p-4 sm:p-5 text-white shadow-xl space-y-3.5">
+          {/* Elevated Royal Clock Box: Isolated 1-second Clock, Hijri Date, Weekday & Location */}
           <LiveClockCrystalBox
             hijriDate={prayerData?.hijriDate}
             hijriLoading={t.hijriLoading}
             locationLabel={
               userLocation.mode === 'auto'
-                ? prayerData?.locationLabel || userLocation.cityName || 'موجودہ لوکیشن'
-                : 'بنوں و مضافات'
+                ? prayerData?.locationLabel || userLocation.cityName || ex.locationAutoGpsBtn
+                : pickLocalizedText(lang, 'بنوں و مضافات', 'Bannu & Surroundings')
             }
             lang={lang}
             onLocationClick={() => {
@@ -1004,21 +1393,21 @@ export const SmartDashboardHome: React.FC<Props> = ({
               disabled={isLocatingGps}
               className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-65 ${
                 userLocation.mode === 'auto'
-                  ? 'bg-[#00ff99]/18 border-[#00ff99]/70 text-[#00ff99] shadow-[0_0_12px_rgba(0,255,153,0.2)]'
-                  : 'bg-white/[0.08] hover:bg-white/[0.15] border-[#d4af37]/50 text-amber-100'
+                  ? 'bg-[#F5B942]/18 border-[#F5B942] text-[#F5B942] shadow-[0_0_12px_rgba(245,185,66,0.25)]'
+                  : 'bg-white/[0.08] hover:bg-white/[0.15] border-[#C49A45]/60 text-[#f0faf4]'
               }`}
             >
               {isLocatingGps ? (
-                <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#00ff99]" />
+                <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#F5B942]" />
               ) : (
-                <LocateFixed className="w-4 h-4 shrink-0 text-[#00ff99]" />
+                <LocateFixed className="w-4 h-4 shrink-0 text-[#F5B942]" />
               )}
               <span className="truncate">
                 {isLocatingGps
-                  ? 'لوکیشن تلاش جاری...'
+                  ? t.loadingLabel
                   : userLocation.mode === 'auto'
-                  ? 'لوکیشن اپڈیٹ کریں'
-                  : 'میری لوکیشن (آٹو)'}
+                  ? ex.dashboardLocationChange
+                  : ex.locationAutoGpsBtn}
               </span>
             </button>
 
@@ -1027,36 +1416,41 @@ export const SmartDashboardHome: React.FC<Props> = ({
               onClick={() => setIsBannuChartOpen(true)}
               className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer ${
                 userLocation.mode === 'bannu'
-                  ? 'bg-gradient-to-r from-[#d4af37]/30 via-[#facc15]/25 to-[#d4af37]/30 border-[#facc15] text-[#fef08a] shadow-[0_0_14px_rgba(250,204,21,0.28)]'
-                  : 'bg-white/[0.08] hover:bg-white/[0.15] border-[#d4af37]/50 text-[#fef08a]'
+                  ? 'bg-gradient-to-r from-[#C49A45]/35 via-[#F5B942]/30 to-[#C49A45]/35 border-[#F5B942] text-[#f0faf4] shadow-[0_0_14px_rgba(245,185,66,0.28)]'
+                  : 'bg-white/[0.08] hover:bg-white/[0.15] border-[#C49A45]/60 text-[#f0faf4]'
               }`}
             >
-              <CalendarDays className="w-4 h-4 shrink-0 text-[#facc15]" />
-              <span className="truncate">بنوں و مضافات</span>
+              <CalendarDays className="w-4 h-4 shrink-0 text-[#F5B942]" />
+              <span className="truncate">{ex.dashboardPermanentChartBtn}</span>
             </button>
           </div>
 
           {activeSilentBanner && dismissedSilentWindowId !== activeSilentBanner.windowId && (
-            <div className="rounded-2xl border-2 border-[#facc15] bg-gradient-to-r from-[#d4af37]/25 via-[#00ff99]/20 to-[#d4af37]/25 px-3 py-2.5 flex items-center justify-between gap-2 shadow-[0_0_16px_rgba(250,204,21,0.35)] animate-pulse">
+            <div className="rounded-2xl border-2 border-[#F5B942] bg-gradient-to-r from-[#C49A45]/25 via-[#F4A944]/20 to-[#C49A45]/25 px-3 py-2.5 flex items-center justify-between gap-2 shadow-[0_0_16px_rgba(245,185,66,0.3)] animate-pulse">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-8 h-8 rounded-full bg-[#facc15] text-[#051a0f] flex items-center justify-center shrink-0 shadow-xs">
+                <span className="w-8 h-8 rounded-full bg-[#F5B942] text-[#09150f] flex items-center justify-center shrink-0 shadow-xs">
                   <Bell className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-[#fef08a] leading-snug">
-                    🔔 {activeSilentBanner.labelUrdu} — اب موبائل سائلنٹ موڈ پر ہے
+                  <div className="text-xs font-extrabold text-[#f0faf4] leading-snug">
+                    🔔 {pickLocalizedText(
+                      lang,
+                      `${activeSilentBanner.labelUrdu} — اب موبائل سائلنٹ موڈ پر ہے`,
+                      `${activeSilentBanner.labelUrdu} — Device Silent Mode Active`
+                    )}
                   </div>
-                  <div className="text-[10.5px] text-emerald-50 font-bold mt-0.5">
-                    <span dir="ltr" className="tabular-nums text-[#00ff99]">{activeSilentBanner.end12}</span>{' '}
-                    پر خودکار سائلنٹ سے نکل جائے گا ✓
+                  <div className="text-[10.5px] text-[#f0faf4]/90 font-bold mt-0.5">
+                    {pickLocalizedText(lang, 'اختتام: ', 'Unmutes at ')}
+                    <span dir="ltr" className="tabular-nums text-[#F5B942]">{activeSilentBanner.end12}</span>{' '}
+                    ✓
                   </div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setDismissedSilentWindowId(activeSilentBanner.windowId)}
-                aria-label="بند کریں"
-                className="w-6 h-6 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center shrink-0 cursor-pointer"
+                aria-label={t.closeBtn}
+                className="w-6 h-6 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1064,14 +1458,14 @@ export const SmartDashboardHome: React.FC<Props> = ({
           )}
 
           {/* 2 Tab Buttons Right Above Prayer Cards */}
-          <div className="pt-2.5 border-t border-[#d4af37]/20 space-y-3">
+          <div className="pt-2.5 border-t border-[#C49A45]/30 space-y-3">
             <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
               <button
                 onClick={() => setPrayerTab('farz')}
                 className={`py-2 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold border transition-all cursor-pointer whitespace-nowrap ${
                   prayerTab === 'farz'
-                    ? 'bg-[#d4af37] text-[#051a0f] border-[#d4af37] shadow-md'
-                    : 'bg-white/[0.06] text-emerald-100 border-[#d4af37]/30 hover:bg-white/10'
+                    ? 'bg-[#F5B942] text-[#09150f] border-[#F5B942] shadow-md'
+                    : 'bg-white/[0.06] text-[#f0faf4] border-[#C49A45]/40 hover:bg-white/10'
                 }`}
               >
                 {t.tabFarz}
@@ -1080,8 +1474,8 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 onClick={() => setPrayerTab('nawafil')}
                 className={`py-2 px-1.5 rounded-xl text-[11px] sm:text-sm font-bold border transition-all cursor-pointer whitespace-nowrap ${
                   prayerTab === 'nawafil'
-                    ? 'bg-[#d4af37] text-[#051a0f] border-[#d4af37] shadow-md'
-                    : 'bg-white/[0.06] text-emerald-100 border-[#d4af37]/30 hover:bg-white/10'
+                    ? 'bg-[#F5B942] text-[#09150f] border-[#F5B942] shadow-md'
+                    : 'bg-white/[0.06] text-[#f0faf4] border-[#C49A45]/40 hover:bg-white/10'
                 }`}
               >
                 {t.tabNawafil}
@@ -1099,23 +1493,23 @@ export const SmartDashboardHome: React.FC<Props> = ({
                         key={p.key}
                         className={`rounded-xl py-2.5 px-1 text-center border transition-colors ${
                           isNext
-                            ? 'bg-[#d4af37]/20 border-[#d4af37] text-white'
-                            : 'bg-[#d4af37]/[0.08] border-[#d4af37]/20 text-emerald-50'
+                            ? 'bg-[#F5B942]/20 border-[#F5B942] text-white'
+                            : 'bg-[#064326]/55 border-[#C49A45]/30 text-[#f0faf4]'
                         }`}
                       >
-                        <div className="text-[11px] sm:text-xs font-bold text-[#d4af37]">
+                        <div className="text-[11px] sm:text-xs font-bold text-[#F5B942]">
                           {getFarzLabel(lang, p.key)}
                           {isNext && (
-                            <span className="block text-[9px] text-[#00ff99] mt-0.5">
+                            <span className="block text-[9px] text-[#F4A944] mt-0.5">
                               {t.nextPrayer}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] sm:text-xs font-bold tabular-nums mt-1" dir="ltr">
+                        <div className="text-[11px] sm:text-xs font-bold tabular-nums mt-1 font-dm" dir="ltr">
                           {p.start12}
                         </div>
                         <div
-                          className="text-[9px] sm:text-[10px] text-emerald-100/70 tabular-nums mt-0.5"
+                          className="text-[9px] sm:text-[10px] text-[#f0faf4]/70 tabular-nums mt-0.5 font-dm"
                           dir="ltr"
                         >
                           {t.untilPrefix} {p.end12}
@@ -1125,7 +1519,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
                   })}
                 </div>
               ) : (
-                <div className="text-center text-xs text-emerald-200/70 py-3">
+                <div className="text-center text-xs text-[#f0faf4]/70 py-3">
                   {t.farzLoading}
                 </div>
               )
@@ -1142,21 +1536,21 @@ export const SmartDashboardHome: React.FC<Props> = ({
                         className={`rounded-xl py-2.5 px-1 text-center border transition-colors ${
                           item.isProhibited
                             ? 'bg-rose-500/15 border-rose-400/50 text-rose-100'
-                            : 'bg-[#d4af37]/[0.08] border-[#d4af37]/25 text-emerald-50'
+                            : 'bg-[#064326]/55 border-[#C49A45]/35 text-[#f0faf4]'
                         }`}
                       >
                         <div
                           className={`text-[11px] sm:text-xs font-bold ${
-                            item.isProhibited ? 'text-rose-300' : 'text-[#d4af37]'
+                            item.isProhibited ? 'text-rose-300' : 'text-[#F5B942]'
                           }`}
                         >
                           {getNawafilLabel(lang, item.key)}
                         </div>
-                        <div className="text-[11px] sm:text-xs font-bold tabular-nums mt-1" dir="ltr">
+                        <div className="text-[11px] sm:text-xs font-bold tabular-nums mt-1 font-dm" dir="ltr">
                           {item.start12}
                         </div>
                         <div
-                          className="text-[9px] sm:text-[10px] text-emerald-100/75 tabular-nums mt-0.5"
+                          className="text-[9px] sm:text-[10px] text-[#f0faf4]/75 tabular-nums mt-0.5 font-dm"
                           dir="ltr"
                         >
                           {t.untilPrefix} {item.end12}
@@ -1164,9 +1558,9 @@ export const SmartDashboardHome: React.FC<Props> = ({
                       </div>
                     ))}
                   </div>
-                  <p className="text-[11px] text-center text-emerald-100/75">
+                  <p className="text-[11px] text-center text-[#f0faf4]/75">
                     {t.sunriseLabel}{' '}
-                    <span className="tabular-nums text-[#d4af37]" dir="ltr">
+                    <span className="tabular-nums text-[#F5B942] font-dm" dir="ltr">
                       {formatTo12Hour(prayerData?.sunrise24 || '06:00')}
                     </span>
                     <span aria-hidden="true"> · </span>
@@ -1174,22 +1568,22 @@ export const SmartDashboardHome: React.FC<Props> = ({
                   </p>
                 </div>
               ) : (
-                <div className="text-center text-xs text-emerald-200/70 py-3">
+                <div className="text-center text-xs text-[#f0faf4]/70 py-3">
                   {t.nawafilLoading}
                 </div>
               )
             )}
 
             {/* Official Khanqah Darul Falah Jama'at Schedule — Single Row */}
-            <div className="pt-2.5 border-t border-[#d4af37]/25 space-y-1.5">
+            <div className="pt-2.5 border-t border-[#C49A45]/30 space-y-1.5">
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <Landmark className="w-3.5 h-3.5 text-[#d4af37] shrink-0" />
-                  <span className="text-[11px] sm:text-xs font-bold text-[#d4af37] truncate">
+                  <Landmark className="w-3.5 h-3.5 text-[#F5B942] shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-bold text-[#F5B942] truncate">
                     {t.khanqahScheduleTitle}
                   </span>
                   {isKhanqahSyncedHtml && (
-                    <span className="px-1.5 py-0.5 rounded bg-[#00ff99]/15 border border-[#00ff99]/35 text-[#00ff99] text-[9px] font-bold shrink-0">
+                    <span className="px-1.5 py-0.5 rounded bg-[#F5B942]/18 border border-[#F5B942]/50 text-[#F5B942] text-[9px] font-bold shrink-0">
                       {t.officialBadge}
                     </span>
                   )}
@@ -1198,10 +1592,10 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 <button
                   onClick={() => syncKhanqahScheduleFromHtml(true)}
                   disabled={isRefreshingKhanqah}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] border border-[#d4af37]/30 text-[10px] text-amber-100 cursor-pointer disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-[#C49A45]/45 text-[10px] text-[#f0faf4] cursor-pointer disabled:opacity-50 shrink-0"
                   title={t.refreshBtn}
                 >
-                  <RotateCw className={`w-3 h-3 text-[#d4af37] ${isRefreshingKhanqah ? 'animate-spin' : ''}`} />
+                  <RotateCw className={`w-3 h-3 text-[#F5B942] ${isRefreshingKhanqah ? 'animate-spin' : ''}`} />
                   <span>{t.refreshBtn}</span>
                 </button>
               </div>
@@ -1211,18 +1605,18 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 {khanqahCards.map((item) => (
                   <div
                     key={`khanqah-row-${item.key}`}
-                    className="rounded-lg py-1.5 px-0.5 sm:px-1 text-center border bg-[#042414]/90 border-[#d4af37]/35 text-emerald-50 overflow-hidden"
+                    className="rounded-lg py-1.5 px-0.5 sm:px-1 text-center border bg-[#09150f]/90 border-[#C49A45]/45 text-[#f0faf4] overflow-hidden"
                   >
-                    <div className="text-[9.5px] sm:text-xs font-bold text-[#d4af37] whitespace-nowrap">
+                    <div className="text-[9.5px] sm:text-xs font-bold text-[#F5B942] whitespace-nowrap">
                       {getJamaatLabel(lang, item.key)}
                     </div>
                     <div
-                      className="text-[8px] sm:text-xs font-bold text-[#00ff99] tabular-nums mt-0.5 whitespace-nowrap tracking-tighter sm:tracking-normal"
+                      className="text-[8px] sm:text-xs font-bold text-[#f0faf4] tabular-nums mt-0.5 whitespace-nowrap tracking-tighter sm:tracking-normal font-dm"
                       dir="ltr"
                     >
                       {item.resolved12}
                     </div>
-                    <div className="text-[7.5px] sm:text-[9px] text-emerald-100/70 whitespace-nowrap">
+                    <div className="text-[7.5px] sm:text-[9px] text-[#C49A45] whitespace-nowrap">
                       {item.mode === 'custom' || item.key === 'Jummah'
                         ? t.fixedBadge
                         : `+${item.offsetMinutes} ${t.minuteUnit}`}
@@ -1236,7 +1630,11 @@ export const SmartDashboardHome: React.FC<Props> = ({
           <CommentsBox
             targetId={makeCommentTargetId('prayer_timings', 'prayer_clock_section')}
             targetType="prayer_timings"
-            targetTitle="اوقاتِ نماز، جماعت شیڈول اور گھڑی"
+            targetTitle={pickLocalizedText(
+              lang,
+              'اوقاتِ نماز، جماعت شیڈول اور گھڑی',
+              'Prayer Times, Jamaat Schedule & Clock'
+            )}
             isDark={true}
             variant="panel-dark"
             lang={lang}
@@ -1246,20 +1644,20 @@ export const SmartDashboardHome: React.FC<Props> = ({
 
         {/* 3A. Standalone Live Audio Broadcast Box (Mixlr) */}
         <section
-          className={`rounded-3xl border-2 border-[#d4af37]/75 shadow-md overflow-hidden transition-colors ${
+          className={`rounded-3xl border-2 border-[#C49A45]/80 shadow-md overflow-hidden transition-colors ${
             isDark
-              ? 'bg-gradient-to-br from-[#0b1f14] via-[#08170f] to-[#0f291c] text-emerald-50'
-              : 'bg-white text-[#11261b]'
+              ? 'bg-gradient-to-br from-[#0c2317] via-[#09150f] to-[#113423] text-[#f0faf4]'
+              : 'bg-[#f0faf4] text-[#064326]'
           }`}
         >
           <div className="p-3 sm:p-4 space-y-2.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#064326] border border-[#d4af37]/60 text-[#00ff99] flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-10 h-10 rounded-xl bg-[#064326] border border-[#F5B942]/70 text-[#F5B942] flex items-center justify-center shrink-0 shadow-sm">
                   <Radio className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-sm sm:text-base font-bold text-[#064326] dark:text-[#d4af37]">
+                  <h2 className="text-sm sm:text-base font-bold text-[#064326] dark:text-[#F5B942]">
                     {t.mixlrTitle}
                   </h2>
                   <p className="text-[11px] opacity-80 leading-snug">
@@ -1271,17 +1669,17 @@ export const SmartDashboardHome: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => onNotify(t.mixlrOfflineToast)}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white border border-[#d4af37]/65 text-[11px] font-bold shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer min-h-[38px]"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] border border-[#F5B942]/75 text-[11px] font-bold shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer min-h-[38px]"
               >
-                <Headphones className="w-3.5 h-3.5 text-[#00ff99] shrink-0" />
+                <Headphones className="w-3.5 h-3.5 text-[#F5B942] shrink-0" />
                 <span>{t.mixlrBtn}</span>
               </button>
             </div>
 
             {/* Live Notification Email Bar */}
-            <div className="border-t border-[#d4af37]/20 pt-2.5 text-center">
+            <div className="border-t border-[#C49A45]/25 pt-2.5 text-center">
               {savedNotifyEmail && !showNotifyForm ? (
-                <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#064326] dark:text-[#00ff99] font-semibold">
+                <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#064326] dark:text-[#F5B942] font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span>{t.liveNotifyActive} {savedNotifyEmail}</span>
                   <button
@@ -1289,7 +1687,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
                       setNotifyEmailInput(savedNotifyEmail);
                       setShowNotifyForm(true);
                     }}
-                    className="text-[#8c6514] dark:text-[#d4af37] hover:underline text-[10.5px] cursor-pointer"
+                    className="text-[#065f46] dark:text-[#F4A944] hover:underline text-[10.5px] cursor-pointer"
                   >
                     {t.changeBtn}
                   </button>
@@ -1304,7 +1702,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
               ) : !showNotifyForm ? (
                 <button
                   onClick={() => setShowNotifyForm(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl border border-[#064326]/35 dark:border-[#d4af37]/70 text-[#064326] dark:text-[#d4af37] hover:bg-[#064326] hover:text-white dark:hover:bg-[#d4af37] dark:hover:text-[#051a0f] text-[11px] font-bold transition-all cursor-pointer min-h-[36px]"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl border border-[#064326]/35 dark:border-[#C49A45]/75 text-[#064326] dark:text-[#F5B942] hover:bg-[#064326] hover:text-[#f0faf4] dark:hover:bg-[#F5B942] dark:hover:text-[#09150f] text-[11px] font-bold transition-all cursor-pointer min-h-[36px]"
                 >
                   <Bell className="w-3.5 h-3.5" />
                   <span>{t.enableLiveNotifyBtn}</span>
@@ -1313,7 +1711,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 <form
                   onSubmit={handleSaveNotify}
                   className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-xl border ${
-                    isDark ? 'bg-black/30 border-[#d4af37]/30' : 'bg-[#f4f7f6] border-emerald-900/15'
+                    isDark ? 'bg-black/30 border-[#C49A45]/35' : 'bg-white border-[#C49A45]/35'
                   }`}
                 >
                   <input
@@ -1323,12 +1721,12 @@ export const SmartDashboardHome: React.FC<Props> = ({
                     placeholder={t.emailPlaceholder}
                     required
                     dir="ltr"
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-white text-[#11261b] text-xs outline-none placeholder-gray-500 border border-emerald-900/15"
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-white text-[#09150f] text-xs outline-none placeholder-gray-500 border border-[#C49A45]/35"
                   />
                   <div className="flex items-center gap-1.5 justify-end">
                     <button
                       type="submit"
-                      className="px-3.5 py-1.5 rounded-lg bg-[#064326] dark:bg-[#00ff99] hover:bg-[#095c34] dark:hover:bg-[#33ffad] text-white dark:text-[#051a0f] text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap min-h-[34px]"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#064326] dark:bg-[#F5B942] hover:brightness-110 text-[#f0faf4] dark:text-[#09150f] text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap min-h-[34px]"
                     >
                       {t.turnOnBtn}
                     </button>
@@ -1349,36 +1747,42 @@ export const SmartDashboardHome: React.FC<Props> = ({
         {/* 3B. Compact Box: Latest Uploaded Bayanat & Books (7-day window only; hides automatically after 7 days) */}
         {latestUploadedItems.length > 0 && (
         <section
-          className={`rounded-3xl border-2 border-[#d4af37]/60 p-3 sm:p-4 shadow-md space-y-2.5 transition-colors ${
+          className={`rounded-3xl border-2 border-[#C49A45]/75 p-3 sm:p-4 shadow-md space-y-2.5 transition-colors ${
             isDark
-              ? 'bg-[#0b1f14] text-emerald-50'
-              : 'bg-white text-[#11261b]'
+              ? 'bg-[#0c2317] text-[#f0faf4]'
+              : 'bg-[#f0faf4] text-[#064326]'
           }`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4af37]/20 pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C49A45]/25 pb-2">
             <div className="flex items-center gap-2">
               <div
                 className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                  isDark ? 'bg-[#d4af37]/15 text-[#d4af37]' : 'bg-[#ebf2ee] text-[#064326]'
+                  isDark ? 'bg-[#F5B942]/15 text-[#F5B942]' : 'bg-[#064326] text-[#F5B942]'
                 }`}
               >
                 <Headphones className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-[13px] sm:text-sm font-bold text-[#064326] dark:text-[#d4af37]">
-                  {lang === 'ur' ? 'تازہ ترین اپلوڈ شدہ بیانات، کتب و اشتہارات' : t.latestBayanatTitle}
+                <h2 className="text-[13px] sm:text-sm font-bold text-[#064326] dark:text-[#F5B942]">
+                  {pickLocalizedText(
+                    lang,
+                    'تازہ ترین اپلوڈ شدہ بیانات، کتب و اشتہارات',
+                    t.latestBayanatTitle
+                  )}
                 </h2>
                 <p className="text-[10px] opacity-75">
-                  {lang === 'ur'
-                    ? 'نئے بیانات، کتب اور اشتہارات (اپلوڈ ہونے کے 7 دن تک "نیا" نشان کے ساتھ)'
-                    : t.latestBayanatSub}
+                  {pickLocalizedText(
+                    lang,
+                    'نئے بیانات، کتب اور اشتہارات (اپلوڈ ہونے کے 7 دن تک "نیا" نشان کے ساتھ)',
+                    t.latestBayanatSub
+                  )}
                 </p>
               </div>
             </div>
 
             <button
               onClick={onOpenLibrary}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#064326] dark:text-[#00ff99] hover:underline cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#064326] dark:text-[#F5B942] hover:underline cursor-pointer whitespace-nowrap"
             >
               <span>{t.viewAllBayanat}</span>
               <ArrowLeft className={`w-3.5 h-3.5 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
@@ -1398,8 +1802,8 @@ export const SmartDashboardHome: React.FC<Props> = ({
                     key={`latest-poster-${poster.id}`}
                     className={`p-2.5 rounded-2xl border flex flex-col gap-1.5 transition-all ${
                       isDark
-                        ? 'bg-[#0e2418] border-[#d4af37]/45 hover:border-[#d4af37]'
-                        : 'bg-[#fffdf6] border-[#d4af37]/45 hover:border-[#d4af37]'
+                        ? 'bg-[#0c2317] border-[#C49A45]/50 hover:border-[#F5B942]'
+                        : 'bg-white border-[#C49A45]/45 hover:border-[#F5B942]'
                     }`}
                   >
                     <button
@@ -1414,26 +1818,26 @@ export const SmartDashboardHome: React.FC<Props> = ({
                         <span className="khanqah-new-neon-badge px-1.5 py-0.5 rounded text-[9.5px] font-extrabold tracking-wide shrink-0 whitespace-nowrap leading-none">
                           {t.newBadge}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-[#007300] text-[#fff7b2] text-[9px] font-bold shrink-0">
-                          اشتہار
+                        <span className="px-1.5 py-0.5 rounded bg-[#064326] text-[#F5B942] border border-[#C49A45]/50 text-[9px] font-bold shrink-0">
+                          {ex.dlPosterLabel}
                         </span>
                         <SlidingBayanTitle text={poster.title} />
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[10px] opacity-75 truncate">
-                        <span className="text-[#8c6514] dark:text-[#d4af37] font-semibold truncate">
-                          اشتہارات و تازہ اعلانات
+                      <div className="flex items-center gap-1.5 text-[10px] opacity-80 truncate">
+                        <span className="text-[#065f46] dark:text-[#F5B942] font-semibold truncate">
+                          {ex.dashboardLatestNewsTitle}
                         </span>
                         {dateLabel && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="tabular-nums shrink-0">{dateLabel}</span>
+                            <span className="tabular-nums shrink-0 font-dm">{dateLabel}</span>
                           </>
                         )}
                         {sizeLabel && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="tabular-nums shrink-0" dir="ltr">
+                            <span className="tabular-nums shrink-0 font-dm" dir="ltr">
                               {sizeLabel}
                             </span>
                           </>
@@ -1441,25 +1845,25 @@ export const SmartDashboardHome: React.FC<Props> = ({
                       </div>
                     </button>
 
-                    <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-emerald-900/10 dark:border-[#d4af37]/20">
+                    <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-[#C49A45]/20">
                       <button
                         type="button"
                         onClick={() => onOpenNews?.()}
-                        className="h-8 px-1.5 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white dark:bg-[#d4af37] dark:text-[#051a0f] flex items-center justify-center gap-1 text-[10px] sm:text-[10.5px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer"
-                        title="اشتہار دیکھیں"
+                        className="h-8 px-1.5 rounded-xl bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] dark:bg-[#F5B942] dark:text-[#09150f] flex items-center justify-center gap-1 text-[10px] sm:text-[10.5px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer"
+                        title={pickLocalizedText(lang, 'اشتہار دیکھیں', 'View Poster')}
                       >
                         <Eye className="w-3 h-3 shrink-0" />
-                        <span>دیکھیں</span>
+                        <span>{pickLocalizedText(lang, 'دیکھیں', 'View')}</span>
                       </button>
 
                       <button
                         type="button"
-                        onClick={() => downloadSinglePoster(poster, onNotify)}
+                        onClick={() => downloadSinglePoster(poster, onNotify, lang)}
                         disabled={isDownloading}
                         className={`h-8 px-1.5 rounded-xl flex items-center justify-center gap-1 text-[10px] sm:text-[10.5px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer disabled:opacity-60 ${
                           isDark
-                            ? 'bg-white/10 hover:bg-emerald-600 text-white'
-                            : 'bg-emerald-900/10 hover:bg-[#064326] text-[#064326] hover:text-white'
+                            ? 'bg-white/10 hover:bg-[#C49A45] hover:text-[#09150f] text-[#f0faf4]'
+                            : 'bg-[#064326]/10 hover:bg-[#064326] text-[#064326] hover:text-white'
                         }`}
                         title={t.downloadLabel}
                       >
@@ -1496,12 +1900,12 @@ export const SmartDashboardHome: React.FC<Props> = ({
                       }
                       className={`w-full h-7 px-2 rounded-xl border flex items-center justify-center gap-1 text-[10px] font-bold cursor-pointer transition-all active:scale-95 ${
                         isDark
-                          ? 'bg-[#081a10] border-[#d4af37]/40 text-[#d4af37] hover:bg-[#d4af37]/15'
-                          : 'bg-[#fdfaf2] border-[#d4af37]/65 text-[#064326] hover:bg-amber-50'
+                          ? 'bg-[#09150f] border-[#C49A45]/45 text-[#F5B942] hover:bg-[#F5B942]/15'
+                          : 'bg-[#f0faf4] border-[#C49A45]/65 text-[#064326] hover:bg-[#F5B942]/15'
                       }`}
                     >
-                      <MessageSquare className="w-3 h-3 text-[#d4af37] shrink-0" />
-                      <span>کمنٹ</span>
+                      <MessageSquare className="w-3 h-3 text-[#F5B942] shrink-0" />
+                      <span>{ex.commentsHeading}</span>
                     </button>
                   </div>
                 );
@@ -1512,15 +1916,15 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 const isDownloading = activeDownloadIds.has(book.id);
                 const dateLabel = formatBookDateUrdu(book);
                 const sizeLabel = formatBookSize(book.size);
-                const fullTitle = book.urduTitle || book.title;
+                const fullTitle = pickLocalizedText(lang, book.urduTitle, book.title);
 
                 return (
                   <div
                     key={`latest-book-${book.id}`}
                     className={`p-2.5 rounded-2xl border flex flex-col gap-1.5 transition-all ${
                       isDark
-                        ? 'bg-[#0e2418] border-[#d4af37]/45 hover:border-[#d4af37]'
-                        : 'bg-[#fffdf6] border-[#d4af37]/45 hover:border-[#d4af37]'
+                        ? 'bg-[#0c2317] border-[#C49A45]/50 hover:border-[#F5B942]'
+                        : 'bg-white border-[#C49A45]/45 hover:border-[#F5B942]'
                     }`}
                   >
                     <button
@@ -1537,26 +1941,26 @@ export const SmartDashboardHome: React.FC<Props> = ({
                         <span className="khanqah-new-neon-badge px-1.5 py-0.5 rounded text-[9.5px] font-extrabold tracking-wide shrink-0 whitespace-nowrap leading-none">
                           {t.newBadge}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-[#064326] text-[#d4af37] text-[9px] font-bold shrink-0">
-                          کتاب PDF
+                        <span className="px-1.5 py-0.5 rounded bg-[#064326] text-[#F5B942] border border-[#C49A45]/50 text-[9px] font-bold shrink-0">
+                          {ex.dlBookLabel}
                         </span>
                         <SlidingBayanTitle text={fullTitle} />
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[10px] opacity-75 truncate">
-                        <span className="text-[#8c6514] dark:text-[#d4af37] font-semibold truncate">
-                          {book.collectionUrdu}
+                      <div className="flex items-center gap-1.5 text-[10px] opacity-80 truncate">
+                        <span className="text-[#065f46] dark:text-[#F5B942] font-semibold truncate">
+                          {pickLocalizedText(lang, book.collectionUrdu, book.collectionTitle)}
                         </span>
                         {dateLabel && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="tabular-nums shrink-0">{dateLabel}</span>
+                            <span className="tabular-nums shrink-0 font-dm">{dateLabel}</span>
                           </>
                         )}
                         {sizeLabel && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="tabular-nums shrink-0" dir="ltr">
+                            <span className="tabular-nums shrink-0 font-dm" dir="ltr">
                               {sizeLabel}
                             </span>
                           </>
@@ -1564,27 +1968,27 @@ export const SmartDashboardHome: React.FC<Props> = ({
                       </div>
                     </button>
 
-                    <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-emerald-900/10 dark:border-[#d4af37]/20">
+                    <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-[#C49A45]/20">
                       <button
                         type="button"
                         onClick={() =>
                           onOpenBookReader ? onOpenBookReader(book) : onOpenBooks?.()
                         }
-                        className="h-8 px-1.5 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white dark:bg-[#d4af37] dark:text-[#051a0f] flex items-center justify-center gap-1 text-[10px] sm:text-[10.5px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer"
-                        title="کتاب پڑھیں"
+                        className="h-8 px-1.5 rounded-xl bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] dark:bg-[#F5B942] dark:text-[#09150f] flex items-center justify-center gap-1 text-[10px] sm:text-[10.5px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer"
+                        title={ex.libraryReadBookBtn}
                       >
                         <Eye className="w-3 h-3 shrink-0" />
-                        <span>پڑھیں</span>
+                        <span>{ex.libraryReadBookBtn}</span>
                       </button>
 
                       <button
                         type="button"
-                        onClick={() => downloadSingleBook(book, onNotify)}
+                        onClick={() => downloadSingleBook(book, onNotify, lang)}
                         disabled={isDownloading}
                         className={`h-8 px-1.5 rounded-xl flex items-center justify-center gap-1 text-[10px] sm:text-[10.5px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer disabled:opacity-60 ${
                           isDark
-                            ? 'bg-white/10 hover:bg-emerald-600 text-white'
-                            : 'bg-emerald-900/10 hover:bg-[#064326] text-[#064326] hover:text-white'
+                            ? 'bg-white/10 hover:bg-[#C49A45] hover:text-[#09150f] text-[#f0faf4]'
+                            : 'bg-[#064326]/10 hover:bg-[#064326] text-[#064326] hover:text-white'
                         }`}
                         title={t.downloadLabel}
                       >
@@ -1621,12 +2025,12 @@ export const SmartDashboardHome: React.FC<Props> = ({
                       }
                       className={`w-full h-7 px-2 rounded-xl border flex items-center justify-center gap-1 text-[10px] font-bold cursor-pointer transition-all active:scale-95 ${
                         isDark
-                          ? 'bg-[#081a10] border-[#d4af37]/40 text-[#d4af37] hover:bg-[#d4af37]/15'
-                          : 'bg-[#fdfaf2] border-[#d4af37]/65 text-[#064326] hover:bg-amber-50'
+                          ? 'bg-[#09150f] border-[#C49A45]/45 text-[#F5B942] hover:bg-[#F5B942]/15'
+                          : 'bg-[#f0faf4] border-[#C49A45]/65 text-[#064326] hover:bg-[#F5B942]/15'
                       }`}
                     >
-                      <MessageSquare className="w-3 h-3 text-[#d4af37] shrink-0" />
-                      <span>کمنٹ</span>
+                      <MessageSquare className="w-3 h-3 text-[#F5B942] shrink-0" />
+                      <span>{ex.commentsHeading}</span>
                     </button>
                   </div>
                 );
@@ -1637,7 +2041,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
               const isDownloading = activeDownloadIds.has(bayan.id);
               const showNeonNew = isBayanNew(bayan, currentMinuteBucket * 60000);
               const dateLabel = formatBayanDateUrdu(bayan);
-              const fullTitle = bayan.urduTitle || bayan.title;
+              const fullTitle = pickLocalizedText(lang, bayan.urduTitle, bayan.title);
 
               return (
                 <div
@@ -1645,11 +2049,11 @@ export const SmartDashboardHome: React.FC<Props> = ({
                   className={`p-2.5 rounded-2xl border flex flex-col gap-1.5 transition-all ${
                     isPlaying
                       ? isDark
-                        ? 'bg-[#0f3822] border-[#00ff99] shadow-md'
-                        : 'bg-[#ebf2ee] border-[#064326] shadow-md'
+                        ? 'bg-[#064326] border-[#F5B942] shadow-md'
+                        : 'bg-[#e2f2e9] border-[#064326] shadow-md'
                       : isDark
-                      ? 'bg-[#0e2418] border-[#d4af37]/30 hover:border-[#d4af37]'
-                      : 'bg-[#f8faf9] border-emerald-900/15 hover:border-[#d4af37]'
+                      ? 'bg-[#0c2317] border-[#C49A45]/40 hover:border-[#F5B942]'
+                      : 'bg-white border-[#C49A45]/35 hover:border-[#F5B942]'
                   }`}
                 >
                   {/* Top Row: Animated Red Neon NEW Badge + Complete Single-Line Title (auto-slides if overflow) */}
@@ -1667,20 +2071,20 @@ export const SmartDashboardHome: React.FC<Props> = ({
                       <SlidingBayanTitle text={fullTitle} />
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-[10px] opacity-75 truncate">
-                      <span className="text-[#8c6514] dark:text-[#d4af37] font-semibold truncate">
-                        {bayan.collectionUrdu}
+                    <div className="flex items-center gap-1.5 text-[10px] opacity-80 truncate">
+                      <span className="text-[#065f46] dark:text-[#F5B942] font-semibold truncate">
+                        {pickLocalizedText(lang, bayan.collectionUrdu, bayan.collectionTitle)}
                       </span>
                       {dateLabel && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="tabular-nums shrink-0">{dateLabel}</span>
+                          <span className="tabular-nums shrink-0 font-dm">{dateLabel}</span>
                         </>
                       )}
                       {bayan.length && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-0.5 tabular-nums shrink-0">
+                          <span className="inline-flex items-center gap-0.5 tabular-nums shrink-0 font-dm">
                             <Clock className="w-2.5 h-2.5" />
                             {Math.max(1, Math.floor(parseFloat(bayan.length) / 60))} {t.minuteUnit}
                           </span>
@@ -1690,13 +2094,13 @@ export const SmartDashboardHome: React.FC<Props> = ({
                   </button>
 
                   {/* Bottom Row: Play, Download & Share Buttons BELOW the title (compact single-line) */}
-                  <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-emerald-900/10 dark:border-[#d4af37]/20">
+                  <div className="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-[#C49A45]/20">
                     <button
                       onClick={() => onPlayAudio(bayan)}
                       className={`h-8 px-1.5 rounded-xl flex items-center justify-center gap-1 text-[10px] sm:text-[10.5px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer ${
                         isPlaying
-                          ? 'bg-[#00ff99] text-[#051a0f]'
-                          : 'bg-[#064326] hover:bg-[#095c34] text-white dark:bg-[#d4af37] dark:text-[#051a0f]'
+                          ? 'bg-[#F4A944] text-[#09150f]'
+                          : 'bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] dark:bg-[#F5B942] dark:text-[#09150f]'
                       }`}
                       title={t.playLabel}
                     >
@@ -1705,12 +2109,12 @@ export const SmartDashboardHome: React.FC<Props> = ({
                     </button>
 
                     <button
-                      onClick={() => downloadSingleBayan(bayan, onNotify)}
+                      onClick={() => downloadSingleBayan(bayan, onNotify, undefined, lang)}
                       disabled={isDownloading}
                       className={`h-8 px-1.5 rounded-xl flex items-center justify-center gap-1 text-[10px] sm:text-[10.5px] font-bold whitespace-nowrap transition-all active:scale-95 cursor-pointer disabled:opacity-60 ${
                         isDark
-                          ? 'bg-white/10 hover:bg-emerald-600 text-white'
-                          : 'bg-emerald-900/10 hover:bg-[#064326] text-[#064326] hover:text-white'
+                          ? 'bg-white/10 hover:bg-[#C49A45] hover:text-[#09150f] text-[#f0faf4]'
+                          : 'bg-[#064326]/10 hover:bg-[#064326] text-[#064326] hover:text-white'
                       }`}
                       title={t.downloadLabel}
                     >
@@ -1746,12 +2150,12 @@ export const SmartDashboardHome: React.FC<Props> = ({
                     }
                     className={`w-full h-7 px-2 rounded-xl border flex items-center justify-center gap-1 text-[10px] font-bold cursor-pointer transition-all active:scale-95 ${
                       isDark
-                        ? 'bg-[#081a10] border-[#d4af37]/40 text-[#d4af37] hover:bg-[#d4af37]/15'
-                        : 'bg-[#fdfaf2] border-[#d4af37]/65 text-[#064326] hover:bg-amber-50'
+                        ? 'bg-[#09150f] border-[#C49A45]/45 text-[#F5B942] hover:bg-[#F5B942]/15'
+                        : 'bg-[#f0faf4] border-[#C49A45]/65 text-[#064326] hover:bg-[#F5B942]/15'
                     }`}
                   >
-                    <MessageSquare className="w-3 h-3 text-[#d4af37] shrink-0" />
-                    <span>کمنٹ</span>
+                    <MessageSquare className="w-3 h-3 text-[#F5B942] shrink-0" />
+                    <span>{ex.commentsHeading}</span>
                   </button>
                 </div>
               );
@@ -1760,10 +2164,10 @@ export const SmartDashboardHome: React.FC<Props> = ({
         </section>
         )}
 
-        {/* 4. Dynamic Grid Folders */}
+        {/* 4. Dynamic Grid Folders with Staggered Scroll-Reveal */}
         <section className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <h2 className="text-[14px] sm:text-base font-bold text-[#064326] dark:text-[#d4af37]">
+            <h2 className="text-[15px] sm:text-lg font-extrabold text-[#064326] dark:text-[#F5B942]">
               {t.foldersHeading}
             </h2>
 
@@ -1773,8 +2177,8 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 disabled={isRefreshingBlogger}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-bold transition-all cursor-pointer disabled:opacity-60 ${
                   isDark
-                    ? 'bg-[#0e2217] border-[#d4af37]/40 text-[#d4af37] hover:bg-[#133021]'
-                    : 'bg-white border-[#064326]/25 text-[#064326] hover:bg-emerald-50 shadow-2xs'
+                    ? 'bg-[#0c2317] border-[#C49A45]/55 text-[#F5B942] hover:bg-[#113423]'
+                    : 'bg-[#f0faf4] border-[#C49A45]/50 text-[#064326] hover:bg-white shadow-2xs'
                 }`}
                 title={t.refreshFoldersTitle}
               >
@@ -1784,29 +2188,41 @@ export const SmartDashboardHome: React.FC<Props> = ({
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-2">
-            {coreFolders.map((item) => (
-              <button
-                key={item.id}
-                onClick={item.onClick}
-                className={`khanqah-folder-card group w-full px-4 py-2.5 min-h-[78px] rounded-2xl border flex flex-col items-center justify-center text-center gap-1 cursor-pointer transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${
-                  isDark
-                    ? 'bg-[#0e2217] border-[#d4af37]/35 hover:bg-[#122e1f] hover:border-[#d4af37]/80 text-emerald-50 shadow-sm'
-                    : 'bg-white border-emerald-950/12 hover:bg-[#f9fbfa] hover:border-[#d4af37]/70 text-[#11261b] shadow-xs'
-                }`}
-              >
-                <div className="khanqah-folder-icon shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                  {item.renderIcon()}
-                </div>
-                <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
-                  <span className="text-[13.5px] sm:text-[15px] font-extrabold text-[#064326] dark:text-[#f8f1e3]">
-                    {item.label}
-                  </span>
-                  <span className="text-[10.5px] sm:text-[11.5px] opacity-75 font-medium">
-                    ({item.subLabel})
-                  </span>
-                </div>
-              </button>
+          <div className="grid grid-cols-1 gap-2.5">
+            {coreFolders.map((item, idx) => (
+              <ScrollRevealItem key={item.id} index={idx}>
+                {item.id === 'news-updates' && postersList.length > 0 ? (
+                  <InlineNewsPostersShowcase
+                    posters={postersList}
+                    isDark={isDark}
+                    lang={lang}
+                    activeDownloadIds={activeDownloadIds}
+                    onNotify={onNotify}
+                    onOpenAllNews={onOpenNews}
+                  />
+                ) : (
+                  <button
+                    onClick={item.onClick}
+                    className={`khanqah-folder-card group w-full px-4 py-3 min-h-[82px] rounded-2xl border-2 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B942] ${
+                      isDark
+                        ? 'bg-[#0c2317] border-[#C49A45]/45 hover:bg-[#113423] hover:border-[#F5B942] text-[#f0faf4] shadow-[0_8px_20px_-10px_rgba(0,0,0,0.65)]'
+                        : 'bg-[#f0faf4] border-[#C49A45]/45 hover:bg-white hover:border-[#F5B942] text-[#064326] shadow-xs'
+                    }`}
+                  >
+                    <div className="khanqah-folder-icon shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                      {item.renderIcon()}
+                    </div>
+                    <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                      <span className="text-[14px] sm:text-[15.5px] font-extrabold text-[#064326] dark:text-[#F5B942]">
+                        {item.label}
+                      </span>
+                      <span className="text-[10.5px] sm:text-[11.5px] opacity-80 font-medium text-[#064326] dark:text-[#f0faf4]">
+                        ({item.subLabel})
+                      </span>
+                    </div>
+                  </button>
+                )}
+              </ScrollRevealItem>
             ))}
           </div>
 
@@ -1814,51 +2230,52 @@ export const SmartDashboardHome: React.FC<Props> = ({
           {audioArchiveFolders.length > 0 && (
             <div className="pt-2 space-y-2">
               <div className="flex items-center justify-between gap-2 px-1">
-                <span className="text-[12px] sm:text-[13px] font-bold text-[#064326] dark:text-[#d4af37] flex items-center gap-1.5">
+                <span className="text-[12.5px] sm:text-[13.5px] font-bold text-[#064326] dark:text-[#F5B942] flex items-center gap-1.5">
                   <PcFolderIcon variant="archive" className="w-5 h-5" />
-                  <span>آڈیو لائبریری کے تمام فولڈرز ({audioArchiveFolders.length})</span>
+                  <span>{ex.dashboardAllFoldersTitle} ({audioArchiveFolders.length})</span>
                 </span>
                 <button
                   type="button"
                   onClick={onOpenLibrary}
-                  className="text-[11px] font-bold text-[#064326] dark:text-[#00ff99] hover:underline cursor-pointer"
+                  className="text-[11px] font-bold text-[#064326] dark:text-[#F4A944] hover:underline cursor-pointer"
                 >
-                  سب ایک ساتھ کھولیں ←
+                  {t.viewAllBayanat} {dir === 'ltr' ? '→' : '←'}
                 </button>
               </div>
               <div className="grid grid-cols-1 gap-2">
-                {audioArchiveFolders.map((folder) => (
-                  <button
-                    key={`dash-arch-${folder.id}`}
-                    type="button"
-                    onClick={() =>
-                      onOpenLibraryFolder ? onOpenLibraryFolder(folder.id) : onOpenLibrary()
-                    }
-                    className={`khanqah-folder-card group w-full rounded-2xl border px-4 py-2.5 min-h-[78px] flex flex-col items-center justify-center text-center gap-1 cursor-pointer transition-all active:scale-[0.99] ${
-                      isDark
-                        ? 'bg-[#081c11] border-[#d4af37]/35 hover:border-[#d4af37] hover:bg-[#0d2719] text-emerald-50'
-                        : 'bg-gradient-to-b from-[#fffdf8] to-[#f4f8f5] border-[#064326]/20 hover:border-[#d4af37] text-[#11261b] shadow-2xs'
-                    }`}
-                  >
-                    <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                      <PcFolderIcon variant="archive" className="w-12 h-12 sm:w-14 sm:h-14" />
-                    </div>
-                    <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
-                      <span className="text-[13px] sm:text-sm font-extrabold text-[#064326] dark:text-[#d4af37]">
-                        {folder.urdu}
-                      </span>
-                      <span className="text-[10.5px] sm:text-[11px] opacity-75 tabular-nums font-medium">
-                        ({folder.itemCount > 0 ? `${folder.itemCount} بیانات` : 'آرکائیو فولڈر'})
-                      </span>
-                    </div>
-                  </button>
+                {audioArchiveFolders.map((folder, idx) => (
+                  <ScrollRevealItem key={`dash-arch-${folder.id}`} index={idx}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenLibraryFolder ? onOpenLibraryFolder(folder.id) : onOpenLibrary()
+                      }
+                      className={`khanqah-folder-card group w-full rounded-2xl border-2 px-4 py-2.5 min-h-[78px] flex flex-col items-center justify-center text-center gap-1 cursor-pointer transition-all active:scale-[0.99] ${
+                        isDark
+                          ? 'bg-[#0c2317] border-[#C49A45]/45 hover:border-[#F5B942] hover:bg-[#113423] text-[#f0faf4]'
+                          : 'bg-gradient-to-b from-[#f0faf4] to-[#e2f2e9] border-[#C49A45]/45 hover:border-[#F5B942] text-[#064326] shadow-2xs'
+                      }`}
+                    >
+                      <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                        <PcFolderIcon variant="archive" className="w-12 h-12 sm:w-14 sm:h-14" />
+                      </div>
+                      <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                        <span className="text-[13px] sm:text-sm font-extrabold text-[#064326] dark:text-[#F5B942]">
+                          {pickLocalizedText(lang, folder.urdu, folder.title)}
+                        </span>
+                        <span className="text-[10.5px] sm:text-[11px] opacity-80 tabular-nums font-medium font-dm">
+                          ({folder.itemCount > 0 ? `${folder.itemCount} ${ex.dashboardFolderTracksCount}` : ex.searchFilterFolders})
+                        </span>
+                      </div>
+                    </button>
+                  </ScrollRevealItem>
                 ))}
               </div>
 
               <CommentsBox
                 targetId={makeCommentTargetId('audio_folder', 'all_audio_folders_general')}
                 targetType="audio_folder"
-                targetTitle="آڈیو لائبریری اور تمام فولڈرز"
+                targetTitle={`${t.audioLibraryTitle} (${audioArchiveFolders.length})`}
                 isDark={isDark}
                 lang={lang}
                 onNotify={onNotify}
@@ -1867,79 +2284,85 @@ export const SmartDashboardHome: React.FC<Props> = ({
           )}
         </section>
 
-        {/* 5. Compact Emerald-Green Folder-Style Footer Boxes + Developer Bar */}
+        {/* 5. Compact Deep-Brown & Gold Folder-Style Footer Boxes + Developer Bar */}
         <footer
-          className={`rounded-3xl border-2 border-[#d4af37]/45 p-3.5 sm:p-4 space-y-3.5 ${
+          className={`rounded-3xl border-2 border-[#C49A45]/60 p-3.5 sm:p-4 space-y-3.5 ${
             isDark
-              ? 'bg-[#0b1c13] text-emerald-50'
-              : 'bg-white text-[#11261b] shadow-xs'
+              ? 'bg-[#0c2317] text-[#f0faf4]'
+              : 'bg-[#f0faf4] text-[#064326] shadow-xs'
           }`}
         >
-          {/* Emerald-Green Box Folders (Centered, 1 per row) */}
+          {/* Deep Brown & Gold Box Folders (Centered, 1 per row with scroll reveal) */}
           <div className="grid grid-cols-1 gap-2">
-            <button
-              type="button"
-              onClick={onOpenTerms}
-              className="khanqah-folder-card group w-full rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
-            >
-              <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                <ColorfulTermsIcon className="w-10 h-10" />
-              </div>
-              <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
-                <span className="text-[13px] sm:text-sm font-bold">
-                  {t.footerFolderTerms}
-                </span>
-                <span className="text-[10.5px] text-emerald-100/75 font-medium">
-                  ({t.footerFolderTermsSub})
-                </span>
-              </div>
-            </button>
+            <ScrollRevealItem index={0}>
+              <button
+                type="button"
+                onClick={onOpenTerms}
+                className="khanqah-folder-card group w-full rounded-2xl bg-gradient-to-r from-[#0c2317] via-[#064326] to-[#0c2317] hover:brightness-110 text-[#f0faf4] border border-[#F5B942]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
+              >
+                <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <ColorfulTermsIcon className="w-10 h-10" />
+                </div>
+                <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                  <span className="text-[13px] sm:text-sm font-bold text-[#F5B942]">
+                    {t.footerFolderTerms}
+                  </span>
+                  <span className="text-[10.5px] text-[#f0faf4]/80 font-medium">
+                    ({t.footerFolderTermsSub})
+                  </span>
+                </div>
+              </button>
+            </ScrollRevealItem>
 
-            <button
-              type="button"
-              onClick={onOpenPrivacy}
-              className="khanqah-folder-card group w-full rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
-            >
-              <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                <ColorfulPrivacyIcon className="w-10 h-10" />
-              </div>
-              <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
-                <span className="text-[13px] sm:text-sm font-bold">
-                  {t.footerFolderPrivacy}
-                </span>
-                <span className="text-[10.5px] text-emerald-100/75 font-medium">
-                  ({t.footerFolderPrivacySub})
-                </span>
-              </div>
-            </button>
+            <ScrollRevealItem index={1}>
+              <button
+                type="button"
+                onClick={onOpenPrivacy}
+                className="khanqah-folder-card group w-full rounded-2xl bg-gradient-to-r from-[#0c2317] via-[#064326] to-[#0c2317] hover:brightness-110 text-[#f0faf4] border border-[#F5B942]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
+              >
+                <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <ColorfulPrivacyIcon className="w-10 h-10" />
+                </div>
+                <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                  <span className="text-[13px] sm:text-sm font-bold text-[#F5B942]">
+                    {t.footerFolderPrivacy}
+                  </span>
+                  <span className="text-[10.5px] text-[#f0faf4]/80 font-medium">
+                    ({t.footerFolderPrivacySub})
+                  </span>
+                </div>
+              </button>
+            </ScrollRevealItem>
 
-            <button
-              type="button"
-              onClick={onOpenContact}
-              className="khanqah-folder-card group w-full rounded-2xl bg-[var(--kdf-primary,#064326)] hover:opacity-95 text-white border border-[var(--kdf-accent,#d4af37)]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
-            >
-              <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                <ColorfulContactIcon className="w-10 h-10" />
-              </div>
-              <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
-                <span className="text-[13px] sm:text-sm font-bold">
-                  {t.footerFolderContact}
-                </span>
-                <span className="text-[10.5px] text-emerald-100/75 font-medium">
-                  ({t.footerFolderContactSub})
-                </span>
-              </div>
-            </button>
+            <ScrollRevealItem index={2}>
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="khanqah-folder-card group w-full rounded-2xl bg-gradient-to-r from-[#0c2317] via-[#064326] to-[#0c2317] hover:brightness-110 text-[#f0faf4] border border-[#F5B942]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
+              >
+                <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <ColorfulContactIcon className="w-10 h-10" />
+                </div>
+                <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                  <span className="text-[13px] sm:text-sm font-bold text-[#F5B942]">
+                    {t.footerFolderContact}
+                  </span>
+                  <span className="text-[10.5px] text-[#f0faf4]/80 font-medium">
+                    ({t.footerFolderContactSub})
+                  </span>
+                </div>
+              </button>
+            </ScrollRevealItem>
           </div>
 
           {/* All App Public Comments Hub Button */}
           <button
             type="button"
             onClick={() => setIsAllCommentsOpen(true)}
-            className="w-full py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-[#064326] via-[#095c34] to-[#064326] hover:brightness-110 text-white border-2 border-[#d4af37] shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold cursor-pointer active:scale-[0.99] transition-all"
+            className="w-full py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-[#064326] via-[#095c34] to-[#064326] hover:brightness-110 text-[#f0faf4] border-2 border-[#F5B942] shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold cursor-pointer active:scale-[0.99] transition-all"
           >
-            <MessageSquare className="w-4 h-4 text-[#d4af37] shrink-0" />
-            <span>کمنٹ</span>
+            <MessageSquare className="w-4 h-4 text-[#F5B942] shrink-0" />
+            <span>{ex.commentsHeading}</span>
           </button>
 
           {/* Public Live Install & Archive.org Download Counter (No Play Store needed) */}
@@ -1947,32 +2370,32 @@ export const SmartDashboardHome: React.FC<Props> = ({
             <div
               className={`rounded-2xl border p-3 space-y-2 ${
                 isDark
-                  ? 'bg-[#08150e] border-[#d4af37]/30 text-emerald-50'
-                  : 'bg-[#f6faf7] border-emerald-900/15 text-[#11261b]'
+                  ? 'bg-[#09150f] border-[#C49A45]/40 text-[#f0faf4]'
+                  : 'bg-white border-[#C49A45]/40 text-[#064326]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <Smartphone className="w-3.5 h-3.5 text-[#064326] dark:text-[#00ff99] shrink-0" />
-                  <span className="text-[11.5px] font-bold text-[#064326] dark:text-[#d4af37]">
-                    ایپ ڈاؤنلوڈز اور انسٹال شماریات
+                  <Smartphone className="w-3.5 h-3.5 text-[#F5B942] shrink-0" />
+                  <span className="text-[11.5px] font-bold text-[#064326] dark:text-[#F5B942]">
+                    {pickLocalizedText(lang, 'ایپ ڈاؤنلوڈز اور انسٹال شماریات', 'App Downloads & Install Statistics')}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setIsAdminRegistryOpen(true)}
-                    className="px-2 py-1 rounded-lg border border-[#d4af37]/50 bg-[#064326]/10 dark:bg-[#d4af37]/15 hover:bg-[#d4af37]/25 text-[10px] font-extrabold text-[#064326] dark:text-[#d4af37] inline-flex items-center gap-1 cursor-pointer transition-colors"
-                    title="ایڈمن لسٹ (صارفین و ڈیوائسز)"
+                    className="px-2 py-1 rounded-lg border border-[#C49A45]/60 bg-[#064326]/10 dark:bg-[#F5B942]/15 hover:bg-[#F5B942]/25 text-[10px] font-extrabold text-[#064326] dark:text-[#F5B942] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    title={pickLocalizedText(lang, 'ایڈمن لسٹ (صارفین و ڈیوائسز)', 'Admin List (Users & Devices)')}
                   >
                     <ShieldCheck className="w-3 h-3 shrink-0" />
-                    <span>ایڈمن لسٹ</span>
+                    <span>{pickLocalizedText(lang, 'ایڈمن لسٹ', 'Admin List')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={installStats.refreshStats}
                     className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
-                    title="تازہ کریں"
+                    title={t.refreshBtn}
                   >
                     <RotateCw
                       className={`w-3.5 h-3.5 ${installStats.isLoading ? 'animate-spin' : ''}`}
@@ -1984,24 +2407,28 @@ export const SmartDashboardHome: React.FC<Props> = ({
               <div className="grid grid-cols-2 gap-2 text-center">
                 <div
                   className={`rounded-xl p-2.5 border ${
-                    isDark ? 'bg-[#0e2318] border-[#d4af37]/20' : 'bg-white border-emerald-900/10'
+                    isDark ? 'bg-[#0c2317] border-[#C49A45]/30' : 'bg-[#f0faf4] border-[#C49A45]/30'
                   }`}
                 >
-                  <div className="text-lg sm:text-xl font-extrabold tabular-nums text-[#064326] dark:text-[#00ff99]">
+                  <div className="text-lg sm:text-xl font-extrabold tabular-nums font-dm text-[#064326] dark:text-[#F5B942]">
                     {installStats.totalInstalledDevices}
                   </div>
-                  <div className="text-[11px] font-bold opacity-85 mt-0.5">انسٹال شدہ ڈیوائسز</div>
+                  <div className="text-[11px] font-bold opacity-85 mt-0.5">
+                    {pickLocalizedText(lang, 'انسٹال شدہ ڈیوائسز', 'Installed Devices')}
+                  </div>
                 </div>
 
                 <div
                   className={`rounded-xl p-2.5 border ${
-                    isDark ? 'bg-[#0e2318] border-[#d4af37]/20' : 'bg-white border-emerald-900/10'
+                    isDark ? 'bg-[#0c2317] border-[#C49A45]/30' : 'bg-[#f0faf4] border-[#C49A45]/30'
                   }`}
                 >
-                  <div className="text-lg sm:text-xl font-extrabold tabular-nums text-[#8c6514] dark:text-[#d4af37]">
+                  <div className="text-lg sm:text-xl font-extrabold tabular-nums font-dm text-[#065f46] dark:text-[#F4A944]">
                     {installStats.allTimeDownloads ?? '—'}
                   </div>
-                  <div className="text-[11px] font-bold opacity-85 mt-0.5">ڈاؤنلوڈ شدہ ڈیوائسز</div>
+                  <div className="text-[11px] font-bold opacity-85 mt-0.5">
+                    {ex.dashboardTotalDownloads}
+                  </div>
                 </div>
               </div>
 
@@ -2009,10 +2436,10 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 installStats.last30DaysDownloads !== null) && (
                 <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] opacity-75">
                   {installStats.last7DaysDownloads !== null && (
-                    <span>گزشتہ 7 دن: {installStats.last7DaysDownloads}</span>
+                    <span>{pickLocalizedText(lang, 'گزشتہ 7 دن:', 'Last 7 days:')} {installStats.last7DaysDownloads}</span>
                   )}
                   {installStats.last30DaysDownloads !== null && (
-                    <span>گزشتہ 30 دن: {installStats.last30DaysDownloads}</span>
+                    <span>{pickLocalizedText(lang, 'گزشتہ 30 دن:', 'Last 30 days:')} {installStats.last30DaysDownloads}</span>
                   )}
                 </div>
               )}
@@ -2020,7 +2447,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
           )}
 
           {/* Compact Centered Social Icons + Gift App Share + Developer Bar */}
-          <div className="pt-2.5 border-t border-emerald-900/10 dark:border-white/10 text-center text-xs space-y-2.5">
+          <div className="pt-2.5 border-t border-[#C49A45]/25 text-center text-xs space-y-2.5">
             <div className="flex flex-wrap items-center justify-center gap-2">
               <a
                 href={WHATSAPP_DIRECT_CHAT_URL}
@@ -2055,7 +2482,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => onNotify(t.giftShareToast)}
-                className="py-2 px-3.5 rounded-xl bg-[#064326] hover:bg-[#095c34] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1.5 border border-[#d4af37]/60 shadow-xs transition-all active:scale-95"
+                className="py-2 px-3.5 rounded-xl bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] text-[11px] font-bold inline-flex items-center justify-center gap-1.5 border border-[#F5B942]/70 shadow-xs transition-all active:scale-95"
                 title={t.giftShareAppBtn}
               >
                 <Share2 className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
@@ -2070,8 +2497,8 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 rel="noreferrer"
                 className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
                   isDark
-                    ? 'bg-[#0e291b] border-[#25D366]/50 text-[#00ff99] hover:bg-[#25D366] hover:text-white'
-                    : 'bg-[#ebf2ee] border-[#25D366]/50 text-[#064326] hover:bg-[#25D366] hover:text-white'
+                    ? 'bg-[#0c2317] border-[#25D366]/55 text-[#F5B942] hover:bg-[#25D366] hover:text-white'
+                    : 'bg-white border-[#25D366]/55 text-[#064326] hover:bg-[#25D366] hover:text-white'
                 }`}
               >
                 <MessageCircle className="w-3.5 h-3.5 shrink-0" />
@@ -2080,7 +2507,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
             </div>
 
             <div className="space-y-1">
-              <p className="font-bold text-[#064326] dark:text-[#d4af37]">
+              <p className="font-bold text-[#064326] dark:text-[#F5B942]">
                 {t.copyrightLine}
               </p>
               <a
@@ -2092,7 +2519,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 title="WhatsApp"
               >
                 <span className="opacity-75">Developed by</span>
-                <b className="text-[#064326] dark:text-[#00ff99] underline decoration-[#d4af37]/70 underline-offset-4">
+                <b className="text-[#064326] dark:text-[#F5B942] underline decoration-[#C49A45] underline-offset-4">
                   Abu-HamadGrfx
                 </b>
               </a>
@@ -2111,6 +2538,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
           setIsBannuChartOpen(false);
         }}
         hijriDate={prayerData?.hijriDate}
+        lang={lang}
       />
 
       {/* Smart Location Fallback & Worldwide City Selector */}
@@ -2120,17 +2548,18 @@ export const SmartDashboardHome: React.FC<Props> = ({
         failureReason={locationFailureReason}
         currentCityLabel={
           userLocation.mode === 'auto'
-            ? prayerData?.locationLabel || userLocation.cityName || 'موجودہ لوکیشن'
-            : 'بنوں و مضافات'
+            ? prayerData?.locationLabel || userLocation.cityName || ex.locationAutoGpsBtn
+            : pickLocalizedText(lang, 'بنوں و مضافات', 'Bannu & Surroundings')
         }
         onSelectCoordinates={async (lat, lng, cityName) => {
           const resolvedName = await refreshCoordsPrayerTimes(lat, lng, cityName);
           setLocationFailureReason(null);
-          onNotify(`📍 لوکیشن سیٹ ہو گئی: ${resolvedName}`);
+          onNotify(pickLocalizedText(lang, `📍 لوکیشن سیٹ ہو گئی: ${resolvedName}`, `📍 Location set: ${resolvedName}`));
         }}
         onRetryGps={() => handleDetectGpsLocation(true)}
         onSelectBannuPermanent={handleUseBannuOnHome}
         isDark={isDark}
+        lang={lang}
       />
 
       {commentTarget && (
@@ -2159,6 +2588,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
         onClose={() => setIsAdminRegistryOpen(false)}
         isDark={isDark}
         onNotify={onNotify}
+        lang={lang}
       />
     </div>
   );

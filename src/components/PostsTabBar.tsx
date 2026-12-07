@@ -322,8 +322,8 @@ export const PostsTabBar: React.FC<Props> = ({
           onClick={() => handleManualNudge('left')}
           className={`p-1 rounded-md shrink-0 transition-all active:scale-90 ${
             isDark 
-              ? 'text-amber-300/80 hover:text-white hover:bg-[#382618]' 
-              : 'text-[#8c6d2b] hover:text-[#3d2e21] hover:bg-[#dfd3bc]'
+              ? 'text-amber-300/80 hover:text-white hover:bg-[#03150c]' 
+              : 'text-[#065f46] hover:text-[#113423] hover:bg-[#e2f2e9]'
           }`}
           title="بائیں سلائیڈ کریں (Slide Left)"
           aria-label="بائیں سلائیڈ کریں"
@@ -339,11 +339,11 @@ export const PostsTabBar: React.FC<Props> = ({
             className={`p-1.5 rounded-lg transition-all active:scale-95 ${
               isDark
                 ? isAutoScrollEnabled 
-                  ? 'text-amber-300 hover:text-white hover:bg-[#382618]' 
-                  : 'text-amber-500/50 hover:text-amber-300 hover:bg-[#382618]'
+                  ? 'text-amber-300 hover:text-white hover:bg-[#03150c]' 
+                  : 'text-amber-500/50 hover:text-amber-300 hover:bg-[#03150c]'
                 : isAutoScrollEnabled
-                ? 'text-[#8c6d2b] hover:text-[#3d2e21] hover:bg-[#dfd3bc]'
-                : 'text-[#8c6d2b]/50 hover:text-[#8c6d2b] hover:bg-[#dfd3bc]'
+                ? 'text-[#065f46] hover:text-[#113423] hover:bg-[#e2f2e9]'
+                : 'text-[#065f46]/50 hover:text-[#065f46] hover:bg-[#e2f2e9]'
             }`}
             title={isAutoScrollEnabled ? 'آٹو سلائیڈ روکیں (Pause Auto Slide)' : 'آٹو سلائیڈ چلائیں (Play Auto Slide)'}
             aria-label="آٹو سلائیڈ کا کنٹرول"
@@ -362,8 +362,8 @@ export const PostsTabBar: React.FC<Props> = ({
               disabled={isRefreshing}
               className={`p-1.5 rounded-lg transition-all shrink-0 flex items-center gap-1 text-[11px] font-lalezar ${
                 isDark
-                  ? 'text-amber-300/90 hover:text-white hover:bg-[#382618]'
-                  : 'text-[#8c6d2b] hover:text-[#3d2e21] hover:bg-[#dfd3bc]'
+                  ? 'text-amber-300/90 hover:text-white hover:bg-[#03150c]'
+                  : 'text-[#065f46] hover:text-[#113423] hover:bg-[#e2f2e9]'
               } ${isRefreshing ? 'opacity-70' : 'active:scale-95'}`}
               title="بلاگر سے تمام پوسٹس اور فولڈرز تازہ کریں (Refresh Blogger Posts)"
               aria-label="بلاگر سے تازہ کریں"

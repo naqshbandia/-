@@ -22,12 +22,12 @@ export interface IslamicThemePalette {
 export const ISLAMIC_THEMES: IslamicThemePalette[] = [
   {
     id: 'emerald-sanctuary',
-    nameUrdu: 'سبزِ مدینہ (اصل تھیم)',
+    nameUrdu: 'سبزِ مدینہ (اصل اسلامی تھیم)',
     nameEnglish: 'Emerald Sanctuary',
     descriptionUrdu: 'مسجدِ نبویﷺ کا روایتی سبز و طلائی امتزاج',
     lightBg: '#f4f7f6',
     lightSurface: '#e8f1ec',
-    lightText: '#11261b',
+    lightText: '#064326',
     darkBg: '#09150f',
     darkSurface: '#0c2317',
     primary: '#064326',
@@ -36,6 +36,23 @@ export const ISLAMIC_THEMES: IslamicThemePalette[] = [
     led: '#00ff99',
     panelBg: '#03150c',
     patternStrokeHex: 'd4af37',
+  },
+  {
+    id: 'royal-charcoal-gold',
+    nameUrdu: 'شاہی چارکول و گولڈ',
+    nameEnglish: 'Royal Charcoal & Gold',
+    descriptionUrdu: 'گہرا چارکول (#252525)، گہرا براؤن (#453022) اور شاہی سنہری (#F5B942) امتزاج',
+    lightBg: '#FFF8EC',
+    lightSurface: '#F6E8CF',
+    lightText: '#453022',
+    darkBg: '#252525',
+    darkSurface: '#2F2620',
+    primary: '#453022',
+    primaryHover: '#5A3E2C',
+    accent: '#F5B942',
+    led: '#F4A944',
+    panelBg: '#1D1815',
+    patternStrokeHex: 'F5B942',
   },
   {
     id: 'nabawi-olive',
@@ -192,8 +209,8 @@ export const ISLAMIC_THEMES: IslamicThemePalette[] = [
   },
 ];
 
-export const THEME_REMOTE_CACHE_KEY = 'khanqah_remote_theme_cache_v1';
-export const THEME_LOCAL_OVERRIDE_KEY = 'khanqah_local_theme_override_v1';
+export const THEME_REMOTE_CACHE_KEY = 'khanqah_remote_theme_cache_v2';
+export const THEME_LOCAL_OVERRIDE_KEY = 'khanqah_local_theme_override_v2';
 
 export function getThemePaletteById(themeId?: string | null): IslamicThemePalette {
   return ISLAMIC_THEMES.find((t) => t.id === themeId) || ISLAMIC_THEMES[0];

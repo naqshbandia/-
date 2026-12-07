@@ -35,7 +35,13 @@ if (import.meta.env.PROD && !isNativeAndroidApk) {
   if (isNativeAndroidApk && typeof window !== 'undefined' && 'caches' in window) {
     window.caches
       .keys()
-      .then((keys) => Promise.all(keys.map((k) => window.caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => !k.startsWith('kdf-offline-media'))
+            .map((k) => window.caches.delete(k))
+        )
+      )
       .catch(() => {});
   }
 }
