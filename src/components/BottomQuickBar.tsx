@@ -56,7 +56,7 @@ function getCompactDockLabels(lang: AppLanguage): DockLabels {
       };
     case 'ur':
       return {
-        donations: 'عطیات و صدقہ',
+        donations: 'عطیات',
         autoSilent: 'آٹو سائلنٹ',
         safeMobile: 'سیف موبائل',
         offline: 'آف لائن موڈ',

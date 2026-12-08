@@ -137,7 +137,7 @@ export const Header: React.FC<Props> = ({
           className="flex items-center justify-center text-center px-1 sm:px-1.5 flex-1 gap-1.5 sm:gap-2 min-w-0 cursor-pointer"
           title={t.headerHomeTitle}
         >
-          <span className="relative p-[2px] rounded-xl overflow-hidden shadow-[0_0_12px_rgba(56,189,248,0.45)] shrink-0">
+          <span className="relative p-[2.5px] rounded-xl overflow-hidden shadow-[0_0_16px_rgba(0,212,255,0.75)] shrink-0">
             <span aria-hidden="true" className="kdf-header-emblem-spinner" />
             <img
               src={`${import.meta.env.BASE_URL}kdf-logo-v4.webp?v=6`}

@@ -922,33 +922,20 @@ export const IntroSheikhModal: React.FC<{ isOpen: boolean; onClose: () => void; 
   return (
     <BaseModal isOpen={isOpen} onClose={onClose} title={t.modalSheikhTitle} isDark={isDark} lang={lang}>
       <div className="space-y-4 font-lalezar text-base leading-relaxed">
-        {/* Royal Luxury Gallery Frame housing the intact crystal-glass calligraphy PNG */}
-        <div className="relative rounded-2xl p-[3px] bg-gradient-to-br from-[#F5B942] via-[#f0faf4] to-[#C49A45] shadow-[0_14px_32px_-10px_rgba(0,0,0,0.55)]">
-          <div className="relative rounded-[13px] overflow-hidden bg-gradient-to-b from-[#09150f] via-[#0c2317] to-[#03150c] p-3 sm:p-4">
-            {/* Ambient radial gold glow & top hairline highlight */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(245,185,66,0.22),transparent_72%)]" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f0faf4]/75 to-transparent" />
-
-            {/* Ornamental Gold Corner Brackets */}
-            <span className="pointer-events-none absolute top-2 right-2 w-3.5 h-3.5 border-t-2 border-r-2 border-[#F5B942]/85 rounded-tr-sm" />
-            <span className="pointer-events-none absolute top-2 left-2 w-3.5 h-3.5 border-t-2 border-l-2 border-[#F5B942]/85 rounded-tl-sm" />
-            <span className="pointer-events-none absolute bottom-2 right-2 w-3.5 h-3.5 border-b-2 border-r-2 border-[#F5B942]/85 rounded-br-sm" />
-            <span className="pointer-events-none absolute bottom-2 left-2 w-3.5 h-3.5 border-b-2 border-l-2 border-[#F5B942]/85 rounded-bl-sm" />
-
+        {/* Sheikh Calligraphy Logo with Tight Animated Multi-Color Glowing Border */}
+        <div className="kdf-sheikh-ambient-aura relative rounded-2xl p-[3px] overflow-hidden">
+          <span aria-hidden="true" className="kdf-sheikh-glow-spinner" />
+          <div className="relative z-[1] rounded-[13px] overflow-hidden bg-transparent">
             {!bannerError ? (
-              <div className="relative rounded-xl p-[2px] bg-gradient-to-r from-[#C49A45] via-[#F5B942] to-[#C49A45] shadow-lg">
-                <div className="rounded-[10px] overflow-hidden bg-gradient-to-b from-[#f8fbf9] to-[#edf4f0] p-1.5 sm:p-2">
-                  <img
-                    src={SHEIKH_GLASS_BANNER_URL}
-                    alt={t.sheikhFullTitle}
-                    decoding="async"
-                    onError={() => setBannerError(true)}
-                    className="w-full max-h-40 sm:max-h-44 object-contain mx-auto block"
-                  />
-                </div>
-              </div>
+              <img
+                src={SHEIKH_GLASS_BANNER_URL}
+                alt={t.sheikhFullTitle}
+                decoding="async"
+                onError={() => setBannerError(true)}
+                className="w-full h-auto block"
+              />
             ) : (
-              <div className="py-4 px-3 text-center text-[#f7e7a9] font-bold text-lg">
+              <div className="py-4 px-3 text-center text-[#064326] dark:text-[#f7e7a9] font-bold text-lg bg-white/85 dark:bg-[#09150f]/85">
                 {t.sheikhFullTitle}
               </div>
             )}

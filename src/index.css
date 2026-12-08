@@ -601,7 +601,7 @@ html.dark .khanqah-folder-card:focus-visible {
 }
 
 /* ==========================================================================
-   Animated 4-Sided Sky-Blue & Islamic Multi-Color Rotating Border Glow
+   Animated 4-Sided Sky-Blue & Multi-Color Islamic Rotating Border Glow
    for Top Sheikh Calligraphy Logo & Header Emblem
    ========================================================================== */
 @keyframes kdf-islamic-border-spin {
@@ -615,45 +615,49 @@ html.dark .khanqah-folder-card:focus-visible {
 
 @keyframes kdf-islamic-ambient-pulse {
   0%, 100% {
-    opacity: 0.72;
     box-shadow:
-      0 0 18px rgba(56, 189, 248, 0.52),
-      0 0 34px rgba(16, 185, 129, 0.42),
-      0 0 46px rgba(245, 185, 66, 0.32);
+      0 0 14px rgba(0, 212, 255, 0.72),
+      0 0 28px rgba(0, 230, 118, 0.58),
+      0 0 42px rgba(255, 215, 0, 0.45);
   }
-  50% {
-    opacity: 0.98;
+  33% {
     box-shadow:
-      0 0 24px rgba(45, 212, 191, 0.62),
-      0 0 42px rgba(56, 189, 248, 0.56),
-      0 0 56px rgba(245, 185, 66, 0.45);
+      0 0 18px rgba(0, 230, 118, 0.78),
+      0 0 34px rgba(255, 215, 0, 0.65),
+      0 0 48px rgba(59, 130, 246, 0.52);
+  }
+  66% {
+    box-shadow:
+      0 0 18px rgba(255, 159, 28, 0.72),
+      0 0 34px rgba(0, 212, 255, 0.72),
+      0 0 48px rgba(16, 185, 129, 0.58);
   }
 }
 
 .kdf-sheikh-ambient-aura {
-  animation: kdf-islamic-ambient-pulse 4s ease-in-out infinite;
+  animation: kdf-islamic-ambient-pulse 2.4s ease-in-out infinite;
 }
 
 .kdf-sheikh-glow-spinner {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 220%;
+  width: 240%;
   aspect-ratio: 1 / 1;
   background: conic-gradient(
     from 0deg,
-    #38bdf8 0deg,
-    #0ea5e9 40deg,
-    #2dd4bf 82deg,
-    #10b981 125deg,
-    #F5B942 170deg,
-    #fde047 205deg,
-    #7dd3fc 248deg,
-    #059669 295deg,
-    #c49a45 330deg,
-    #38bdf8 360deg
+    #00d4ff 0deg,
+    #3b82f6 38deg,
+    #00e676 80deg,
+    #ffd700 125deg,
+    #ff9f1c 168deg,
+    #f43f5e 205deg,
+    #2dd4bf 245deg,
+    #10b981 288deg,
+    #7dd3fc 328deg,
+    #00d4ff 360deg
   );
-  animation: kdf-islamic-border-spin 5.5s linear infinite;
+  animation: kdf-islamic-border-spin 2.6s linear infinite;
   will-change: transform;
   pointer-events: none;
 }
@@ -662,20 +666,19 @@ html.dark .khanqah-folder-card:focus-visible {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 220%;
+  width: 240%;
   aspect-ratio: 1 / 1;
   background: conic-gradient(
     from 180deg,
-    #7dd3fc 0deg,
-    #10b981 55deg,
-    #F5B942 110deg,
-    #38bdf8 175deg,
-    #2dd4bf 235deg,
-    #fde047 295deg,
-    #059669 335deg,
-    #7dd3fc 360deg
+    #00d4ff 0deg,
+    #00e676 60deg,
+    #ffd700 120deg,
+    #f43f5e 180deg,
+    #3b82f6 240deg,
+    #2dd4bf 300deg,
+    #00d4ff 360deg
   );
-  animation: kdf-islamic-border-spin 7.5s linear infinite reverse;
+  animation: kdf-islamic-border-spin 3.2s linear infinite reverse;
   will-change: transform;
   pointer-events: none;
 }
@@ -684,17 +687,18 @@ html.dark .khanqah-folder-card:focus-visible {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 200%;
+  width: 220%;
   aspect-ratio: 1 / 1;
   background: conic-gradient(
     from 0deg,
-    #38bdf8 0deg,
-    #10b981 90deg,
-    #F5B942 180deg,
-    #2dd4bf 270deg,
-    #38bdf8 360deg
+    #00d4ff 0deg,
+    #00e676 75deg,
+    #ffd700 150deg,
+    #ff9f1c 220deg,
+    #2dd4bf 290deg,
+    #00d4ff 360deg
   );
-  animation: kdf-islamic-border-spin 4.5s linear infinite;
+  animation: kdf-islamic-border-spin 2.2s linear infinite;
   will-change: transform;
   pointer-events: none;
 }

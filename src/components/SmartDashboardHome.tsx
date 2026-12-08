@@ -16,7 +16,6 @@ import {
   Facebook,
   Smartphone,
   RotateCw,
-  Megaphone,
   Eye,
   MapPin,
   LocateFixed,
@@ -110,8 +109,6 @@ import {
   ADMIN_REDIRECT_PENDING_KEY,
   loadCachedKhanqahSchedule,
   fetchKhanqahScheduleFromGitHubHtml,
-  loadCachedTickerMessage,
-  fetchKhanqahTickerMessage,
 } from '../utils/khanqahScheduleService';
 import {
   AppLanguage,
@@ -222,15 +219,21 @@ const LiveClockCrystalBox: React.FC<{
   });
 
   return (
-    <div className="relative max-w-md mx-auto w-full mt-1 mb-2 -translate-y-1.5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#03150c] via-[#064326] to-[#03150c] border-2 border-[#F5B942] ring-1 ring-[#F4A944]/45 ring-inset px-4 py-3.5 sm:px-6 sm:py-4 text-center shadow-[0_0_22px_rgba(245,185,66,0.22),0_16px_28px_-8px_rgba(0,0,0,0.75)]">
-      {/* Subtle top warm gold sheen */}
+    <div
+      className="relative max-w-md mx-auto w-full mt-1 mb-2 -translate-y-1.5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#071529] via-[#0e2a4d] to-[#081930] border-2 border-[#F5B942] ring-1 ring-[#38bdf8]/40 ring-inset px-4 py-3.5 sm:px-6 sm:py-4 text-center shadow-[0_0_24px_rgba(56,189,248,0.28),0_16px_28px_-8px_rgba(0,0,0,0.75)]"
+      style={{
+        backgroundImage:
+          'radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.24), transparent 62%), radial-gradient(circle at 85% 100%, rgba(245, 185, 66, 0.16), transparent 55%), linear-gradient(135deg, #071529 0%, #0e2a4d 52%, #081930 100%)',
+      }}
+    >
+      {/* Subtle celestial sky-blue & royal gold top shimmer */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#F5B942]/18 via-[#F5B942]/5 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#38bdf8]/16 via-[#F5B942]/8 to-transparent"
       />
       <div className="relative z-10">
         <div
-          className="text-3xl sm:text-4xl font-extrabold text-[#FFFFFF] tracking-wider tabular-nums font-dm leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
+          className="text-3xl sm:text-4xl font-extrabold text-[#FFFFFF] tracking-wider tabular-nums font-dm leading-tight drop-shadow-[0_2px_10px_rgba(56,189,248,0.45)]"
           dir="ltr"
         >
           {formattedClock}
@@ -238,7 +241,7 @@ const LiveClockCrystalBox: React.FC<{
         <div className="text-sm sm:text-base font-bold text-[#F5B942] font-arabic mt-1 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]">
           {hijriDate || hijriLoading}
         </div>
-        <div className="text-[11.5px] sm:text-xs font-semibold text-[#f0faf4] mt-0.5 tabular-nums drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
+        <div className="text-[11.5px] sm:text-xs font-semibold text-[#e0f2fe] mt-0.5 tabular-nums drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
           {now.toLocaleDateString(getDateLocale(lang), {
             weekday: 'long',
             year: 'numeric',
@@ -250,10 +253,10 @@ const LiveClockCrystalBox: React.FC<{
           <button
             type="button"
             onClick={onLocationClick}
-            className="inline-flex items-center justify-center gap-1 px-2.5 py-0.5 rounded-full bg-black/30 hover:bg-black/45 border border-[#C49A45]/75 text-[11px] font-bold text-[#f0faf4] drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] cursor-pointer transition-colors"
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-0.5 rounded-full bg-[#061120]/70 hover:bg-[#061120]/90 border border-[#38bdf8]/60 text-[11px] font-bold text-[#e0f2fe] drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] cursor-pointer transition-colors"
             title={getAppExtraStrings(lang).dashboardLocationChange}
           >
-            <MapPin className="w-3 h-3 text-[#F5B942] shrink-0" />
+            <MapPin className="w-3 h-3 text-[#38bdf8] shrink-0" />
             <span className="truncate max-w-[210px]">
               {locationLabel || pickLocalizedText(lang, 'بنوں و مضافات', 'Bannu & Surroundings')}
             </span>
@@ -647,7 +650,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
   const dir = getDir(lang);
   const [minuteNowMs, setMinuteNowMs] = useState<number>(() => Date.now());
   const [glassBannerError, setGlassBannerError] = useState(false);
-  const [tickerMessage, setTickerMessage] = useState<string>(() => loadCachedTickerMessage());
 
   // Active Prayer Section Tab: Farz | Nawafil
   const [prayerTab, setPrayerTab] = useState<'farz' | 'nawafil'>('farz');
@@ -880,22 +882,9 @@ export const SmartDashboardHome: React.FC<Props> = ({
     }
   };
 
-  // Fetch Official Khanqah Darul Falah Jama'at times & Ticker Message from GitHub HTML on mount and focus
+  // Fetch Official Khanqah Darul Falah Jama'at times from GitHub HTML on mount
   useEffect(() => {
     syncKhanqahScheduleFromHtml(false);
-    fetchKhanqahTickerMessage().then((msg) => {
-      if (msg) setTickerMessage(msg);
-    });
-
-    const handleVisible = () => {
-      if (document.visibilityState === 'visible') {
-        fetchKhanqahTickerMessage().then((msg) => {
-          if (msg) setTickerMessage(msg);
-        });
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisible);
-    return () => document.removeEventListener('visibilitychange', handleVisible);
   }, []);
 
   // Refresh prayer highlights & 7-day NEW window only once per minute (avoids re-rendering full dashboard every second)
@@ -1093,11 +1082,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
     return entries.slice(0, 12);
   }, [bayanatList, booksList, postersList, currentMinuteBucket]);
 
-  const tickerDurationSeconds = useMemo(
-    () => Math.max(20, Math.min(60, Math.round(tickerMessage.length * 0.28))),
-    [tickerMessage]
-  );
-
   const handleSaveNotify = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = notifyEmailInput.trim();
@@ -1181,49 +1165,30 @@ export const SmartDashboardHome: React.FC<Props> = ({
       dir={dir}
     >
       <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 pb-28 space-y-3">
-        {/* 1. Top Sheikh Title Calligraphy Banner (Animated Sky-Blue & Islamic Colors 4-Sided Rotating Glow Border) */}
-        <section className="kdf-sheikh-ambient-aura relative rounded-3xl p-[3px] overflow-hidden shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]">
-          <span aria-hidden="true" className="kdf-sheikh-glow-spinner" />
-          <div
-            className={`relative z-[1] rounded-[21px] overflow-hidden p-2.5 sm:p-3.5 transition-colors ${
-              isDark
-                ? 'bg-gradient-to-b from-[#09150f] via-[#03150c] to-[#03150c]'
-                : 'bg-gradient-to-b from-[#064326] via-[#03150c] to-[#09150f]'
-            }`}
-          >
-            {/* Subtle radial sky-blue & gold glow & top hairline highlight */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.16),rgba(245,185,66,0.14)_45%,transparent_75%)]" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7dd3fc]/85 to-transparent" />
-
-            {/* Ornamental Gold & Sky-Blue Corner Brackets */}
-            <span className="pointer-events-none absolute top-2 right-2.5 w-3.5 h-3.5 border-t-2 border-r-2 border-[#7dd3fc]/90 rounded-tr-sm" />
-            <span className="pointer-events-none absolute top-2 left-2.5 w-3.5 h-3.5 border-t-2 border-l-2 border-[#7dd3fc]/90 rounded-tl-sm" />
-            <span className="pointer-events-none absolute bottom-2 right-2.5 w-3.5 h-3.5 border-b-2 border-r-2 border-[#F5B942]/90 rounded-br-sm" />
-            <span className="pointer-events-none absolute bottom-2 left-2.5 w-3.5 h-3.5 border-b-2 border-l-2 border-[#F5B942]/90 rounded-bl-sm" />
-
-            {!glassBannerError ? (
-              <div className="relative mx-auto max-w-2xl rounded-2xl p-[2.5px] overflow-hidden shadow-[0_0_20px_rgba(56,189,248,0.32)]">
-                <span aria-hidden="true" className="kdf-sheikh-inner-spinner" />
-                <div className="relative z-[1] rounded-[13.5px] overflow-hidden bg-gradient-to-b from-[#f0faf4] to-[#e2f2e9] px-2.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-center">
-                  <img
-                    src={SHEIKH_GLASS_BANNER_URL}
-                    alt={t.sheikhFullTitle}
-                    decoding="async"
-                    onError={() => setGlassBannerError(true)}
-                    className="max-h-36 sm:max-h-44 md:max-h-48 w-full object-contain mx-auto drop-shadow-xs"
-                  />
+        {/* 1. Top Sheikh Title Calligraphy Logo (Zero Green Backdrop — Tight Multi-Color Animated Rotating Glow Border) */}
+        <section className="flex justify-center">
+          <div className="kdf-sheikh-ambient-aura relative w-full max-w-xl rounded-2xl p-[3.5px] overflow-hidden">
+            <span aria-hidden="true" className="kdf-sheikh-glow-spinner" />
+            <div className="relative z-[1] rounded-[13px] overflow-hidden bg-transparent">
+              {!glassBannerError ? (
+                <img
+                  src={SHEIKH_GLASS_BANNER_URL}
+                  alt={t.sheikhFullTitle}
+                  decoding="async"
+                  onError={() => setGlassBannerError(true)}
+                  className="w-full h-auto block"
+                />
+              ) : (
+                <div className="py-5 px-4 text-center text-[#064326] dark:text-[#f0faf4] bg-white/85 dark:bg-[#09150f]/85">
+                  <p className="text-lg sm:text-xl font-bold text-[#064326] dark:text-[#F5B942]">
+                    {t.appName} ({t.appSubtitle})
+                  </p>
+                  <p className="text-xs sm:text-sm mt-1">
+                    {t.sheikhFullTitle}
+                  </p>
                 </div>
-              </div>
-            ) : (
-              <div className="py-5 px-4 text-center text-white">
-                <p className="text-lg sm:text-xl font-bold text-[#F5B942]">
-                  {t.appName} ({t.appSubtitle})
-                </p>
-                <p className="text-xs sm:text-sm text-[#f0faf4] mt-1">
-                  {t.sheikhFullTitle}
-                </p>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </section>
 
@@ -1279,30 +1244,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
           </button>
         </section>
 
-        {/* 2. Single-Line Urdu Scrolling Ticker Bar (Synced from GitHub khanqah-message.html) */}
-        <section
-          aria-label={t.tickerBadge}
-          className={`rounded-2xl border-2 border-[#C49A45]/85 shadow-sm overflow-hidden flex items-center transition-colors ${
-            isDark ? 'bg-[#0c2317] text-[#f0faf4]' : 'bg-[#f0faf4] text-[#064326]'
-          }`}
-        >
-          <div className="bg-[#064326] text-[#F5B942] px-3 py-2.5 flex items-center gap-1.5 text-xs font-bold shrink-0 border-e border-[#C49A45]/50">
-            <Megaphone className="w-3.5 h-3.5 text-[#F4A944] shrink-0" />
-            <span>{t.tickerBadge}</span>
-          </div>
-
-          <div className="urdu-ticker-viewport flex-1 min-w-0 py-2 px-1">
-            <span
-              dir="rtl"
-              style={{ animationDuration: `${tickerDurationSeconds}s` }}
-              className="urdu-ticker-track text-xs sm:text-sm font-bold text-[#064326] dark:text-[#F5B942]"
-            >
-              {tickerMessage}
-            </span>
-          </div>
-        </section>
-
-        {/* 2B. Compact Single-Line Sign-In / Registration Strip (Name + Mobile + Device ID) */}
+        {/* 2. Compact Single-Line Sign-In / Registration Strip (Name + Mobile + Device ID) */}
         <CompactSignInBar isDark={isDark} onNotify={onNotify} lang={lang} />
 
         {/* 3. Standalone Smart Clock & Prayer Timings Display Box */}
@@ -2230,68 +2172,67 @@ export const SmartDashboardHome: React.FC<Props> = ({
               : 'bg-[#f0faf4] text-[#064326] shadow-xs'
           }`}
         >
-          {/* Deep Brown & Gold Box Folders (Centered, 1 per row with scroll reveal) */}
-          <div className="grid grid-cols-1 gap-2">
-            <ScrollRevealItem index={0}>
+          {/* Terms, Privacy Policy & Contact Us in One Sleek Horizontal Row (Side Icon + Label) */}
+          <ScrollRevealItem index={0}>
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
               <button
                 type="button"
                 onClick={onOpenTerms}
-                className="khanqah-folder-card group w-full rounded-2xl bg-gradient-to-r from-[#0c2317] via-[#064326] to-[#0c2317] hover:brightness-110 text-[#f0faf4] border border-[#F5B942]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
+                title={t.footerFolderTerms}
+                className="khanqah-folder-card group w-full rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#0c2317] via-[#064326] to-[#0c2317] hover:brightness-110 text-[#f0faf4] border border-[#F5B942]/70 px-1.5 sm:px-3 py-2 min-h-[50px] flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm cursor-pointer transition-all active:scale-[0.98]"
               >
-                <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                  <ColorfulTermsIcon className="w-10 h-10" />
-                </div>
-                <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
-                  <span className="text-[13px] sm:text-sm font-bold text-[#F5B942]">
+                <span className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <ColorfulTermsIcon className="w-5 h-5 sm:w-7 sm:h-7" />
+                </span>
+                <span className="min-w-0 text-start leading-tight">
+                  <span className="block text-[10px] sm:text-xs font-extrabold text-[#F5B942] truncate">
                     {t.footerFolderTerms}
                   </span>
-                  <span className="text-[10.5px] text-[#f0faf4]/80 font-medium">
-                    ({t.footerFolderTermsSub})
+                  <span className="hidden sm:block text-[9.5px] text-[#f0faf4]/75 font-medium truncate mt-0.5">
+                    {t.footerFolderTermsSub}
                   </span>
-                </div>
+                </span>
               </button>
-            </ScrollRevealItem>
 
-            <ScrollRevealItem index={1}>
               <button
                 type="button"
                 onClick={onOpenPrivacy}
-                className="khanqah-folder-card group w-full rounded-2xl bg-gradient-to-r from-[#0c2317] via-[#064326] to-[#0c2317] hover:brightness-110 text-[#f0faf4] border border-[#F5B942]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
+                title={t.footerFolderPrivacy}
+                className="khanqah-folder-card group w-full rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#0c2317] via-[#064326] to-[#0c2317] hover:brightness-110 text-[#f0faf4] border border-[#F5B942]/70 px-1.5 sm:px-3 py-2 min-h-[50px] flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm cursor-pointer transition-all active:scale-[0.98]"
               >
-                <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                  <ColorfulPrivacyIcon className="w-10 h-10" />
-                </div>
-                <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
-                  <span className="text-[13px] sm:text-sm font-bold text-[#F5B942]">
+                <span className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <ColorfulPrivacyIcon className="w-5 h-5 sm:w-7 sm:h-7" />
+                </span>
+                <span className="min-w-0 text-start leading-tight">
+                  <span className="block text-[10px] sm:text-xs font-extrabold text-[#F5B942] truncate">
                     {t.footerFolderPrivacy}
                   </span>
-                  <span className="text-[10.5px] text-[#f0faf4]/80 font-medium">
-                    ({t.footerFolderPrivacySub})
+                  <span className="hidden sm:block text-[9.5px] text-[#f0faf4]/75 font-medium truncate mt-0.5">
+                    {t.footerFolderPrivacySub}
                   </span>
-                </div>
+                </span>
               </button>
-            </ScrollRevealItem>
 
-            <ScrollRevealItem index={2}>
               <button
                 type="button"
                 onClick={onOpenContact}
-                className="khanqah-folder-card group w-full rounded-2xl bg-gradient-to-r from-[#0c2317] via-[#064326] to-[#0c2317] hover:brightness-110 text-[#f0faf4] border border-[#F5B942]/70 px-4 py-2.5 min-h-[70px] flex flex-col items-center justify-center text-center gap-1 shadow-sm cursor-pointer transition-all active:scale-[0.99]"
+                title={t.footerFolderContact}
+                className="khanqah-folder-card group w-full rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#0c2317] via-[#064326] to-[#0c2317] hover:brightness-110 text-[#f0faf4] border border-[#F5B942]/70 px-1.5 sm:px-3 py-2 min-h-[50px] flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm cursor-pointer transition-all active:scale-[0.98]"
               >
-                <div className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                  <ColorfulContactIcon className="w-10 h-10" />
-                </div>
-                <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
-                  <span className="text-[13px] sm:text-sm font-bold text-[#F5B942]">
+                <span className="khanqah-folder-icon flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <ColorfulContactIcon className="w-5 h-5 sm:w-7 sm:h-7" />
+                </span>
+                <span className="min-w-0 text-start leading-tight">
+                  <span className="block text-[10px] sm:text-xs font-extrabold text-[#F5B942] truncate">
                     {t.footerFolderContact}
                   </span>
-                  <span className="text-[10.5px] text-[#f0faf4]/80 font-medium">
-                    ({t.footerFolderContactSub})
+                  <span className="hidden sm:block text-[9.5px] text-[#f0faf4]/75 font-medium truncate mt-0.5">
+                    {t.footerFolderContactSub}
                   </span>
-                </div>
+                </span>
               </button>
-            </ScrollRevealItem>
-          </div>
+            </div>
+          </ScrollRevealItem>
 
           {/* All App Public Comments Hub Button */}
           <button
