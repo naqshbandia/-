@@ -1181,28 +1181,30 @@ export const SmartDashboardHome: React.FC<Props> = ({
       dir={dir}
     >
       <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 pb-28 space-y-3">
-        {/* 1. Top Sheikh Title Calligraphy Banner (Royal Charcoal & Gold Stepped Bezel around intact Glass Banner) */}
-        <section className="relative rounded-3xl p-[3px] bg-gradient-to-br from-[#C49A45] via-[#F5B942] to-[#065f46] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]">
+        {/* 1. Top Sheikh Title Calligraphy Banner (Animated Sky-Blue & Islamic Colors 4-Sided Rotating Glow Border) */}
+        <section className="kdf-sheikh-ambient-aura relative rounded-3xl p-[3px] overflow-hidden shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]">
+          <span aria-hidden="true" className="kdf-sheikh-glow-spinner" />
           <div
-            className={`relative rounded-[21px] overflow-hidden p-2.5 sm:p-3.5 transition-colors ${
+            className={`relative z-[1] rounded-[21px] overflow-hidden p-2.5 sm:p-3.5 transition-colors ${
               isDark
                 ? 'bg-gradient-to-b from-[#09150f] via-[#03150c] to-[#03150c]'
                 : 'bg-gradient-to-b from-[#064326] via-[#03150c] to-[#09150f]'
             }`}
           >
-            {/* Subtle radial gold glow & top hairline highlight */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(245,185,66,0.22),transparent_72%)]" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F5B942]/80 to-transparent" />
+            {/* Subtle radial sky-blue & gold glow & top hairline highlight */}
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.16),rgba(245,185,66,0.14)_45%,transparent_75%)]" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7dd3fc]/85 to-transparent" />
 
-            {/* Ornamental Gold Corner Brackets */}
-            <span className="pointer-events-none absolute top-2 right-2.5 w-3.5 h-3.5 border-t-2 border-r-2 border-[#F5B942]/85 rounded-tr-sm" />
-            <span className="pointer-events-none absolute top-2 left-2.5 w-3.5 h-3.5 border-t-2 border-l-2 border-[#F5B942]/85 rounded-tl-sm" />
-            <span className="pointer-events-none absolute bottom-2 right-2.5 w-3.5 h-3.5 border-b-2 border-r-2 border-[#F5B942]/85 rounded-br-sm" />
-            <span className="pointer-events-none absolute bottom-2 left-2.5 w-3.5 h-3.5 border-b-2 border-l-2 border-[#F5B942]/85 rounded-bl-sm" />
+            {/* Ornamental Gold & Sky-Blue Corner Brackets */}
+            <span className="pointer-events-none absolute top-2 right-2.5 w-3.5 h-3.5 border-t-2 border-r-2 border-[#7dd3fc]/90 rounded-tr-sm" />
+            <span className="pointer-events-none absolute top-2 left-2.5 w-3.5 h-3.5 border-t-2 border-l-2 border-[#7dd3fc]/90 rounded-tl-sm" />
+            <span className="pointer-events-none absolute bottom-2 right-2.5 w-3.5 h-3.5 border-b-2 border-r-2 border-[#F5B942]/90 rounded-br-sm" />
+            <span className="pointer-events-none absolute bottom-2 left-2.5 w-3.5 h-3.5 border-b-2 border-l-2 border-[#F5B942]/90 rounded-bl-sm" />
 
             {!glassBannerError ? (
-              <div className="relative mx-auto max-w-2xl rounded-2xl p-[2px] bg-gradient-to-r from-[#C49A45] via-[#F5B942] to-[#C49A45] shadow-lg">
-                <div className="rounded-[14px] overflow-hidden bg-gradient-to-b from-[#f0faf4] to-[#e2f2e9] px-2.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-center">
+              <div className="relative mx-auto max-w-2xl rounded-2xl p-[2.5px] overflow-hidden shadow-[0_0_20px_rgba(56,189,248,0.32)]">
+                <span aria-hidden="true" className="kdf-sheikh-inner-spinner" />
+                <div className="relative z-[1] rounded-[13.5px] overflow-hidden bg-gradient-to-b from-[#f0faf4] to-[#e2f2e9] px-2.5 py-2 sm:px-4 sm:py-2.5 flex items-center justify-center">
                   <img
                     src={SHEIKH_GLASS_BANNER_URL}
                     alt={t.sheikhFullTitle}

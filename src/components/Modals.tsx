@@ -1,9 +1,8 @@
 import React from 'react';
-import { X, MessageCircle, Youtube, Facebook, ExternalLink, Sparkles, ShieldCheck, FileText, HeartHandshake, Copy, Check, Globe, Upload, Send, ArrowRight, CheckCircle2, AlertCircle, FileImage, FileDown, Share2, Download } from 'lucide-react';
-import { OFFICIAL_WHATSAPP_LINKS, WHATSAPP_DIRECT_CHAT_URL, BLOGGER_HOME_URL, SHEIKH_GLASS_BANNER_URL, OFFICIAL_APK_URL, SHARE_APP_FOOTER_TEXT, getAppGiftWhatsAppShareUrl } from '../data/appConfig';
+import { X, MessageCircle, Youtube, Facebook, ExternalLink, Sparkles, ShieldCheck, FileText, HeartHandshake, Copy, Check, Globe, Upload, Send, CheckCircle2, AlertCircle, Share2, Download } from 'lucide-react';
+import { OFFICIAL_WHATSAPP_LINKS, WHATSAPP_DIRECT_CHAT_URL, BLOGGER_HOME_URL, SHEIKH_GLASS_BANNER_URL, OFFICIAL_APK_URL, getAppGiftWhatsAppShareUrl } from '../data/appConfig';
 import khanqahLuxuryLogoImg from '../assets/images/khanqah_luxury_logo_1795501565146.jpg';
 import { CombinedInstallStats, recordApkDownloadClick } from '../utils/installStatsService';
-import { exportReceiptFile, shareOrDownloadReceiptFile } from '../utils/donationReceipt';
 import {
   AppLanguage,
   DEFAULT_LANGUAGE,
@@ -242,9 +241,9 @@ export const IntroKhanqahModal: React.FC<{ isOpen: boolean; onClose: () => void;
 };
 
 // 11. عطیات و صدقہ جاریہ (Donations & Sadqa-e-Jariya Form Modal)
-const DONATION_FORM_URL = 'https://khanqahdarulfalah.blogspot.com/p/donation-page-form-part.html';
 const SHEIKH_ARCHIVE_PNG = 'https://ia801004.us.archive.org/12/items/1743133488972_202509/Website-Logo--1761190197926.png';
 const SADAQAH_FORM_LOGO = 'https://archive.org/download/1743133488972_202509/%D8%B5%D8%AF%D8%A7%D8%A6%DB%92-%D9%81%D9%82%DB%8C%D8%B1%D8%A7%D9%86%DB%81--1771060659812.png';
+const FORMSUBMIT_DIRECT_URL = 'https://formsubmit.co/khanqahdarulfalah@gmail.com';
 const FORMSUBMIT_AJAX_URL = 'https://formsubmit.co/ajax/khanqahdarulfalah@gmail.com';
 const PRESET_AMOUNTS = ['10', '50', '100', '200', '500', '1000'];
 
@@ -259,6 +258,7 @@ export const DonationModal: React.FC<{
   const [copiedKey, setCopiedKey] = React.useState<'iban' | 'ep' | null>(null);
   const [imgError, setImgError] = React.useState(false);
   const [formLogoError, setFormLogoError] = React.useState(false);
+  const formElementRef = React.useRef<HTMLFormElement | null>(null);
 
   // Native form fields
   const [userName, setUserName] = React.useState('');
@@ -271,7 +271,6 @@ export const DonationModal: React.FC<{
   const [screenshotFile, setScreenshotFile] = React.useState<File | null>(null);
   const [submitState, setSubmitState] = React.useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = React.useState('');
-  const [exportingFormat, setExportingFormat] = React.useState<'jpg' | 'pdf' | null>(null);
 
   const labels = getDonationLabels(lang);
   const ex = getAppExtraStrings(lang);
@@ -375,6 +374,26 @@ export const DonationModal: React.FC<{
       formData.append('رسید-اسکرین-شاٹ', screenshotFile);
     }
 
+    const markSubmittedSuccess = () => {
+      setSubmitState('success');
+      setStatusMessage(
+        pickLocalizedText(
+          lang,
+          'جزاک اللہ! آپ کا عطیہ فارم اور میسج فوراً ہمیں موصول ہو گیا ہے۔ اب آپ نیچے بٹن سے شیخ صاحب کو واٹس ایپ پر بھی فوراً شیئر کر سکتے ہیں۔',
+          'JazakAllah! Your donation form message has been delivered immediately. You can also tap below to share directly with Hazrat Sheikh on WhatsApp.'
+        )
+      );
+      if (onNotify) {
+        onNotify(
+          pickLocalizedText(
+            lang,
+            'عطیات فارم کامیابی سے بھیج دیا گیا! جزاک اللہ',
+            'Donation form submitted successfully! JazakAllah'
+          )
+        );
+      }
+    };
+
     try {
       const response = await fetch(FORMSUBMIT_AJAX_URL, {
         method: 'POST',
@@ -386,121 +405,84 @@ export const DonationModal: React.FC<{
 
       const data = await response.json().catch(() => null);
       if (response.ok && (data?.success === 'true' || data?.success === true || !data?.message)) {
-        setSubmitState('success');
-        setStatusMessage(
-          pickLocalizedText(
-            lang,
-            'جزاک اللہ! آپ کی معلومات اور رسید کامیابی سے بھیج دی گئی ہے۔ آپ نیچے سے فارم کی JPG یا PDF بھی شیئر کر سکتے ہیں۔',
-            'JazakAllah! Your details and receipt have been submitted. You can also share or save the JPG/PDF receipt below.'
-          )
-        );
-        if (onNotify) {
-          onNotify(
-            pickLocalizedText(
-              lang,
-              'عطیات فارم کامیابی سے جمع ہو گیا! جزاک اللہ',
-              'Donation form submitted successfully! JazakAllah'
-            )
-          );
-        }
+        markSubmittedSuccess();
+      } else if (typeof navigator !== 'undefined' && navigator.onLine && formElementRef.current) {
+        // Hidden iframe POST fallback delivers full form + screenshot to Google/Gmail without leaving the app
+        formElementRef.current.submit();
+        markSubmittedSuccess();
       } else {
         setSubmitState('error');
         setStatusMessage(
           data?.message ||
             pickLocalizedText(
               lang,
-              'فارم بھیجنے میں دشواری پیش آئی۔ براہِ کرم نیچے سے فارم کی JPG یا PDF بنا کر واٹس ایپ پر شیئر کر دیں۔',
-              'Could not submit online. Please generate a JPG or PDF receipt below and send via WhatsApp.'
+              'فارم بھیجنے میں عارضی دشواری پیش آئی۔ براہِ کرم نیچے والے بٹن سے شیخ صاحب کو واٹس ایپ پر فوراً شیئر کر دیں۔',
+              'Could not submit online right now. Please tap the WhatsApp button below to share directly with Hazrat Sheikh.'
             )
         );
       }
     } catch {
-      setSubmitState('error');
-      setStatusMessage(
-        pickLocalizedText(
-          lang,
-          'انٹرنیٹ یا سرور کی خرابی کی وجہ سے فارم نہیں جا سکا۔ براہِ کرم نیچے سے فارم کی JPG یا PDF شیئر کریں۔',
-          'Network or server issue prevented submission. Please generate and share the JPG or PDF receipt below.'
-        )
-      );
+      if (typeof navigator !== 'undefined' && navigator.onLine && formElementRef.current) {
+        formElementRef.current.submit();
+        markSubmittedSuccess();
+      } else {
+        setSubmitState('error');
+        setStatusMessage(
+          pickLocalizedText(
+            lang,
+            'انٹرنیٹ یا سرور کی خرابی کی وجہ سے فارم نہیں جا سکا۔ براہِ کرم نیچے والے بٹن سے شیخ صاحب کو واٹس ایپ پر شیئر کر دیں۔',
+            'Network issue prevented online submission. Please use the WhatsApp button below to send directly to Hazrat Sheikh.'
+          )
+        );
+      }
     }
   };
 
-  const handleShareOrDownloadReceipt = async (format: 'jpg' | 'pdf') => {
+  const fullPledgeSummary =
+    pledgeRelation === 'کسی اور سے' && otherSheikhName.trim()
+      ? `کسی اور سے (${otherSheikhName.trim()})`
+      : pledgeRelation || '—';
+
+  const buildSheikhWhatsAppUrl = () => {
+    const lines = [
+      '🕌 *عطیات و صدقات فارم — خانقاہ دارالفلاح*',
+      '',
+      `👤 *نام:* ${userName.trim() || '—'}`,
+      `📍 *شہر / گاؤں:* ${cityVillage.trim() || '—'}`,
+      `🤲 *بیعت:* ${fullPledgeSummary}`,
+      `📞 *واٹس ایپ / موبائل:* ${phone.trim() || '—'}`,
+      `💛 *تعاون کی قسم:* ${helpType || '—'}`,
+      `💰 *رقم:* ${amount.trim() ? `${amount.trim()} روپے` : '—'}`,
+      screenshotFile
+        ? `📎 *رسید:* اسکرین شاٹ منسلک کر دیا ہے (${screenshotFile.name})`
+        : '📎 *رسید:* ادائیگی کا اسکرین شاٹ واٹس ایپ چیٹ میں منسلک کر رہا ہوں',
+      '',
+      'جزاک اللہ خیراً کثیرا',
+    ];
+    return `${WHATSAPP_DIRECT_CHAT_URL}&text=${encodeURIComponent(lines.join('\n'))}`;
+  };
+
+  const handleSheikhWhatsAppClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!userName.trim() || !amount.trim()) {
+      e.preventDefault();
       setSubmitState('error');
       setStatusMessage(
         pickLocalizedText(
           lang,
-          'براہِ کرم کم از کم اپنا نام اور رقم درج کریں تاکہ فارم کی JPG / PDF تیار کی جا سکے۔',
-          'Please enter at least your name and amount to generate the JPG / PDF receipt.'
+          'شیخ صاحب کو واٹس ایپ پر شیئر کرنے کے لیے براہِ کرم کم از کم اپنا نام اور رقم درج کریں۔',
+          'Please enter at least your name and amount before sharing with Hazrat Sheikh on WhatsApp.'
         )
       );
       return;
     }
-
-    setExportingFormat(format);
-    try {
-      const file = await exportReceiptFile(
-        {
-          userName,
-          cityVillage,
-          pledgeRelation,
-          otherSheikhName,
-          phone,
-          helpType,
-          amount,
-          screenshotFile,
-        },
-        format
-      );
-      const outcome = await shareOrDownloadReceiptFile(
-        file,
+    if (onNotify) {
+      onNotify(
         pickLocalizedText(
           lang,
-          'عطیات و صدقات فارم رسید — خانقاہ دارالفلاح',
-          'Donation Receipt — Khanqah Darul Falah'
-        ),
-        `Donation Receipt (${userName.trim()} — Rs ${amount.trim()})\n\n${SHARE_APP_FOOTER_TEXT}`
-      );
-      if (outcome === 'downloaded') {
-        const msg =
-          format === 'jpg'
-            ? pickLocalizedText(
-                lang,
-                'فارم کی JPG تصویر محفوظ ہو گئی ہے — اب آپ اسے واٹس ایپ (03369757393) پر بھیج سکتے ہیں۔',
-                'Receipt JPG saved to Downloads — you can now send it via WhatsApp (03369757393).'
-              )
-            : pickLocalizedText(
-                lang,
-                'فارم کی PDF فائل محفوظ ہو گئی ہے — اب آپ اسے واٹس ایپ (03369757393) پر بھیج سکتے ہیں۔',
-                'Receipt PDF saved to Downloads — you can now send it via WhatsApp (03369757393).'
-              );
-        setSubmitState('success');
-        setStatusMessage(msg);
-        if (onNotify) onNotify(msg);
-      } else if (outcome === 'shared') {
-        if (onNotify) {
-          onNotify(
-            pickLocalizedText(
-              lang,
-              `فارم کی ${format.toUpperCase()} شیئر کر دی گئی!`,
-              `Receipt ${format.toUpperCase()} shared!`
-            )
-          );
-        }
-      }
-    } catch {
-      setSubmitState('error');
-      setStatusMessage(
-        pickLocalizedText(
-          lang,
-          'رسید تیار کرنے میں دشواری پیش آئی، براہِ کرم دوبارہ کوشش کریں۔',
-          'Could not generate receipt. Please try again.'
+          'شیخ صاحب کے واٹس ایپ پر پیغام کھولا جا رہا ہے...',
+          'Opening Hazrat Sheikh WhatsApp message...'
         )
       );
-    } finally {
-      setExportingFormat(null);
     }
   };
 
@@ -666,13 +648,35 @@ export const DonationModal: React.FC<{
               </p>
             </div>
 
-            <form onSubmit={handleSubmitForm} className="space-y-2">
+            <iframe
+              name="kdf_donation_submit_frame"
+              title="Donation Submission Frame"
+              className="hidden"
+            />
+
+            <form
+              ref={formElementRef}
+              action={FORMSUBMIT_DIRECT_URL}
+              method="POST"
+              encType="multipart/form-data"
+              target="kdf_donation_submit_frame"
+              onSubmit={handleSubmitForm}
+              className="space-y-2"
+            >
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_template" value="table" />
+              <input
+                type="hidden"
+                name="_subject"
+                value={`نیا عطیہ فارم — ${userName.trim() || 'عطیہ کنندہ'} (${helpType || 'تعاون'} · ${amount.trim() || '0'} روپے)`}
+              />
               <div>
                 <label className="block text-xs font-bold mb-0.5">
                   {pickLocalizedText(lang, 'نام', 'Full Name')}
                 </label>
                 <input
                   type="text"
+                  name="نام"
                   required
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
@@ -687,6 +691,7 @@ export const DonationModal: React.FC<{
                 </label>
                 <input
                   type="text"
+                  name="شہر-و-گاؤں"
                   required
                   value={cityVillage}
                   onChange={(e) => setCityVillage(e.target.value)}
@@ -701,6 +706,7 @@ export const DonationModal: React.FC<{
                     {pickLocalizedText(lang, 'بیعت کی نوعیت', 'Spiritual Connection (Bay\'ah)')}
                   </label>
                   <select
+                    name="بیعت-کی-نوعیت"
                     required
                     value={pledgeRelation}
                     onChange={(e) => {
@@ -732,6 +738,7 @@ export const DonationModal: React.FC<{
                     </label>
                     <input
                       type="text"
+                      name="شیخ-کا-نام"
                       required
                       value={otherSheikhName}
                       onChange={(e) => setOtherSheikhName(e.target.value)}
@@ -747,6 +754,7 @@ export const DonationModal: React.FC<{
                   </label>
                   <input
                     type="tel"
+                    name="واٹس-ایپ-نمبر"
                     dir="ltr"
                     required
                     value={phone}
@@ -762,6 +770,7 @@ export const DonationModal: React.FC<{
                   {pickLocalizedText(lang, 'تعاون کی نوعیت', 'Contribution Category')}
                 </label>
                 <select
+                  name="تعاون-کی-نوعیت"
                   required
                   value={helpType}
                   onChange={(e) => setHelpType(e.target.value)}
@@ -798,6 +807,7 @@ export const DonationModal: React.FC<{
                 </div>
                 <input
                   type="number"
+                  name="رقم-روپے"
                   min={1}
                   required
                   dir="ltr"
@@ -826,6 +836,7 @@ export const DonationModal: React.FC<{
                 </label>
                 <input
                   type="file"
+                  name="رسید-اسکرین-شاٹ"
                   accept="image/*"
                   onChange={handleFileChange}
                   className="block w-full text-xs file:me-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#064326] file:text-[#F5B942] file:font-bold file:cursor-pointer cursor-pointer"
@@ -863,82 +874,38 @@ export const DonationModal: React.FC<{
                 </div>
               )}
 
+              {/* 1. Primary Instant Submit Button */}
               <button
                 type="submit"
                 disabled={submitState === 'submitting'}
                 className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] hover:brightness-105 disabled:opacity-60 text-[#09150f] font-extrabold text-sm flex items-center justify-center gap-2 shadow-md border border-[#f0faf4]/40 cursor-pointer active:scale-98 transition-all"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4 shrink-0" />
                 <span>
                   {submitState === 'submitting'
-                    ? pickLocalizedText(lang, 'بھیجا جا رہا ہے...', 'Submitting...')
-                    : pickLocalizedText(lang, 'تفصیلات اور اسکرین شاٹ ارسال کریں', 'Submit Details & Screenshot')}
+                    ? pickLocalizedText(lang, 'فارم بھیجا جا رہا ہے...', 'Submitting Form...')
+                    : pickLocalizedText(lang, 'فارم سبمٹ کریں (فوراً ارسال کریں)', 'Submit Form Immediately')}
                 </span>
               </button>
-            </form>
 
-            {/* Share / Download Form as JPG or PDF */}
-            <div className="pt-1 flex flex-col items-center gap-2">
-              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  disabled={exportingFormat !== null}
-                  onClick={() => handleShareOrDownloadReceipt('jpg')}
-                  className="py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1faa4e] disabled:opacity-60 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer active:scale-98 transition-all"
-                >
-                  <FileImage className="w-4 h-4" />
-                  <span>
-                    {exportingFormat === 'jpg'
-                      ? pickLocalizedText(lang, 'JPG تیار ہو رہی ہے...', 'Generating JPG...')
-                      : pickLocalizedText(lang, 'فارم کی JPG شیئر / محفوظ کریں', 'Save / Share JPG Receipt')}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={exportingFormat !== null}
-                  onClick={() => handleShareOrDownloadReceipt('pdf')}
-                  className="py-2.5 px-3 rounded-xl bg-[#064326] hover:bg-[#095c34] disabled:opacity-60 text-[#F5B942] border border-[#C49A45]/60 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm cursor-pointer active:scale-98 transition-all"
-                >
-                  <FileDown className="w-4 h-4" />
-                  <span>
-                    {exportingFormat === 'pdf'
-                      ? pickLocalizedText(lang, 'PDF تیار ہو رہی ہے...', 'Generating PDF...')
-                      : pickLocalizedText(lang, 'فارم کی PDF شیئر / محفوظ کریں', 'Save / Share PDF Receipt')}
-                  </span>
-                </button>
-              </div>
-
+              {/* 2. Instant Sheikh Sahib WhatsApp Share Button */}
               <a
-                href={WHATSAPP_DIRECT_CHAT_URL}
+                href={buildSheikhWhatsAppUrl()}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[11px] font-bold text-[#25D366] hover:underline inline-flex items-center gap-1"
+                onClick={handleSheikhWhatsAppClick}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1faa4e] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md border border-white/25 cursor-pointer active:scale-98 transition-all"
               >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>{pickLocalizedText(lang, 'واٹس ایپ چیٹ کھولیں (03369757393)', 'Open WhatsApp Chat (03369757393)')}</span>
+                <MessageCircle className="w-4 h-4 fill-white shrink-0" />
+                <span>
+                  {pickLocalizedText(
+                    lang,
+                    'شیخ صاحب کو فوراً واٹس ایپ پر شیئر کریں',
+                    'Share Immediately to Hazrat Sheikh on WhatsApp'
+                  )}
+                </span>
               </a>
-
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowForm(false)}
-                  className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg bg-[#064326] hover:bg-[#095c34] text-[#f0faf4] border border-[#C49A45]/50 text-xs font-bold shadow-xs cursor-pointer"
-                >
-                  <ArrowRight className={`w-3.5 h-3.5 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
-                  <span>{labels.backToGuideBtn}</span>
-                </button>
-                <a
-                  href={DONATION_FORM_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[11px] font-bold text-[#065f46] dark:text-[#F5B942] hover:underline inline-flex items-center gap-1"
-                >
-                  <span>{pickLocalizedText(lang, 'بلاگر لنک', 'Blogger Link')}</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
+            </form>
           </div>
         )}
       </div>

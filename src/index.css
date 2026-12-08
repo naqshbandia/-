@@ -470,7 +470,11 @@ html.dark .khanqah-folder-card:focus-visible {
   .kdf-dial-up,
   .kdf-dial-left,
   .kdf-poster-zoom-in,
-  .kdf-poster-zoom-out {
+  .kdf-poster-zoom-out,
+  .kdf-sheikh-glow-spinner,
+  .kdf-sheikh-inner-spinner,
+  .kdf-header-emblem-spinner,
+  .kdf-sheikh-ambient-aura {
     animation: none !important;
     transform: none !important;
   }
@@ -595,5 +599,105 @@ html.dark .khanqah-folder-card:focus-visible {
   border-color: #F5B942;
   box-shadow: inset 0 1px 0 rgba(240, 250, 244, 0.8), 0 10px 22px -6px rgba(245, 185, 66, 0.48);
 }
+
+/* ==========================================================================
+   Animated 4-Sided Sky-Blue & Islamic Multi-Color Rotating Border Glow
+   for Top Sheikh Calligraphy Logo & Header Emblem
+   ========================================================================== */
+@keyframes kdf-islamic-border-spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes kdf-islamic-ambient-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    box-shadow:
+      0 0 18px rgba(56, 189, 248, 0.52),
+      0 0 34px rgba(16, 185, 129, 0.42),
+      0 0 46px rgba(245, 185, 66, 0.32);
+  }
+  50% {
+    opacity: 0.98;
+    box-shadow:
+      0 0 24px rgba(45, 212, 191, 0.62),
+      0 0 42px rgba(56, 189, 248, 0.56),
+      0 0 56px rgba(245, 185, 66, 0.45);
+  }
+}
+
+.kdf-sheikh-ambient-aura {
+  animation: kdf-islamic-ambient-pulse 4s ease-in-out infinite;
+}
+
+.kdf-sheikh-glow-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    #38bdf8 0deg,
+    #0ea5e9 40deg,
+    #2dd4bf 82deg,
+    #10b981 125deg,
+    #F5B942 170deg,
+    #fde047 205deg,
+    #7dd3fc 248deg,
+    #059669 295deg,
+    #c49a45 330deg,
+    #38bdf8 360deg
+  );
+  animation: kdf-islamic-border-spin 5.5s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.kdf-sheikh-inner-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 180deg,
+    #7dd3fc 0deg,
+    #10b981 55deg,
+    #F5B942 110deg,
+    #38bdf8 175deg,
+    #2dd4bf 235deg,
+    #fde047 295deg,
+    #059669 335deg,
+    #7dd3fc 360deg
+  );
+  animation: kdf-islamic-border-spin 7.5s linear infinite reverse;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.kdf-header-emblem-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    #38bdf8 0deg,
+    #10b981 90deg,
+    #F5B942 180deg,
+    #2dd4bf 270deg,
+    #38bdf8 360deg
+  );
+  animation: kdf-islamic-border-spin 4.5s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
 
 
