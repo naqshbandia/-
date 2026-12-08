@@ -130,7 +130,7 @@ export const WebViewContainer: React.FC<Props> = ({
   const isBloggerDynamicView = currentUrl.includes('blogspot.com') && !currentUrl.includes('Gold');
 
   return (
-    <div className="relative flex-1 w-full h-full flex flex-col bg-[#eee] overflow-hidden select-none">
+    <div className="relative flex-1 w-full h-full flex flex-col bg-[#eee] overflow-hidden select-none pb-[58px] sm:pb-[64px]">
       {/* Top Loading Progress Bar */}
       {isLoading && (
         <div className="absolute top-0 left-0 right-0 z-30 h-1 bg-[#03150c]/30 overflow-hidden">

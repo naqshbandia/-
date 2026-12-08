@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   CheckCircle2,
   Download,
+  ExternalLink,
   Eye,
   EyeOff,
   Loader2,
@@ -19,8 +20,13 @@ import {
 } from 'lucide-react';
 import { auth } from '../firebase';
 import {
+  getAuthorizedAdminWebUrl,
   isAuthorizedAdminEmailCandidate,
+  isGooglePopupSupportedOrigin,
+  isInsideCrossOriginIframe,
+  resolvePendingAdminRedirect,
   signInKhanqahAdmin,
+  signInWithRedirectKhanqahAdmin,
   signOutKhanqahAdmin,
   verifyUserIsAdmin,
 } from '../utils/khanqahScheduleService';
@@ -267,6 +273,7 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
   const [showAdminEmail, setShowAdminEmail] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [showBrowserPortalHelp, setShowBrowserPortalHelp] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<AdminRegistrySnapshot | null>(null);
@@ -274,6 +281,10 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const popupSupported = isGooglePopupSupportedOrigin();
+  const inIframe = isInsideCrossOriginIframe();
+  const authorizedPortalUrl = getAuthorizedAdminWebUrl();
 
   const loadSnapshot = useCallback(async () => {
     setIsLoadingData(true);
@@ -297,25 +308,41 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
     let active = true;
     setCheckingAuth(true);
     setErrorMsg(null);
-    verifyUserIsAdmin(auth.currentUser)
-      .then((ok) => {
+    (async () => {
+      try {
+        const redirectRes = await resolvePendingAdminRedirect().catch(() => null);
         if (!active) return;
-        const unlocked = ok && isSessionVerified;
-        setIsAdmin(unlocked);
-        setCheckingAuth(false);
-        if (unlocked) {
+        if (redirectRes?.isAdmin) {
+          setIsAdmin(true);
+          setIsSessionVerified(true);
+          setCheckingAuth(false);
+          onNotify('✓ ایڈمن گوگل تصدیق مکمل ہو گئی');
           loadSnapshot();
+          return;
         }
-      })
-      .catch(() => {
+        const ok = await verifyUserIsAdmin(auth.currentUser);
+        if (!active) return;
+        if (ok) {
+          setIsAdmin(true);
+          setIsSessionVerified(true);
+          setCheckingAuth(false);
+          loadSnapshot();
+          return;
+        }
+        setIsAdmin(false);
+        setIsSessionVerified(false);
+        setCheckingAuth(false);
+      } catch {
         if (!active) return;
         setIsAdmin(false);
+        setIsSessionVerified(false);
         setCheckingAuth(false);
-      });
+      }
+    })();
     return () => {
       active = false;
     };
-  }, [isOpen, isSessionVerified, loadSnapshot]);
+  }, [isOpen, loadSnapshot, onNotify]);
 
   const handleAdminSignIn = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -337,11 +364,23 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
       return;
     }
 
+    if (!popupSupported) {
+      setIsSigningIn(false);
+      setShowBrowserPortalHelp(true);
+      setErrorMsg(
+        isUrFamily
+          ? 'ایپ (WebView) یا بیرونی ڈومین پر گوگل پاپ اپ براہِ راست نہیں کھلتا۔ نیچے دیے گئے بٹن سے کروم براؤزر میں محفوظ ایڈمن پینل کھولیں۔'
+          : 'Google Sign-In popup is restricted inside the Android WebView or external domain. Open the secure Admin Portal directly in Chrome below.'
+      );
+      return;
+    }
+
     try {
       const res = await signInKhanqahAdmin(typedEmail);
       if (res.isAdmin) {
         setIsAdmin(true);
         setIsSessionVerified(true);
+        setShowBrowserPortalHelp(false);
         setAdminEmailInput('');
         onNotify('✓ ایڈمن گوگل تصدیق مکمل ہو گئی');
         await loadSnapshot();
@@ -351,14 +390,61 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
         setErrorMsg('رسائی مسترد: منتخب کردہ گوگل اکاؤنٹ مجاز ایڈمن نہیں ہے۔');
       }
     } catch (err) {
-      const code = (err as { code?: string })?.code;
+      const code = (err as { code?: string })?.code || '';
+      setShowBrowserPortalHelp(true);
       if (code === 'auth/popup-blocked') {
-        setErrorMsg('گوگل تصدیق ونڈو بلاک ہو گئی، براہ کرم پاپ اپ کی اجازت دے کر دوبارہ کوشش کریں۔');
+        setErrorMsg(
+          isUrFamily
+            ? 'گوگل تصدیق پاپ اپ بلاک ہو گیا۔ براہِ کرم کروم براؤزر میں نئے ٹیب میں کھول کر لاگ ان کریں۔'
+            : 'Popup was blocked. Please open in a direct Chrome tab below to sign in.'
+        );
+      } else if (code === 'auth/popup-closed-by-user') {
+        setErrorMsg(
+          isUrFamily
+            ? 'لاگ ان ونڈو بند ہو گئی۔ اگر پاپ اپ مسئلہ کرے تو نیچے "کروم براؤزر میں کھولیں" بٹن استعمال کریں۔'
+            : 'Sign-in window closed. Use the Direct Chrome Tab button below if mobile popup fails.'
+        );
+      } else if (
+        code === 'auth/unauthorized-domain' ||
+        code === 'auth/unauthorized-domain-or-webview' ||
+        code === 'auth/operation-not-supported-in-this-environment' ||
+        code === 'auth/web-storage-unsupported'
+      ) {
+        setErrorMsg(
+          isUrFamily
+            ? 'موجودہ براؤزر ونڈو میں گوگل تصدیق سپورٹ نہیں ہو رہی۔ نیچے دیے گئے بٹن سے نئے کروم ٹیب میں کھول کر سائن ان کریں۔'
+            : 'This embedded window cannot complete Google Sign-In. Open in a direct Chrome tab below.'
+        );
       } else {
-        setErrorMsg('گوگل اکاؤنٹ تصدیق مکمل نہ ہو سکی، براہ کرم مقررہ جی میل سے سائن ان کریں۔');
+        setErrorMsg(
+          isUrFamily
+            ? 'گوگل اکاؤنٹ تصدیق مکمل نہ ہو سکی۔ براہِ کرم نیچے دیے گئے بٹن سے براہِ راست کروم ٹیب میں ایڈمن پینل کھولیں۔'
+            : 'Google Sign-In could not complete here. Please open the Admin Portal directly in Chrome below.'
+        );
       }
     } finally {
       setIsSigningIn(false);
+    }
+  };
+
+  const handleRedirectFallback = async () => {
+    const typedEmail = adminEmailInput.trim().toLowerCase();
+    if (!typedEmail || !isAuthorizedAdminEmailCandidate(typedEmail)) {
+      setErrorMsg('پہلے مجاز ایڈمن جی میل درج کریں۔');
+      return;
+    }
+    setIsSigningIn(true);
+    setErrorMsg(null);
+    try {
+      await signInWithRedirectKhanqahAdmin(typedEmail);
+    } catch {
+      setIsSigningIn(false);
+      setShowBrowserPortalHelp(true);
+      setErrorMsg(
+        isUrFamily
+          ? 'براہِ کرم نیچے دیے گئے بٹن سے کروم براؤزر میں کھول کر سائن ان کریں۔'
+          : 'Please open in a direct Chrome tab below to sign in.'
+      );
     }
   };
 
@@ -588,23 +674,78 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                 </div>
 
                 {errorMsg && (
-                  <p className="text-xs font-bold text-red-600 dark:text-red-400 text-center">
+                  <p className="text-xs font-bold text-red-600 dark:text-red-400 text-center leading-relaxed">
                     {errorMsg}
                   </p>
                 )}
 
-                <button
-                  type="submit"
-                  disabled={isSigningIn}
-                  className="w-full py-2.5 px-5 rounded-2xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] text-[#09150f] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-95 disabled:opacity-60"
-                >
-                  {isSigningIn ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <ShieldCheck className="w-4 h-4" />
-                  )}
-                  <span>{isUrFamily ? 'جی میل تصدیق و گوگل سائن ان کریں' : 'Verify Gmail & Sign In'}</span>
-                </button>
+                {popupSupported ? (
+                  <button
+                    type="submit"
+                    disabled={isSigningIn}
+                    className="w-full py-2.5 px-5 rounded-2xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] text-[#09150f] text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-95 disabled:opacity-60"
+                  >
+                    {isSigningIn ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="w-4 h-4" />
+                    )}
+                    <span>{isUrFamily ? 'جی میل تصدیق و گوگل سائن ان کریں' : 'Verify Gmail & Sign In'}</span>
+                  </button>
+                ) : null}
+
+                {popupSupported && !inIframe && showBrowserPortalHelp && (
+                  <button
+                    type="button"
+                    disabled={isSigningIn}
+                    onClick={handleRedirectFallback}
+                    className="w-full py-2 px-4 rounded-xl border border-[#C49A45]/70 bg-[#064326] text-[#F5B942] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#095c34] disabled:opacity-60"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>
+                      {isUrFamily
+                        ? 'متبادل محفوظ گوگل لاگ ان (Redirect)'
+                        : 'Alternative Google Sign-In (Redirect)'}
+                    </span>
+                  </button>
+                )}
+
+                {(!popupSupported || inIframe || showBrowserPortalHelp) && (
+                  <div
+                    className={`rounded-2xl p-3 border text-center space-y-2 ${
+                      isDark
+                        ? 'bg-[#0c2317] border-[#C49A45]/45 text-[#f0faf4]'
+                        : 'bg-white border-[#C49A45]/45 text-[#064326]'
+                    }`}
+                  >
+                    <p className="text-[11px] leading-relaxed opacity-85">
+                      {!popupSupported
+                        ? isUrFamily
+                          ? 'نوٹ: APK ایپ یا بیرونی ڈومین کے اندر گوگل لاگ ان پاپ اپ کام نہیں کرتا۔ نیچے دیے گئے بٹن سے محفوظ ایڈمن پورٹل کروم براؤزر میں کھولیں:'
+                          : 'Note: Google Sign-In cannot open inside the APK WebView or external domain. Open the secure Admin Portal directly in Chrome:'
+                        : isUrFamily
+                        ? 'اگر موبائل پریویو کے اندر گوگل پاپ اپ نہ کھلے تو ایڈمن پینل کو براہِ راست کروم براؤزر کے نئے ٹیب میں کھول کر جی میل سے لاگ ان کریں:'
+                        : 'If the mobile preview blocks the Google popup, open the Admin Panel directly in a new Chrome tab to sign in:'}
+                    </p>
+                    <a
+                      href={authorizedPortalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-full py-2.5 px-4 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 ${
+                        !popupSupported
+                          ? 'bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] text-[#09150f]'
+                          : 'bg-[#064326] hover:bg-[#095c34] text-[#F5B942] border border-[#C49A45]/60'
+                      }`}
+                    >
+                      <ExternalLink className="w-4 h-4 shrink-0" />
+                      <span>
+                        {isUrFamily
+                          ? 'کروم براؤزر میں ایڈمن پینل کھولیں'
+                          : 'Open Admin Panel in Chrome Tab'}
+                      </span>
+                    </a>
+                  </div>
+                )}
               </form>
             </div>
           ) : (

@@ -515,8 +515,17 @@ export const AllCommentsModal: React.FC<AllCommentsModalProps> = ({
             : 'Only an authorized Khanqah admin account can sign in.'
         );
       }
-    } catch {
-      onNotify?.(isUrFamily ? 'لاگ ان مکمل نہیں ہو سکا' : 'Sign-in could not complete');
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/unauthorized-domain-or-webview') {
+        onNotify?.(
+          isUrFamily
+            ? 'ایڈمن لاگ ان APK ایپ کے اندر سے نہیں کھلتا، براہِ کرم ایڈمن لسٹ میں جا کر کروم براؤزر پورٹل کھولیں۔'
+            : 'Admin Google Sign-In must be opened in Chrome Browser from the Admin List button.'
+        );
+      } else {
+        onNotify?.(isUrFamily ? 'لاگ ان مکمل نہیں ہو سکا' : 'Sign-in could not complete');
+      }
     }
   };
 

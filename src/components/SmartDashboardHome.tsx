@@ -24,8 +24,6 @@ import {
   X,
   MessageSquare,
   ShieldCheck,
-  WifiOff,
-  Wifi,
   ChevronLeft,
   ChevronRight,
   Maximize2,
@@ -45,9 +43,6 @@ import {
   PcFolderIcon,
   ColorfulBooksLibraryIcon,
   ColorfulIshteharatIcon,
-  ColorfulAutoSilentIcon,
-  ColorfulDonationIcon,
-  ColorfulSafeMobileIcon,
   ColorfulKhanqahIcon,
   ColorfulSheikhBookIcon,
   ColorfulTermsIcon,
@@ -112,6 +107,7 @@ import {
   requestCurrentCoordinates,
 } from '../utils/nativeAutoSilent';
 import {
+  ADMIN_REDIRECT_PENDING_KEY,
   loadCachedKhanqahSchedule,
   fetchKhanqahScheduleFromGitHubHtml,
   loadCachedTickerMessage,
@@ -126,8 +122,6 @@ import {
   getFarzLabel,
   getJamaatLabel,
   getNawafilLabel,
-  getDonationLabels,
-  getAutoSilentLabels,
   getAppExtraStrings,
   pickLocalizedText,
 } from '../data/translations';
@@ -149,9 +143,6 @@ interface Props {
   onOpenBookReader?: (book: BookItem) => void;
   onOpenNews?: () => void;
   onOpenWhatsAppGroups: () => void;
-  onOpenDonations: () => void;
-  onOpenAutoSilent?: () => void;
-  onOpenSafeMobile?: () => void;
   onOpenIntroKhanqah: () => void;
   onOpenIntroSheikh: () => void;
   onOpenContact: () => void;
@@ -161,8 +152,6 @@ interface Props {
   onNotify: (msg: string) => void;
   currentPlayingBayanId?: string | null;
   installStats?: CombinedInstallStats & { refreshStats: () => void };
-  onOpenOfflineManager?: () => void;
-  isOfflineActive?: boolean;
 }
 
 const NOTIFY_EMAIL_KEY = 'khanqah_live_notify_email_v1';
@@ -643,9 +632,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
   onOpenBooks,
   onOpenBookReader,
   onOpenNews,
-  onOpenDonations,
-  onOpenAutoSilent,
-  onOpenSafeMobile,
   onOpenIntroKhanqah,
   onOpenIntroSheikh,
   onOpenContact,
@@ -655,13 +641,9 @@ export const SmartDashboardHome: React.FC<Props> = ({
   onNotify,
   currentPlayingBayanId,
   installStats,
-  onOpenOfflineManager,
-  isOfflineActive = false,
 }) => {
   const t = UI_STRINGS[lang];
   const ex = getAppExtraStrings(lang);
-  const donationLabels = getDonationLabels(lang);
-  const autoSilentLabels = getAutoSilentLabels(lang);
   const dir = getDir(lang);
   const [minuteNowMs, setMinuteNowMs] = useState<number>(() => Date.now());
   const [glassBannerError, setGlassBannerError] = useState(false);
@@ -683,7 +665,23 @@ export const SmartDashboardHome: React.FC<Props> = ({
     targetTitle: string;
   } | null>(null);
   const [isAllCommentsOpen, setIsAllCommentsOpen] = useState(false);
-  const [isAdminRegistryOpen, setIsAdminRegistryOpen] = useState(false);
+  const [isAdminRegistryOpen, setIsAdminRegistryOpen] = useState(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('openAdmin') === '1' || sp.get('admin') === '1') {
+        sp.delete('openAdmin');
+        sp.delete('admin');
+        const nextQuery = sp.toString();
+        const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`;
+        window.history.replaceState(window.history.state, '', nextUrl);
+        return true;
+      }
+      if (sessionStorage.getItem(ADMIN_REDIRECT_PENDING_KEY) === '1') {
+        return true;
+      }
+    } catch {}
+    return false;
+  });
 
   // Prayer Cache State (uses cached GPS timings OR exact today's Bannu Permanent Calendar)
   const [prayerData, setPrayerData] = useState<PrayerCache | null>(() => {
@@ -1156,54 +1154,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
             },
           ]
         : []),
-      {
-        id: 'donations-sadaqah',
-        label: donationLabels.folderTitle,
-        subLabel: donationLabels.folderSub,
-        renderIcon: () => <ColorfulDonationIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
-        onClick: onOpenDonations,
-      },
-      ...(onOpenAutoSilent
-        ? [
-            {
-              id: 'auto-silent-mode',
-              label: autoSilentLabels.folderTitle,
-              subLabel: autoSilentLabels.folderSub,
-              renderIcon: () => <ColorfulAutoSilentIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
-              onClick: onOpenAutoSilent,
-            },
-          ]
-        : []),
-      ...(onOpenSafeMobile
-        ? [
-            {
-              id: 'safe-mobile-guard',
-              label: ex.drawerSafeMobileTitle,
-              subLabel: ex.drawerSafeMobileSub,
-              renderIcon: () => <ColorfulSafeMobileIcon className="w-13 h-13 sm:w-15 sm:h-15" />,
-              onClick: onOpenSafeMobile,
-            },
-          ]
-        : []),
-      ...(onOpenOfflineManager
-        ? [
-            {
-              id: 'offline-mode',
-              label: ex.offlineBtnLabel,
-              subLabel: isOfflineActive ? `${ex.offlineActiveBadge} · ${ex.offlineBtnSub}` : ex.offlineBtnSub,
-              renderIcon: () => (
-                <div className="w-13 h-13 sm:w-15 sm:h-15 rounded-2xl bg-gradient-to-br from-[#F5B942] via-[#C49A45] to-[#064326] text-[#09150f] border-2 border-[#f0faf4]/50 shadow-md flex items-center justify-center">
-                  {isOfflineActive ? (
-                    <WifiOff className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.2]" />
-                  ) : (
-                    <Wifi className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.2]" />
-                  )}
-                </div>
-              ),
-              onClick: onOpenOfflineManager,
-            },
-          ]
-        : []),
     ],
     [
       bayanatList.length,
@@ -1212,25 +1162,11 @@ export const SmartDashboardHome: React.FC<Props> = ({
       onOpenLibrary,
       onOpenBooks,
       onOpenNews,
-      onOpenDonations,
-      onOpenAutoSilent,
-      onOpenSafeMobile,
-      onOpenOfflineManager,
-      isOfflineActive,
       lang,
       t.audioLibraryTitle,
       t.audioLibrarySubSuffix,
       ex.dashboardLatestBooksTitle,
       ex.dashboardLatestNewsTitle,
-      ex.drawerSafeMobileTitle,
-      ex.drawerSafeMobileSub,
-      ex.offlineBtnLabel,
-      ex.offlineBtnSub,
-      ex.offlineActiveBadge,
-      donationLabels.folderTitle,
-      donationLabels.folderSub,
-      autoSilentLabels.folderTitle,
-      autoSilentLabels.folderSub,
     ]
   );
 
@@ -1244,7 +1180,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
       className="kdf-app-canvas flex-1 w-full h-full overflow-y-auto transition-colors duration-200"
       dir={dir}
     >
-      <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 pb-24 space-y-3">
+      <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 pb-28 space-y-3">
         {/* 1. Top Sheikh Title Calligraphy Banner (Royal Charcoal & Gold Stepped Bezel around intact Glass Banner) */}
         <section className="relative rounded-3xl p-[3px] bg-gradient-to-br from-[#C49A45] via-[#F5B942] to-[#065f46] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]">
           <div

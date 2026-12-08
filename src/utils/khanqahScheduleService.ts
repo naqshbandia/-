@@ -6,7 +6,14 @@ import {
   serverTimestamp,
   Unsubscribe,
 } from 'firebase/firestore';
-import { GoogleAuthProvider, User, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  GoogleAuthProvider,
+  User,
+  getRedirectResult,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+} from 'firebase/auth';
 import {
   auth,
   db,
@@ -14,6 +21,7 @@ import {
   OperationType,
   handleFirestoreError,
 } from '../firebase';
+import { isRunningInNativeApk } from './nativeAutoSilent';
 import {
   KHANQAH_JAMAAT_HTML_URL,
   KHANQAH_CLOCK_HTML_URL,
@@ -406,6 +414,42 @@ export function subscribeKhanqahSchedule(
   );
 }
 
+const ADMIN_PORTAL_FALLBACK_URL =
+  'https://ais-pre-rfjat2f3azuedfywazyxky-333755380292.asia-northeast1.run.app/?openAdmin=1';
+export const ADMIN_REDIRECT_PENDING_KEY = 'kdf_pending_admin_redirect_v1';
+
+export function isInsideCrossOriginIframe(): boolean {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+export function isFirebaseAuthorizedHost(rawHost?: string): boolean {
+  if (typeof window === 'undefined' && !rawHost) return false;
+  const host = (rawHost ?? window.location.hostname ?? '').trim().toLowerCase();
+  if (!host) return false;
+  return (
+    host === 'gen-lang-client-0703420892.firebaseapp.com' ||
+    host === 'gen-lang-client-0703420892.web.app' ||
+    /^ais-(dev|pre|mob)-rfjat2f3azuedfywazyxky-333755380292\.asia-northeast1\.run\.app$/.test(host)
+  );
+}
+
+export function isGooglePopupSupportedOrigin(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (isRunningInNativeApk()) return false;
+  return isFirebaseAuthorizedHost(window.location.hostname);
+}
+
+export function getAuthorizedAdminWebUrl(): string {
+  if (typeof window !== 'undefined' && isFirebaseAuthorizedHost(window.location.hostname)) {
+    return `${window.location.origin}/?openAdmin=1`;
+  }
+  return ADMIN_PORTAL_FALLBACK_URL;
+}
+
 export function isAuthorizedAdminEmailCandidate(rawEmail: string): boolean {
   const email = rawEmail.trim().toLowerCase();
   return email.length > 0 && ADMIN_EMAILS.has(email);
@@ -415,6 +459,68 @@ export async function verifyUserIsAdmin(user: User | null): Promise<boolean> {
   if (!user || !user.emailVerified) return false;
   const email = (user.email || '').trim().toLowerCase();
   return ADMIN_EMAILS.has(email);
+}
+
+function createAdminGoogleProvider(expectedEmail?: string): GoogleAuthProvider {
+  const provider = new GoogleAuthProvider();
+  const params: Record<string, string> = { prompt: 'select_account' };
+  const cleanExpected = expectedEmail?.trim().toLowerCase();
+  if (cleanExpected && cleanExpected.includes('@')) {
+    params.login_hint = cleanExpected;
+  }
+  provider.setCustomParameters(params);
+  return provider;
+}
+
+export async function resolvePendingAdminRedirect(): Promise<{
+  user: User | null;
+  isAdmin: boolean;
+  hadRedirect: boolean;
+}> {
+  try {
+    const hadFlag = sessionStorage.getItem(ADMIN_REDIRECT_PENDING_KEY) === '1';
+    if (hadFlag) {
+      sessionStorage.removeItem(ADMIN_REDIRECT_PENDING_KEY);
+    }
+    const cred = await getRedirectResult(auth);
+    if (!cred?.user) {
+      return { user: null, isAdmin: false, hadRedirect: hadFlag };
+    }
+    const isAdmin = await verifyUserIsAdmin(cred.user);
+    if (!isAdmin) {
+      await signOut(auth).catch(() => {});
+      return { user: null, isAdmin: false, hadRedirect: true };
+    }
+    return { user: cred.user, isAdmin: true, hadRedirect: true };
+  } catch (err) {
+    try {
+      sessionStorage.removeItem(ADMIN_REDIRECT_PENDING_KEY);
+    } catch {}
+    throw err;
+  }
+}
+
+export async function signInWithRedirectKhanqahAdmin(expectedEmail?: string): Promise<void> {
+  const cleanExpected = expectedEmail?.trim().toLowerCase();
+  if (typeof expectedEmail === 'string' && !isAuthorizedAdminEmailCandidate(cleanExpected || '')) {
+    if (auth.currentUser) {
+      await signOut(auth).catch(() => {});
+    }
+    throw Object.assign(new Error('UNAUTHORIZED_EMAIL'), { code: 'auth/unauthorized-email' });
+  }
+  if (!isGooglePopupSupportedOrigin() || isInsideCrossOriginIframe()) {
+    throw Object.assign(new Error('REDIRECT_REQUIRES_TOP_LEVEL'), {
+      code: 'auth/unauthorized-domain-or-webview',
+    });
+  }
+  try {
+    auth.useDeviceLanguage();
+  } catch {}
+  try {
+    sessionStorage.setItem(ADMIN_REDIRECT_PENDING_KEY, '1');
+  } catch {}
+  const provider = createAdminGoogleProvider(cleanExpected);
+  await signInWithRedirect(auth, provider);
 }
 
 export async function signInKhanqahAdmin(
@@ -428,9 +534,25 @@ export async function signInKhanqahAdmin(
     return { user: null, isAdmin: false };
   }
 
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
+  // Reuse already-verified Firebase Admin session if active in this browser
+  if (auth.currentUser && auth.currentUser.emailVerified) {
+    const currentEmail = (auth.currentUser.email || '').trim().toLowerCase();
+    if (ADMIN_EMAILS.has(currentEmail) && (!cleanExpected || currentEmail === cleanExpected)) {
+      return { user: auth.currentUser, isAdmin: true };
+    }
+  }
 
+  if (!isGooglePopupSupportedOrigin()) {
+    throw Object.assign(new Error('UNAUTHORIZED_ORIGIN_OR_WEBVIEW'), {
+      code: 'auth/unauthorized-domain-or-webview',
+    });
+  }
+
+  try {
+    auth.useDeviceLanguage();
+  } catch {}
+
+  const provider = createAdminGoogleProvider(cleanExpected);
   const cred = await signInWithPopup(auth, provider);
   const user = cred.user;
   const isAdmin = await verifyUserIsAdmin(user);

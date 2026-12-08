@@ -112,7 +112,7 @@ export const FloatingSocialAndWhatsApp: React.FC<FloatingSocialAndWhatsAppProps>
       <div
         dir="ltr"
         className={`fixed right-3 sm:right-5 z-40 flex flex-col items-end transition-all duration-200 ${
-          hasActiveAudio ? 'bottom-[104px] sm:bottom-[112px]' : 'bottom-4 sm:bottom-6'
+          hasActiveAudio ? 'bottom-[166px] sm:bottom-[178px]' : 'bottom-[74px] sm:bottom-[82px]'
         }`}
       >
         {/* Upward Expanding Vertical Menu (Opens bottom -> top along right edge) */}

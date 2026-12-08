@@ -130,7 +130,7 @@ export const AudioPlayerBar: React.FC<Props> = ({
 
   return (
     <div
-      className={`fixed bottom-0 left-0 right-0 z-40 border-t-2 border-[#F5B942] shadow-2xl p-2 sm:p-3 transition-colors ${
+      className={`fixed bottom-[58px] sm:bottom-[64px] left-0 right-0 z-40 border-t-2 border-[#F5B942] shadow-2xl p-2 sm:p-3 transition-colors ${
         isDark
           ? 'bg-gradient-to-t from-[#03150c] to-[#0c2317] text-[#f0faf4]'
           : 'bg-gradient-to-t from-[#e2f2e9] to-[#f0faf4] text-[#064326]'

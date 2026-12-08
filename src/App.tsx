@@ -10,6 +10,7 @@ import { HamburgerDrawer } from './components/HamburgerDrawer';
 import { SmartDashboardHome } from './components/SmartDashboardHome';
 import { AudioPlayerBar } from './components/AudioPlayerBar';
 import { FloatingSocialAndWhatsApp } from './components/FloatingSocialAndWhatsApp';
+import { BottomQuickBar } from './components/BottomQuickBar';
 import {
   IntroKhanqahModal,
   IntroSheikhModal,
@@ -1082,9 +1083,6 @@ function AppContent() {
             }}
             onOpenNews={() => setActiveView('news')}
             onOpenWhatsAppGroups={() => setIsWhatsAppGroupsOpen(true)}
-            onOpenDonations={() => setIsDonationOpen(true)}
-            onOpenAutoSilent={() => setIsAutoSilentOpen(true)}
-            onOpenSafeMobile={() => setIsSafeMobileOpen(true)}
             onOpenIntroKhanqah={() => setIsIntroKhanqahOpen(true)}
             onOpenIntroSheikh={() => setIsIntroSheikhOpen(true)}
             onOpenContact={() => setIsContactOpen(true)}
@@ -1094,8 +1092,6 @@ function AppContent() {
             onNotify={showNotification}
             currentPlayingBayanId={currentBayan?.id || null}
             installStats={installStats}
-            onOpenOfflineManager={() => setIsOfflineManagerOpen(true)}
-            isOfflineActive={isOfflineActive}
           />
         ) : (
           <Suspense
@@ -1214,6 +1210,17 @@ function AppContent() {
         onNotify={showNotification}
         isDark={isDark}
         lang={lang}
+      />
+
+      {/* Permanent Translucent Bottom Quick Dock (Donations, Auto Silent, Safe Mobile, Offline Mode) */}
+      <BottomQuickBar
+        isDark={isDark}
+        lang={lang}
+        onOpenDonations={() => setIsDonationOpen(true)}
+        onOpenAutoSilent={() => setIsAutoSilentOpen(true)}
+        onOpenSafeMobile={() => setIsSafeMobileOpen(true)}
+        onOpenOfflineManager={() => setIsOfflineManagerOpen(true)}
+        isOfflineActive={isOfflineActive}
       />
 
       {/* Real-time Download & Sync Toast Notification */}
