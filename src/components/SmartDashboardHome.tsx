@@ -2393,13 +2393,16 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 href={DEVELOPER_WHATSAPP_URL}
                 target="_blank"
                 rel="noreferrer"
-                dir="ltr"
-                className="inline-flex items-center gap-1.5 text-[11px] font-medium hover:text-[#25D366] transition-colors cursor-pointer"
-                title="WhatsApp"
+                dir={dir}
+                className="inline-flex items-center justify-center gap-1.5 text-[11.5px] font-medium hover:text-[#25D366] transition-colors cursor-pointer"
+                title={pickLocalizedText(lang, 'واٹس ایپ پر براہِ راست رابطہ کریں', 'Contact on WhatsApp')}
               >
-                <span className="opacity-75">Developed by</span>
+                <MessageCircle className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
+                <span className="opacity-80">
+                  {pickLocalizedText(lang, 'دعاگو اور دعا جو:', 'With Duas & Prayers:')}
+                </span>
                 <b className="text-[#064326] dark:text-[#F5B942] underline decoration-[#C49A45] underline-offset-4">
-                  Abu-HamadGrfx
+                  {pickLocalizedText(lang, 'ابو حماد گرافکس ڈیزائنر', 'Abu Hammad Graphics Designer')}
                 </b>
               </a>
             </div>

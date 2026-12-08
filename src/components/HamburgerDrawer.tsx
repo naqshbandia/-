@@ -744,19 +744,27 @@ export const HamburgerDrawer: React.FC<Props> = ({
                 <Facebook className="w-5 h-5 fill-[#1877F2]" />
               </a>
             </div>
-            <div className="text-[10px] text-center space-y-1">
+            <div className="text-[10.5px] text-center space-y-1">
               <p className="opacity-80 font-dm" dir="ltr">
-                Khanqah Darul Falah © 2026 ·{' '}
-                <a
-                  href={DEVELOPER_WHATSAPP_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-bold text-[#064326] dark:text-[#F5B942] underline decoration-[#C49A45] underline-offset-2 hover:text-[#25D366]"
-                  title={ex.contactSendWaBtn}
-                >
-                  Developed by Abu-HamadGrfx
-                </a>
+                Khanqah Darul Falah © 2026
               </p>
+              <a
+                href={DEVELOPER_WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                dir={dir}
+                className="inline-flex items-center justify-center gap-1 font-bold text-[#064326] dark:text-[#F5B942] underline decoration-[#C49A45] underline-offset-2 hover:text-[#25D366] transition-colors"
+                title={ex.contactSendWaBtn}
+              >
+                <MessageCircle className="w-3 h-3 text-[#25D366] shrink-0" />
+                <span>
+                  {pickLocalizedText(
+                    lang,
+                    'دعاگو اور دعا جو: ابو حماد گرافکس ڈیزائنر',
+                    'With Duas & Prayers: Abu Hammad Graphics Designer',
+                  )}
+                </span>
+              </a>
             </div>
           </div>
         </div>
