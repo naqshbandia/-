@@ -359,7 +359,7 @@ const InlineNewsPostersShowcase: React.FC<{
         className={`rounded-2xl border-2 border-[#C49A45]/80 overflow-hidden shadow-lg transition-colors ${
           isDark
             ? 'bg-[#0c2317] text-[#f0faf4]'
-            : 'bg-[#f0faf4] text-[#064326]'
+            : 'bg-white text-[#064326]'
         }`}
       >
         {/* Top Royal Header Bar */}
@@ -395,9 +395,9 @@ const InlineNewsPostersShowcase: React.FC<{
           </div>
         </div>
 
-        {/* Open Auto-Sliding Poster Image */}
+        {/* Open Auto-Sliding Poster Image (Pure White Stage for Crisp Poster Visibility) */}
         <div
-          className="relative w-full h-[320px] sm:h-[400px] bg-gradient-to-b from-[#03150c] via-[#0c2317] to-[#03150c] flex items-center justify-center overflow-hidden select-none"
+          className="relative w-full h-[320px] sm:h-[400px] bg-white flex items-center justify-center overflow-hidden select-none"
           onTouchStart={(e) => {
             touchStartXRef.current = e.touches[0].clientX;
           }}
@@ -427,7 +427,7 @@ const InlineNewsPostersShowcase: React.FC<{
           />
 
           {isPosterNew(currentPoster) && (
-            <span className="khanqah-new-neon-badge absolute top-2.5 start-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold">
+            <span className="khanqah-new-neon-badge absolute z-20 top-2.5 start-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold">
               {t.newBadge}
             </span>
           )}
@@ -435,7 +435,7 @@ const InlineNewsPostersShowcase: React.FC<{
           <button
             type="button"
             onClick={() => setFullscreenPoster(currentPoster)}
-            className="absolute top-2.5 end-2.5 px-2.5 py-1 rounded-xl bg-black/70 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center gap-1 text-[10px] font-bold cursor-pointer transition-colors"
+            className="absolute z-20 top-2.5 end-2.5 px-2.5 py-1 rounded-xl bg-black/70 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center gap-1 text-[10px] font-bold cursor-pointer transition-colors shadow-sm"
             title={isUrFamily ? 'فل اسکرین دیکھیں' : 'Fullscreen'}
           >
             <Maximize2 className="w-3 h-3" />
@@ -447,7 +447,7 @@ const InlineNewsPostersShowcase: React.FC<{
               <button
                 type="button"
                 onClick={handlePrev}
-                className="absolute start-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/65 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center justify-center cursor-pointer transition-colors shadow-md"
+                className="absolute z-20 start-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/65 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center justify-center cursor-pointer transition-colors shadow-md"
                 aria-label={pickLocalizedText(lang, 'پچھلا اشتہار', 'Previous Poster')}
               >
                 <ChevronRight className={`w-4 h-4 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
@@ -455,7 +455,7 @@ const InlineNewsPostersShowcase: React.FC<{
               <button
                 type="button"
                 onClick={handleNext}
-                className="absolute end-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/65 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center justify-center cursor-pointer transition-colors shadow-md"
+                className="absolute z-20 end-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/65 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center justify-center cursor-pointer transition-colors shadow-md"
                 aria-label={pickLocalizedText(lang, 'اگلا اشتہار', 'Next Poster')}
               >
                 <ChevronLeft className={`w-4 h-4 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
@@ -514,10 +514,10 @@ const InlineNewsPostersShowcase: React.FC<{
           <button
             type="button"
             onClick={() => (onOpenAllNews ? onOpenAllNews() : setFullscreenPoster(currentPoster))}
-            className="h-9 px-2 rounded-xl bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] border border-[#f0faf4]/60 text-[10.5px] sm:text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-all whitespace-nowrap shadow-xs"
+            className="h-9 px-1.5 sm:px-2 rounded-xl bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] border border-[#f0faf4]/60 text-[10px] sm:text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-all whitespace-nowrap shadow-xs overflow-hidden"
           >
             <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-            <span>{isUrFamily ? 'تمام اشتہارات +' : 'View All +'}</span>
+            <span className="truncate">{isUrFamily ? 'تمام اشتہارات' : 'View All +'}</span>
           </button>
         </div>
       </div>
