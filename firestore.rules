@@ -184,6 +184,40 @@ service cloud.firestore {
         && data.appVersion.matches('^[0-9]+\\.[0-9]+\\.[0-9]+$');
     }
 
+    function isValidDonation(data) {
+      return data.keys().hasAll([
+          'donationId', 'donorName', 'cityVillage', 'pledgeRelation',
+          'phoneNumber', 'helpType', 'amountPkr', 'deviceId',
+          'platform', 'installMode', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'donationId', 'donorName', 'cityVillage', 'pledgeRelation',
+          'otherSheikhName', 'phoneNumber', 'helpType', 'amountPkr',
+          'receiptFileName', 'receiptDataUrl', 'deviceId',
+          'platform', 'installMode', 'status', 'createdAt', 'verifiedAt'
+        ])
+        && data.donationId is string && data.donationId.size() >= 10 && data.donationId.size() <= 64
+        && data.donationId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.donorName is string && data.donorName.size() >= 1 && data.donorName.size() <= 80
+        && data.cityVillage is string && data.cityVillage.size() >= 1 && data.cityVillage.size() <= 80
+        && data.pledgeRelation is string && data.pledgeRelation.size() >= 1 && data.pledgeRelation.size() <= 120
+        && (!('otherSheikhName' in data) || (data.otherSheikhName is string && data.otherSheikhName.size() <= 80))
+        && data.phoneNumber is string && data.phoneNumber.size() >= 5 && data.phoneNumber.size() <= 24
+        && data.helpType is string && data.helpType.size() >= 1 && data.helpType.size() <= 60
+        && data.amountPkr is int && data.amountPkr >= 1 && data.amountPkr <= 100000000
+        && (!('receiptFileName' in data) || (data.receiptFileName is string && data.receiptFileName.size() <= 120))
+        && (!('receiptDataUrl' in data) || (data.receiptDataUrl is string && data.receiptDataUrl.size() <= 160000))
+        && isValidDeviceId(data.deviceId)
+        && data.platform is string && data.platform.size() > 0 && data.platform.size() <= 16
+        && data.platform in ['android', 'ios', 'desktop']
+        && data.installMode is string && data.installMode.size() > 0 && data.installMode.size() <= 24
+        && data.installMode in ['pwa_standalone', 'apk_webview', 'web_browser']
+        && data.status is string && data.status.size() > 0 && data.status.size() <= 16
+        && data.status in ['new', 'verified']
+        && data.createdAt is timestamp
+        && (!('verifiedAt' in data) || data.verifiedAt is timestamp);
+    }
+
     match /khanqahSchedule/{scheduleId} {
       // Single public official schedule document can be viewed by devotees; list scraping disabled
       allow get: if isValidId(scheduleId) && scheduleId == 'official';
@@ -319,6 +353,30 @@ service cloud.firestore {
         );
 
       allow delete: if isValidDeviceId(deviceId) && isAdmin();
+    }
+
+    match /donations/{donationId} {
+      // Strict PII isolation: only single-owner Admin may read, list, update status, or delete donor submissions
+      allow get: if isValidId(donationId) && isAdmin();
+      allow list: if isAdmin();
+
+      // Any devotee device may submit a new donation form record directly to Firestore
+      allow create: if isValidId(donationId)
+        && isValidDonation(incoming())
+        && incoming().donationId == donationId
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && !('verifiedAt' in incoming());
+
+      // Only verified Admin can mark donation status as verified/new
+      allow update: if isValidId(donationId)
+        && isAdmin()
+        && isValidDonation(incoming())
+        && incoming().donationId == existing().donationId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'verifiedAt']);
+
+      allow delete: if isValidId(donationId) && isAdmin();
     }
   }
 }

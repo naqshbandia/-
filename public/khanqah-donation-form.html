@@ -176,15 +176,7 @@
     <h3>عطیات و صدقات فارم</h3>
     <p class="sub-note">پیسے ادا کرنے کے بعد اسکرین شاٹ منسلک کر کے فارم ارسال کریں</p>
 
-    <form
-      id="mainForm"
-      action="https://formsubmit.co/khanqahdarulfalah@gmail.com"
-      method="POST"
-      enctype="multipart/form-data"
-    >
-      <input type="hidden" name="_subject" value="نیا عطیہ فارم - خانقاہ دارالفلاح" />
-      <input type="hidden" name="_captcha" value="false" />
-      <input type="hidden" name="_template" value="table" />
+    <form id="mainForm">
 
       <div class="form-group">
         <label for="userName">نام</label>
@@ -320,6 +312,197 @@
         }
       });
 
+      function blobToBase64(blob) {
+        return blob.arrayBuffer().then(function (buf) {
+          var bytes = new Uint8Array(buf);
+          var chunkSize = 0x8000;
+          var binary = '';
+          for (var i = 0; i < bytes.length; i += chunkSize) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+          }
+          return btoa(binary);
+        });
+      }
+
+      function getFormSummaryData() {
+        var uName = (document.getElementById('userName') && document.getElementById('userName').value || '').trim();
+        var city = (document.getElementById('cityVillage') && document.getElementById('cityVillage').value || '').trim();
+        var phoneVal = (document.getElementById('phone') && document.getElementById('phone').value || '').trim();
+        var helpVal = (document.getElementById('helpType') && document.getElementById('helpType').value || '').trim();
+        var bayat = pledgeSelect.value || '—';
+        if (bayat === 'کسی اور سے' && otherInput.value.trim()) {
+          bayat = 'کسی اور سے (' + otherInput.value.trim() + ')';
+        }
+        var amtRaw = (customAmount.value || '').trim();
+        var amtVal = amtRaw ? amtRaw + ' روپے' : '—';
+        var caption = [
+          '🕌 عطیات و صدقات فارم — خانقاہ دارالفلاح',
+          '',
+          'نام: ' + (uName || '—'),
+          'شہر / گاؤں: ' + (city || '—'),
+          'بیعت کی نوعیت: ' + bayat,
+          'موبائل / واٹس ایپ: ' + (phoneVal || '—'),
+          'تعاون کی نوعیت: ' + (helpVal || '—'),
+          'رقم: ' + amtVal,
+          '',
+          'جزاک اللہ خیراً کثیرا'
+        ].join('\n');
+
+        return {
+          uName: uName,
+          amtRaw: amtRaw,
+          amtVal: amtVal,
+          helpVal: helpVal,
+          caption: caption,
+          rows: [
+            { label: 'نام', value: uName || '—' },
+            { label: 'شہر / گاؤں', value: city || '—' },
+            { label: 'بیعت کی نوعیت', value: bayat },
+            { label: 'موبائل / واٹس ایپ', value: phoneVal || '—' },
+            { label: 'تعاون کی نوعیت', value: helpVal || '—' },
+            { label: 'رقم (روپے)', value: amtVal }
+          ]
+        };
+      }
+
+      function buildReceiptCanvasAndBlob() {
+        var data = getFormSummaryData();
+        var file = screenshotInput.files && screenshotInput.files[0];
+        return loadScreenshotImg(file).then(function (img) {
+          var width = 900, padX = 48, contentW = width - padX * 2;
+          var mCanvas = document.createElement('canvas'), mCtx = mCanvas.getContext('2d');
+          mCtx.font = 'bold 24px Tahoma, sans-serif';
+          var layouts = data.rows.map(function (r) {
+            var lines = wrapLines(mCtx, r.value, contentW - 250);
+            return { label: r.label, lines: lines, h: Math.max(66, 26 + lines.length * 36) };
+          });
+          var rowsH = layouts.reduce(function (s, r) { return s + r.h + 10; }, 0);
+          var dW = 0, dH = 0, boxH = 0;
+          if (img) {
+            var ratio = Math.min((contentW - 40) / img.width, 420 / img.height, 1);
+            dW = Math.round(img.width * ratio);
+            dH = Math.round(img.height * ratio);
+            boxH = dH + 92;
+          }
+          var totalH = 36 + 190 + 24 + rowsH + (boxH ? boxH + 20 : 0) + 124;
+          var canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = totalH;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, totalH);
+          ctx.strokeStyle = '#064326'; ctx.lineWidth = 8; ctx.strokeRect(16, 16, width - 32, totalH - 32);
+          ctx.fillStyle = '#064326'; ctx.fillRect(padX, 44, contentW, 190);
+          ctx.textAlign = 'center'; ctx.direction = 'rtl';
+          ctx.fillStyle = '#d4af37'; ctx.font = 'bold 34px Tahoma, sans-serif';
+          ctx.fillText('خانقاہ و مدرسہ دارالفلاح', width / 2, 102);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px Tahoma, sans-serif';
+          ctx.fillText('عطیات و صدقات فارم رسید', width / 2, 150);
+          ctx.fillStyle = '#a7f3d0'; ctx.font = '600 18px Tahoma, sans-serif';
+          ctx.fillText('تاریخ: ' + new Date().toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' }), width / 2, 194);
+
+          var curY = 258;
+          layouts.forEach(function (r, idx) {
+            ctx.fillStyle = idx % 2 === 0 ? '#f4fbf6' : '#ffffff';
+            ctx.fillRect(padX, curY, contentW, r.h);
+            ctx.strokeStyle = 'rgba(6, 67, 38, 0.25)'; ctx.lineWidth = 1.5;
+            ctx.strokeRect(padX, curY, contentW, r.h);
+            ctx.textAlign = 'right'; ctx.direction = 'rtl';
+            ctx.fillStyle = '#064326'; ctx.font = 'bold 22px Tahoma, sans-serif';
+            ctx.fillText(r.label + ':', padX + contentW - 20, curY + 40);
+            ctx.fillStyle = '#11261b'; ctx.font = 'bold 23px Tahoma, sans-serif';
+            r.lines.forEach(function (ln, li) {
+              ctx.fillText(ln, padX + contentW - 220, curY + 40 + li * 36);
+            });
+            curY += r.h + 10;
+          });
+
+          if (img && boxH > 0) {
+            ctx.fillStyle = '#f8faf9'; ctx.fillRect(padX, curY, contentW, boxH);
+            ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2; ctx.strokeRect(padX, curY, contentW, boxH);
+            ctx.textAlign = 'center'; ctx.fillStyle = '#064326'; ctx.font = 'bold 21px Tahoma, sans-serif';
+            ctx.fillText('منسلک پیمنٹ اسکرین شاٹ', width / 2, curY + 38);
+            ctx.drawImage(img, Math.round((width - dW) / 2), curY + 56, dW, dH);
+            curY += boxH + 14;
+          }
+
+          ctx.fillStyle = '#ebf2ee'; ctx.fillRect(padX, curY, contentW, 80);
+          ctx.textAlign = 'center'; ctx.fillStyle = '#064326'; ctx.font = 'bold 20px Tahoma, sans-serif';
+          ctx.fillText('نزد ملک آڈہ میراخیل، بنوں · واٹس ایپ: 03369757393', width / 2, curY + 48);
+
+          return new Promise(function (resolve) {
+            canvas.toBlob(function (jpgBlob) {
+              resolve({ canvas: canvas, jpgBlob: jpgBlob, data: data, previewUrl: canvas.toDataURL('image/jpeg', 0.85) });
+            }, 'image/jpeg', 0.92);
+          });
+        });
+      }
+
+      function saveBlobFallback(blob, fileName, mimeType) {
+        var bridge = window.Android;
+        if (bridge && typeof bridge.saveBase64FileToDownloads === 'function') {
+          return blobToBase64(blob).then(function (b64) {
+            if (bridge.saveBase64FileToDownloads(b64, fileName, mimeType)) return;
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          });
+        }
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return Promise.resolve();
+      }
+
+      function shareJpgViaChannel(channel) {
+        var dataCheck = getFormSummaryData();
+        if (!dataCheck.uName || !dataCheck.amtRaw) {
+          statusBox.className = 'error';
+          statusBox.textContent = 'براہِ کرم کم از کم اپنا نام اور رقم درج کریں۔';
+          return;
+        }
+        buildReceiptCanvasAndBlob().then(function (res) {
+          if (!res || !res.jpgBlob) return;
+          var stamp = new Date().toISOString().slice(0, 10);
+          var fileName = 'khanqah-donation-' + stamp + '.jpg';
+          var jpgFile = new File([res.jpgBlob], fileName, { type: 'image/jpeg' });
+          var shareText = channel === 'gmail'
+            ? res.data.caption + '\n\nای میل: khanqahdarulfalah@gmail.com'
+            : res.data.caption;
+          var bridge = window.Android;
+
+          if (bridge && typeof bridge.shareBase64File === 'function') {
+            blobToBase64(res.jpgBlob).then(function (b64) {
+              bridge.shareBase64File(b64, fileName, 'image/jpeg', shareText);
+            });
+            return;
+          }
+
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [jpgFile] })) {
+            navigator.share({ files: [jpgFile], title: 'عطیات و صدقات فارم رسید', text: shareText }).catch(function () {});
+            return;
+          }
+
+          saveBlobFallback(res.jpgBlob, fileName, 'image/jpeg').then(function () {
+            if (channel === 'whatsapp') {
+              var waUrl = 'https://api.whatsapp.com/send?phone=923369757393&text=' + encodeURIComponent(res.data.caption);
+              window.open(waUrl, '_blank', 'noopener,noreferrer');
+            } else {
+              var mailUrl = 'mailto:khanqahdarulfalah@gmail.com?subject=' +
+                encodeURIComponent('نیا عطیہ فارم — ' + (res.data.uName || 'عطیہ کنندہ') + ' (' + res.data.amtVal + ')') +
+                '&body=' + encodeURIComponent(res.data.caption + '\n\nنوٹ: براہِ کرم ڈاؤنلوڈ ہونے والی JPG رسید (' + fileName + ') ای میل میں منسلک کر دیں۔');
+              window.location.href = mailUrl;
+            }
+          });
+        });
+      }
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!customAmount.value || Number(customAmount.value) <= 0) {
@@ -327,41 +510,25 @@
           statusBox.textContent = 'براہِ کرم درست رقم درج کریں۔';
           return;
         }
-        submitBtn.disabled = true;
-        statusBox.className = 'info';
-        statusBox.textContent = 'براہِ کرم انتظار فرمائیں، آپ کا فارم بھیجا جا رہا ہے...';
+        statusBox.className = 'success';
+        statusBox.textContent = 'JPG رسید تیار کی جا رہی ہے...';
 
-        var formData = new FormData(form);
-        if (pledgeSelect.value === 'کسی اور سے' && otherInput.value.trim()) {
-          formData.set('بیعت-کی-نوعیت', 'کسی اور سے (' + otherInput.value.trim() + ')');
-        }
-        formData.set('رقم-روپے', customAmount.value.trim() + ' روپے');
+        buildReceiptCanvasAndBlob().then(function (res) {
+          if (!res) return;
+          statusBox.className = 'success';
+          statusBox.innerHTML =
+            '<div style="margin-bottom:8px;font-weight:700;">جزاک اللہ! آپ کی JPG رسید تیار ہے — ارسال کرنے کے لیے نیچے کلک کریں:</div>' +
+            '<img src="' + res.previewUrl + '" alt="JPG رسید" style="max-height:220px;width:auto;max-width:100%;border-radius:10px;border:1px solid #C49A45;margin:6px auto 10px;display:block;" />' +
+            '<div>' +
+            '<button type="button" id="waJpgActionBtn" style="margin:4px;padding:8px 14px;border-radius:8px;background:#25D366;color:#fff;font-weight:700;border:none;cursor:pointer;">واٹس ایپ پر JPG بھیجیں</button> ' +
+            '<button type="button" id="gmJpgActionBtn" style="margin:4px;padding:8px 14px;border-radius:8px;background:#064326;color:#F5B942;border:1px solid #C49A45;font-weight:700;cursor:pointer;">جی میل پر JPG بھیجیں</button>' +
+            '</div>';
 
-        fetch('https://formsubmit.co/ajax/khanqahdarulfalah@gmail.com', {
-          method: 'POST',
-          headers: { Accept: 'application/json' },
-          body: formData
-        })
-          .then(function (res) {
-            return res.json().catch(function () { return null; }).then(function (data) {
-              return { ok: res.ok, data: data };
-            });
-          })
-          .then(function (result) {
-            if (result.ok && result.data && (result.data.success === 'true' || result.data.success === true)) {
-              statusBox.className = 'success';
-              statusBox.textContent = 'جزاک اللہ! آپ کی معلومات کامیابی سے بھیج دی گئی ہے۔ آپ نیچے سے JPG یا PDF بھی شیئر کر سکتے ہیں۔';
-            } else {
-              form.submit();
-            }
-          })
-          .catch(function () {
-            statusBox.className = 'error';
-            statusBox.textContent = 'ارسال کرنے میں دشواری ہوئی۔ آپ نیچے سے فارم کی JPG یا PDF بنا کر واٹس ایپ پر بھیج سکتے ہیں۔';
-          })
-          .finally(function () {
-            submitBtn.disabled = false;
-          });
+          var waBtn = document.getElementById('waJpgActionBtn');
+          var gmBtn = document.getElementById('gmJpgActionBtn');
+          if (waBtn) waBtn.addEventListener('click', function () { shareJpgViaChannel('whatsapp'); });
+          if (gmBtn) gmBtn.addEventListener('click', function () { shareJpgViaChannel('gmail'); });
+        });
       });
 
       function loadScreenshotImg(file) {
@@ -433,108 +600,35 @@
           statusBox.textContent = 'براہِ کرم کم از کم اپنا نام اور رقم درج کریں تاکہ فارم کی JPG / PDF تیار ہو سکے۔';
           return;
         }
-        var bayat = pledgeSelect.value || '—';
-        if (bayat === 'کسی اور سے' && otherInput.value.trim()) {
-          bayat = 'کسی اور سے (' + otherInput.value.trim() + ')';
-        }
-        var rows = [
-          { label: 'نام', value: uName },
-          { label: 'شہر / گاؤں', value: document.getElementById('cityVillage').value.trim() || '—' },
-          { label: 'بیعت کی نوعیت', value: bayat },
-          { label: 'موبائل / واٹس ایپ', value: document.getElementById('phone').value.trim() || '—' },
-          { label: 'تعاون کی نوعیت', value: document.getElementById('helpType').value || '—' },
-          { label: 'رقم (روپے)', value: amt + ' روپے' }
-        ];
-
-        var file = screenshotInput.files && screenshotInput.files[0];
-        loadScreenshotImg(file).then(function (img) {
-          var width = 900, padX = 48, contentW = width - padX * 2;
-          var mCanvas = document.createElement('canvas'), mCtx = mCanvas.getContext('2d');
-          mCtx.font = 'bold 24px Tahoma, sans-serif';
-          var layouts = rows.map(function (r) {
-            var lines = wrapLines(mCtx, r.value, contentW - 250);
-            return { label: r.label, lines: lines, h: Math.max(66, 26 + lines.length * 36) };
-          });
-          var rowsH = layouts.reduce(function (s, r) { return s + r.h + 10; }, 0);
-          var dW = 0, dH = 0, boxH = 0;
-          if (img) {
-            var ratio = Math.min((contentW - 40) / img.width, 420 / img.height, 1);
-            dW = Math.round(img.width * ratio);
-            dH = Math.round(img.height * ratio);
-            boxH = dH + 92;
-          }
-          var totalH = 36 + 190 + 24 + rowsH + (boxH ? boxH + 20 : 0) + 124;
-          var canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = totalH;
-          var ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, width, totalH);
-          ctx.strokeStyle = '#064326'; ctx.lineWidth = 8; ctx.strokeRect(16, 16, width - 32, totalH - 32);
-          ctx.fillStyle = '#064326'; ctx.fillRect(padX, 44, contentW, 190);
-          ctx.textAlign = 'center'; ctx.direction = 'rtl';
-          ctx.fillStyle = '#d4af37'; ctx.font = 'bold 34px Tahoma, sans-serif';
-          ctx.fillText('خانقاہ و مدرسہ دارالفلاح', width / 2, 102);
-          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px Tahoma, sans-serif';
-          ctx.fillText('عطیات و صدقات فارم رسید', width / 2, 150);
-          ctx.fillStyle = '#a7f3d0'; ctx.font = '600 18px Tahoma, sans-serif';
-          ctx.fillText('تاریخ: ' + new Date().toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' }), width / 2, 194);
-
-          var curY = 258;
-          layouts.forEach(function (r, idx) {
-            ctx.fillStyle = idx % 2 === 0 ? '#f4fbf6' : '#ffffff';
-            ctx.fillRect(padX, curY, contentW, r.h);
-            ctx.strokeStyle = 'rgba(6, 67, 38, 0.25)'; ctx.lineWidth = 1.5;
-            ctx.strokeRect(padX, curY, contentW, r.h);
-            ctx.textAlign = 'right'; ctx.direction = 'rtl';
-            ctx.fillStyle = '#064326'; ctx.font = 'bold 22px Tahoma, sans-serif';
-            ctx.fillText(r.label + ':', padX + contentW - 20, curY + 40);
-            ctx.fillStyle = '#11261b'; ctx.font = 'bold 23px Tahoma, sans-serif';
-            r.lines.forEach(function (ln, li) {
-              ctx.fillText(ln, padX + contentW - 220, curY + 40 + li * 36);
-            });
-            curY += r.h + 10;
-          });
-
-          if (img && boxH > 0) {
-            ctx.fillStyle = '#f8faf9'; ctx.fillRect(padX, curY, contentW, boxH);
-            ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2; ctx.strokeRect(padX, curY, contentW, boxH);
-            ctx.textAlign = 'center'; ctx.fillStyle = '#064326'; ctx.font = 'bold 21px Tahoma, sans-serif';
-            ctx.fillText('منسلک پیمنٹ اسکرین شاٹ', width / 2, curY + 38);
-            ctx.drawImage(img, Math.round((width - dW) / 2), curY + 56, dW, dH);
-            curY += boxH + 14;
-          }
-
-          ctx.fillStyle = '#ebf2ee'; ctx.fillRect(padX, curY, contentW, 80);
-          ctx.textAlign = 'center'; ctx.fillStyle = '#064326'; ctx.font = 'bold 20px Tahoma, sans-serif';
-          ctx.fillText('نزد ملک آڈہ میراخیل، بنوں · واٹس ایپ: 03369757393', width / 2, curY + 48);
-
-          canvas.toBlob(function (jpgBlob) {
-            if (!jpgBlob) return;
-            var stamp = new Date().toISOString().slice(0, 10);
-            function finishFile(f) {
-              if (navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
-                navigator.share({ files: [f], title: 'عطیات فارم رسید', text: 'خانقاہ دارالفلاح عطیات رسید' }).catch(function () {});
-              } else {
-                var a = document.createElement('a');
-                a.href = URL.createObjectURL(f);
-                a.download = f.name;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                statusBox.className = 'success';
-                statusBox.textContent = 'رسید محفوظ ہو گئی ہے — اب آپ اسے واٹس ایپ (03369757393) پر بھیج سکتے ہیں۔';
-              }
+        buildReceiptCanvasAndBlob().then(function (res) {
+          if (!res || !res.jpgBlob) return;
+          var stamp = new Date().toISOString().slice(0, 10);
+          function finishBlob(blob, fName, mime) {
+            var bridge = window.Android;
+            if (bridge && typeof bridge.shareBase64File === 'function') {
+              blobToBase64(blob).then(function (b64) {
+                bridge.shareBase64File(b64, fName, mime, res.data.caption);
+              });
+              return;
             }
-            if (format === 'jpg') {
-              finishFile(new File([jpgBlob], 'khanqah-donation-' + stamp + '.jpg', { type: 'image/jpeg' }));
+            var fileObj = new File([blob], fName, { type: mime });
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+              navigator.share({ files: [fileObj], title: 'عطیات فارم رسید', text: res.data.caption }).catch(function () {});
             } else {
-              jpgBlob.arrayBuffer().then(function (buf) {
-                var pdfBlob = buildPdfFromJpeg(new Uint8Array(buf), canvas.width, canvas.height);
-                finishFile(new File([pdfBlob], 'khanqah-donation-' + stamp + '.pdf', { type: 'application/pdf' }));
+              saveBlobFallback(blob, fName, mime).then(function () {
+                statusBox.className = 'success';
+                statusBox.textContent = 'رسید محفوظ ہو گئی ہے — اب آپ اسے واٹس ایپ یا جی میل پر بھیج سکتے ہیں۔';
               });
             }
-          }, 'image/jpeg', 0.92);
+          }
+          if (format === 'jpg') {
+            finishBlob(res.jpgBlob, 'khanqah-donation-' + stamp + '.jpg', 'image/jpeg');
+          } else {
+            res.jpgBlob.arrayBuffer().then(function (buf) {
+              var pdfBlob = buildPdfFromJpeg(new Uint8Array(buf), res.canvas.width, res.canvas.height);
+              finishBlob(pdfBlob, 'khanqah-donation-' + stamp + '.pdf', 'application/pdf');
+            });
+          }
         });
       }
 

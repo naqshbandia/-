@@ -392,6 +392,118 @@
         "updatedAt",
         "lastActiveAt"
       ]
+    },
+    "DonationSubmission": {
+      "title": "Donation Submission",
+      "description": "PII-isolated donation & sadaqah form submission stored directly in Firestore and readable exclusively by verified Khanqah administrators.",
+      "type": "object",
+      "properties": {
+        "donationId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 10,
+          "maxLength": 64,
+          "description": "Unique donation submission ID matching document ID."
+        },
+        "donorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Donor full name."
+        },
+        "cityVillage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Donor city or village."
+        },
+        "pledgeRelation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Spiritual bay'ah relation selected."
+        },
+        "otherSheikhName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional name of another Sheikh if selected."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 24,
+          "description": "Donor WhatsApp or mobile number (admin-only PII)."
+        },
+        "helpType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Donation category (Zakat, Sadaqah, Hadiyah)."
+        },
+        "amountPkr": {
+          "type": "integer",
+          "description": "Donation amount in PKR (1-100000000)."
+        },
+        "receiptFileName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional payment receipt filename."
+        },
+        "receiptDataUrl": {
+          "type": "string",
+          "maxLength": 160000,
+          "description": "Optional compressed JPEG data URL thumbnail of payment receipt."
+        },
+        "deviceId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 16,
+          "maxLength": 64,
+          "description": "Anonymous device identifier."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "ios", "desktop"],
+          "maxLength": 16,
+          "description": "Client platform category."
+        },
+        "installMode": {
+          "type": "string",
+          "enum": ["pwa_standalone", "apk_webview", "web_browser"],
+          "maxLength": 24,
+          "description": "Client installation mode."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "verified"],
+          "maxLength": 16,
+          "description": "Admin verification status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when donation was submitted."
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp when admin marked donation verified."
+        }
+      },
+      "required": [
+        "donationId",
+        "donorName",
+        "cityVillage",
+        "pledgeRelation",
+        "phoneNumber",
+        "helpType",
+        "amountPkr",
+        "deviceId",
+        "platform",
+        "installMode",
+        "status",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -418,6 +530,10 @@
     "/registrations/{deviceId}": {
       "schema": { "$ref": "#/entities/UserRegistration" },
       "description": "PII-isolated collection storing user-submitted name, mobile number, and device ID; readable only by verified Admins."
+    },
+    "/donations/{donationId}": {
+      "schema": { "$ref": "#/entities/DonationSubmission" },
+      "description": "PII-isolated collection storing donor form submissions and optional compressed payment receipt thumbnails; readable only by verified Admins."
     }
   }
 }

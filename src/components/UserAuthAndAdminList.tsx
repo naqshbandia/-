@@ -5,9 +5,11 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  HeartHandshake,
   Loader2,
   Lock,
   LogOut,
+  MessageCircle,
   Pencil,
   Phone,
   RotateCw,
@@ -39,6 +41,13 @@ import {
   loadSavedUserRegistration,
   submitUserRegistration,
 } from '../utils/installStatsService';
+import {
+  DonationRecord,
+  DonationStatus,
+  deleteAdminDonation,
+  fetchAdminDonations,
+  updateDonationStatus,
+} from '../utils/donationService';
 
 import {
   AppLanguage,
@@ -277,10 +286,13 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<AdminRegistrySnapshot | null>(null);
-  const [activeTab, setActiveTab] = useState<'registrations' | 'devices'>('registrations');
+  const [donations, setDonations] = useState<DonationRecord[]>([]);
+  const [activeTab, setActiveTab] = useState<'registrations' | 'donations' | 'devices'>('registrations');
   const [searchTerm, setSearchTerm] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [updatingDonationId, setUpdatingDonationId] = useState<string | null>(null);
+  const [previewReceiptUrl, setPreviewReceiptUrl] = useState<string | null>(null);
 
   const popupSupported = isGooglePopupSupportedOrigin();
   const inIframe = isInsideCrossOriginIframe();
@@ -290,8 +302,12 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
     setIsLoadingData(true);
     setErrorMsg(null);
     try {
-      const data = await fetchAdminRegistrySnapshot();
+      const [data, donList] = await Promise.all([
+        fetchAdminRegistrySnapshot(),
+        fetchAdminDonations().catch(() => [] as DonationRecord[]),
+      ]);
       setSnapshot(data);
+      setDonations(donList);
     } catch (err) {
       setErrorMsg(
         err instanceof Error && !err.message.startsWith('{')
@@ -454,6 +470,7 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
     setIsSessionVerified(false);
     setAdminEmailInput('');
     setSnapshot(null);
+    setDonations([]);
     onNotify('ایڈمن اکاؤنٹ لاگ آؤٹ ہو گیا');
   };
 
@@ -482,6 +499,44 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
     }
   };
 
+  const handleToggleDonationStatus = async (donation: DonationRecord) => {
+    const nextStatus: DonationStatus = donation.status === 'verified' ? 'new' : 'verified';
+    setUpdatingDonationId(donation.donationId);
+    try {
+      await updateDonationStatus(donation.donationId, nextStatus);
+      setDonations((prev) =>
+        prev.map((d) =>
+          d.donationId === donation.donationId
+            ? { ...d, status: nextStatus, verifiedAtMs: Date.now() }
+            : d
+        )
+      );
+      onNotify(
+        nextStatus === 'verified'
+          ? isUrFamily ? '✓ عطیہ تصدیق شدہ قرار دیا گیا' : 'Donation marked verified'
+          : isUrFamily ? 'عطیہ دوبارہ نیا قرار دیا گیا' : 'Donation marked pending'
+      );
+    } catch {
+      onNotify(isUrFamily ? 'اسٹیٹس اپڈیٹ نہیں ہو سکا' : 'Could not update status');
+    } finally {
+      setUpdatingDonationId(null);
+    }
+  };
+
+  const handleDeleteDonation = async (donationId: string) => {
+    setDeletingId(donationId);
+    try {
+      await deleteAdminDonation(donationId);
+      setDonations((prev) => prev.filter((d) => d.donationId !== donationId));
+      setConfirmDeleteId(null);
+      onNotify(isUrFamily ? 'عطیہ ریکارڈ حذف کر دیا گیا' : 'Donation deleted');
+    } catch {
+      onNotify(isUrFamily ? 'عطیہ حذف نہیں ہو سکا' : 'Could not delete donation');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const filteredRegistrations = useMemo(() => {
     const list = snapshot?.registrations || [];
     const q = searchTerm.trim().toLowerCase();
@@ -493,6 +548,19 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
         r.deviceId.toLowerCase().includes(q)
     );
   }, [snapshot, searchTerm]);
+
+  const filteredDonations = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!q) return donations;
+    return donations.filter(
+      (d) =>
+        d.donorName.toLowerCase().includes(q) ||
+        d.cityVillage.toLowerCase().includes(q) ||
+        d.phoneNumber.toLowerCase().includes(q) ||
+        d.helpType.toLowerCase().includes(q) ||
+        String(d.amountPkr).includes(q)
+    );
+  }, [donations, searchTerm]);
 
   const filteredDevices = useMemo(() => {
     const list = snapshot?.devices || [];
@@ -506,34 +574,70 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
     );
   }, [snapshot, searchTerm]);
 
-  const handleExportCsv = () => {
-    if (!snapshot) return;
-    const isRegsTab = activeTab === 'registrations';
-    const headers = isRegsTab
-      ? ['Full Name', 'Phone Number', 'Device ID', 'Platform', 'Install Mode', 'Installed', 'Registered At', 'Last Active']
-      : ['Device ID', 'Platform', 'Install Mode', 'Installed', 'APK Downloaded', 'Version', 'First Seen', 'Last Active'];
+  const newDonationsCount = useMemo(
+    () => donations.filter((d) => d.status === 'new').length,
+    [donations]
+  );
 
-    const rows = isRegsTab
-      ? filteredRegistrations.map((r) => [
-          r.fullName,
-          r.phoneNumber,
-          r.deviceId,
-          r.platform,
-          r.installMode,
-          r.installed ? 'Yes' : 'No',
-          formatUrduDateTime(r.createdAtMs),
-          formatUrduDateTime(r.lastActiveAtMs),
-        ])
-      : filteredDevices.map((d) => [
-          d.deviceId,
-          d.platform,
-          d.installMode,
-          d.installed ? 'Yes' : 'No',
-          d.apkDownloaded ? 'Yes' : 'No',
-          d.appVersion,
-          formatUrduDateTime(d.createdAtMs),
-          formatUrduDateTime(d.lastActiveAtMs),
-        ]);
+  const handleExportCsv = () => {
+    if (!snapshot && activeTab !== 'donations') return;
+    let headers: string[];
+    let rows: (string | number | boolean)[][];
+    let fileName: string;
+
+    if (activeTab === 'donations') {
+      headers = [
+        'Donor Name',
+        'City/Village',
+        'Phone/WhatsApp',
+        'Bayah Relation',
+        'Other Sheikh',
+        'Help Type',
+        'Amount (PKR)',
+        'Status',
+        'Receipt File',
+        'Submitted At',
+      ];
+      rows = filteredDonations.map((d) => [
+        d.donorName,
+        d.cityVillage,
+        d.phoneNumber,
+        d.pledgeRelation,
+        d.otherSheikhName || '',
+        d.helpType,
+        d.amountPkr,
+        d.status,
+        d.receiptFileName || '',
+        formatUrduDateTime(d.createdAtMs),
+      ]);
+      fileName = `khanqah-donations-${new Date().toISOString().slice(0, 10)}.csv`;
+    } else if (activeTab === 'registrations') {
+      headers = ['Full Name', 'Phone Number', 'Device ID', 'Platform', 'Install Mode', 'Installed', 'Registered At', 'Last Active'];
+      rows = filteredRegistrations.map((r) => [
+        r.fullName,
+        r.phoneNumber,
+        r.deviceId,
+        r.platform,
+        r.installMode,
+        r.installed ? 'Yes' : 'No',
+        formatUrduDateTime(r.createdAtMs),
+        formatUrduDateTime(r.lastActiveAtMs),
+      ]);
+      fileName = `khanqah-registered-users-${new Date().toISOString().slice(0, 10)}.csv`;
+    } else {
+      headers = ['Device ID', 'Platform', 'Install Mode', 'Installed', 'APK Downloaded', 'Version', 'First Seen', 'Last Active'];
+      rows = filteredDevices.map((d) => [
+        d.deviceId,
+        d.platform,
+        d.installMode,
+        d.installed ? 'Yes' : 'No',
+        d.apkDownloaded ? 'Yes' : 'No',
+        d.appVersion,
+        formatUrduDateTime(d.createdAtMs),
+        formatUrduDateTime(d.lastActiveAtMs),
+      ]);
+      fileName = `khanqah-devices-${new Date().toISOString().slice(0, 10)}.csv`;
+    }
 
     const csvLines = [
       headers.map(escapeCsvCell).join(','),
@@ -545,9 +649,7 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = isRegsTab
-      ? `khanqah-registered-users-${new Date().toISOString().slice(0, 10)}.csv`
-      : `khanqah-devices-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = fileName;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -843,11 +945,11 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
               </div>
 
               {/* Tabs */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   onClick={() => setActiveTab('registrations')}
-                  className={`py-2 px-3 rounded-xl text-xs font-extrabold border cursor-pointer transition-all ${
+                  className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold border cursor-pointer transition-all ${
                     activeTab === 'registrations'
                       ? 'bg-[#064326] text-[#F5B942] border-[#F5B942]'
                       : isDark
@@ -859,8 +961,27 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                 </button>
                 <button
                   type="button"
+                  onClick={() => setActiveTab('donations')}
+                  className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold border cursor-pointer transition-all flex items-center justify-center gap-1 ${
+                    activeTab === 'donations'
+                      ? 'bg-[#064326] text-[#F5B942] border-[#F5B942]'
+                      : isDark
+                      ? 'bg-[#0c2317] border-[#C49A45]/30 opacity-80'
+                      : 'bg-white border-[#C49A45]/25 opacity-80'
+                  }`}
+                >
+                  <HeartHandshake className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isUrFamily ? 'عطیات' : 'Donations'} ({filteredDonations.length})</span>
+                  {newDonationsCount > 0 && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-[#F5B942] text-[#09150f] text-[9.5px] font-black">
+                      {newDonationsCount}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setActiveTab('devices')}
-                  className={`py-2 px-3 rounded-xl text-xs font-extrabold border cursor-pointer transition-all ${
+                  className={`py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold border cursor-pointer transition-all ${
                     activeTab === 'devices'
                       ? 'bg-[#064326] text-[#F5B942] border-[#F5B942]'
                       : isDark
@@ -868,7 +989,7 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                       : 'bg-white border-[#C49A45]/25 opacity-80'
                   }`}
                 >
-                  {isUrFamily ? 'تمام ڈیوائسز' : 'All Devices'} ({filteredDevices.length})
+                  {isUrFamily ? 'ڈیوائسز' : 'Devices'} ({filteredDevices.length})
                 </button>
               </div>
 
@@ -957,6 +1078,153 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
                     ))}
                   </div>
                 )
+              ) : activeTab === 'donations' ? (
+                filteredDonations.length === 0 ? (
+                  <div className="py-8 text-center text-xs opacity-75 font-semibold">
+                    {isUrFamily
+                      ? 'ابھی تک کوئی عطیہ فارم موصول نہیں ہوا۔ صارف کے فارم جمع کرتے ہی یہاں فوراً ظاہر ہو جائے گا۔'
+                      : 'No donation submissions yet. New donor submissions will appear here immediately.'}
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {filteredDonations.map((don) => {
+                      const cleanPhone = don.phoneNumber.replace(/[^+0-9]/g, '');
+                      const waPhone = cleanPhone.startsWith('0')
+                        ? `92${cleanPhone.slice(1)}`
+                        : cleanPhone.replace(/^\+/, '');
+                      return (
+                        <div
+                          key={don.donationId}
+                          className={`rounded-2xl border p-3 space-y-2 ${
+                            don.status === 'new'
+                              ? 'border-[#F5B942] shadow-sm ' +
+                                (isDark ? 'bg-[#0e2a1b]' : 'bg-[#fffaf0]')
+                              : isDark
+                              ? 'bg-[#0c2317] border-[#C49A45]/35'
+                              : 'bg-white border-[#C49A45]/25 shadow-2xs'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-xs sm:text-sm font-extrabold">{don.donorName}</span>
+                                <span className="text-[10px] px-2 py-0.5 rounded-md bg-gradient-to-r from-[#F5B942] to-[#C49A45] text-[#09150f] font-black tabular-nums">
+                                  {don.amountPkr.toLocaleString()} {isUrFamily ? 'روپے' : 'PKR'}
+                                </span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#064326]/15 dark:bg-[#F5B942]/15 font-bold">
+                                  {don.helpType}
+                                </span>
+                                <span
+                                  className={`text-[9.5px] px-1.5 py-0.5 rounded-md font-extrabold ${
+                                    don.status === 'verified'
+                                      ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                                      : 'bg-amber-500/25 text-amber-800 dark:text-amber-300'
+                                  }`}
+                                >
+                                  {don.status === 'verified'
+                                    ? isUrFamily ? '✓ تصدیق شدہ' : 'Verified'
+                                    : isUrFamily ? 'نیا پیغام' : 'New'}
+                                </span>
+                              </div>
+
+                              <div className="text-[11px] opacity-85">
+                                <strong>{isUrFamily ? 'شہر / گاؤں:' : 'Location:'}</strong> {don.cityVillage}
+                                {' · '}
+                                <strong>{isUrFamily ? 'بیعت:' : 'Bayah:'}</strong>{' '}
+                                {don.otherSheikhName ? `${don.pledgeRelation} (${don.otherSheikhName})` : don.pledgeRelation}
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold">
+                                <a
+                                  href={`tel:${cleanPhone}`}
+                                  dir="ltr"
+                                  className="inline-flex items-center gap-1 text-[#064326] dark:text-[#F5B942] hover:underline tabular-nums"
+                                >
+                                  <Phone className="w-3 h-3" />
+                                  <span>{don.phoneNumber}</span>
+                                </a>
+                                <a
+                                  href={`https://api.whatsapp.com/send?phone=${waPhone}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#25D366] text-white text-[10px] font-bold"
+                                >
+                                  <MessageCircle className="w-3 h-3 fill-white" />
+                                  <span>{isUrFamily ? 'واٹس ایپ جواب' : 'WhatsApp'}</span>
+                                </a>
+                                <span className="text-[10px] opacity-70" dir="ltr">
+                                  {formatUrduDateTime(don.createdAtMs)}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="shrink-0 flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={updatingDonationId === don.donationId}
+                                onClick={() => handleToggleDonationStatus(don)}
+                                className="px-2 py-1 rounded-lg bg-[#064326] text-[#F5B942] border border-[#C49A45]/50 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                              >
+                                {updatingDonationId === don.donationId
+                                  ? '...'
+                                  : don.status === 'verified'
+                                  ? isUrFamily ? 'تصدیق ہٹائیں' : 'Unverify'
+                                  : isUrFamily ? 'تصدیق کریں' : 'Verify'}
+                              </button>
+                              {confirmDeleteId === don.donationId ? (
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={deletingId === don.donationId}
+                                    onClick={() => handleDeleteDonation(don.donationId)}
+                                    className="px-2 py-1 rounded-lg bg-red-600 text-white text-[10px] font-bold cursor-pointer"
+                                  >
+                                    {deletingId === don.donationId ? '...' : isUrFamily ? 'حذف' : 'Delete'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="px-2 py-1 rounded-lg bg-black/10 dark:bg-white/10 text-[10px] font-bold cursor-pointer"
+                                  >
+                                    {isUrFamily ? 'نہیں' : 'No'}
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(don.donationId)}
+                                  title={isUrFamily ? 'حذف کریں' : 'Delete'}
+                                  className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {don.receiptDataUrl && (
+                            <div className="pt-1 flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setPreviewReceiptUrl(don.receiptDataUrl || null)}
+                                className="inline-flex items-center gap-2 p-1.5 rounded-xl border border-[#C49A45]/45 bg-black/5 dark:bg-white/5 cursor-pointer hover:border-[#F5B942]"
+                              >
+                                <img
+                                  src={don.receiptDataUrl}
+                                  alt={don.receiptFileName || 'Receipt'}
+                                  className="w-12 h-12 object-cover rounded-lg border border-[#C49A45]/40"
+                                />
+                                <span className="text-[10.5px] font-bold text-[#064326] dark:text-[#F5B942]">
+                                  {isUrFamily ? 'رسید اسکرین شاٹ دیکھیں' : 'View Receipt Screenshot'}
+                                </span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
               ) : filteredDevices.length === 0 ? (
                 <div className="py-8 text-center text-xs opacity-75 font-semibold">
                   {isUrFamily ? 'کوئی ڈیوائس ریکارڈ موجود نہیں۔' : 'No device records found.'}
@@ -1024,6 +1292,29 @@ export const AdminRegistryModal: React.FC<AdminRegistryModalProps> = ({
           )}
         </div>
       </div>
+
+      {previewReceiptUrl && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85"
+          onClick={() => setPreviewReceiptUrl(null)}
+        >
+          <div className="relative max-w-lg w-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setPreviewReceiptUrl(null)}
+              className="absolute -top-10 end-0 p-2 rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer"
+              aria-label="Close Preview"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img
+              src={previewReceiptUrl}
+              alt="Payment Receipt"
+              className="w-full max-h-[80vh] object-contain rounded-2xl border-2 border-[#C49A45] bg-white"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

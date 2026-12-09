@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import { defineConfig, Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -74,11 +75,14 @@ export default defineConfig(() => {
   const pruneAiStudioAttachmentsPlugin: Plugin = {
     name: 'kdf-prune-aistudio-attachments',
     apply: 'build',
-    async closeBundle() {
-      const fs = await import('node:fs');
-      const aistudioOut = path.resolve('dist', 'assets', 'aistudio');
-      if (fs.existsSync(aistudioOut)) {
-        fs.rmSync(aistudioOut, { recursive: true, force: true });
+    closeBundle() {
+      try {
+        const distAistudio = path.resolve('dist/assets/aistudio');
+        if (fs.existsSync(distAistudio)) {
+          fs.rmSync(distAistudio, { recursive: true, force: true });
+        }
+      } catch {
+        // Ignore cleanup errors
       }
     },
   };
@@ -162,24 +166,11 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /^https:\/\/naqshbandia\.github\.io\/.*/i,
-              handler: 'NetworkFirst',
-              options: {
-                cacheName: 'kdf-github-feed-cache',
-                networkTimeoutSeconds: 4,
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 30 * 24 * 60 * 60,
-                },
-                cacheableResponse: { statuses: [0, 200] },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/archive\.org\/(metadata|advancedsearch|services|cors)\/.*/i,
+              urlPattern: /^https:\/\/(.*\.)?archive\.org\/(metadata|advancedsearch|services|cors).*/i,
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'kdf-archive-meta-cache',
-                networkTimeoutSeconds: 5,
+                networkTimeoutSeconds: 4,
                 expiration: {
                   maxEntries: 60,
                   maxAgeSeconds: 30 * 24 * 60 * 60,
@@ -188,13 +179,26 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /^https:\/\/(.*\.)?archive\.org\/download\/.*\.(png|jpg|jpeg|webp|gif)$/i,
+              urlPattern: /^https:\/\/(.*\.)?archive\.org\/download\/.*\.(png|jpg|jpeg|webp|gif|pdf|html|txt)$/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'kdf-archive-images-cache',
                 expiration: {
                   maxEntries: 120,
                   maxAgeSeconds: 90 * 24 * 60 * 60,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/naqshbandia\.github\.io\/.*/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'kdf-github-feed-cache',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 30 * 24 * 60 * 60,
                 },
                 cacheableResponse: { statuses: [0, 200] },
               },
@@ -228,4 +232,3 @@ export default defineConfig(() => {
     },
   };
 });
-

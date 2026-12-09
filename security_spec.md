@@ -27,3 +27,6 @@
 14. **Comment Payload Poisoning / Shadow Update**: Updating any `/comments/{id}` or posting > 600-char text or extra fields -> Rejected by `allow update: if false` and `isValidComment()`.
 15. **PII Snooping on `/registrations`**: Calling `getDoc` or `getDocs` on `/registrations` as unauthenticated or non-admin user -> Rejected by `allow get/list: if isAdmin()`.
 16. **Invalid Phone / Shadow Field on `/registrations`**: Submitting script tags in `phoneNumber` or extra `role: 'admin'` field -> Rejected by `isValidRegistration()` regex + `hasOnly`.
+17. **PII Snooping on `/donations`**: Calling `getDoc` or `getDocs` on `/donations` as unauthenticated or non-admin user -> Rejected by `allow get, list: if isAdmin()`.
+18. **Donation Status Spoof / Oversized Receipt**: Creating `/donations/{id}` with `status: 'verified'`, `verifiedAt` set, `amountPkr <= 0`, or >160KB receipt blob -> Rejected by `isValidDonation()` and create-gate checks.
+

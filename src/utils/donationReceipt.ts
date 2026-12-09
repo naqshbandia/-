@@ -1,4 +1,6 @@
 import { emitDownloadPopup } from './downloadHelper';
+import { getAndroidBridge } from './nativeAutoSilent';
+import { WHATSAPP_DIRECT_CHAT_URL } from '../data/appConfig';
 
 export interface DonationReceiptPayload {
   userName: string;
@@ -335,6 +337,44 @@ function buildPdfFromJpeg(
   return new Blob([merged], { type: 'application/pdf' });
 }
 
+async function blobToBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+
+export function buildDonationShareCaption(payload: DonationReceiptPayload): string {
+  const bayatDisplay =
+    payload.pledgeRelation === 'کسی اور سے' && payload.otherSheikhName?.trim()
+      ? `کسی اور سے (${payload.otherSheikhName.trim()})`
+      : payload.pledgeRelation || '—';
+
+  return [
+    '🕌 عطیات و صدقات فارم — خانقاہ دارالفلاح',
+    '',
+    `نام: ${payload.userName.trim() || '—'}`,
+    `شہر / گاؤں: ${payload.cityVillage.trim() || '—'}`,
+    `بیعت کی نوعیت: ${bayatDisplay}`,
+    `واٹس ایپ / موبائل: ${payload.phone.trim() || '—'}`,
+    `تعاون کی نوعیت: ${payload.helpType || '—'}`,
+    `رقم: ${payload.amount.trim() ? `${payload.amount.trim()} روپے` : '—'}`,
+    '',
+    'جزاک اللہ خیراً کثیرا',
+  ].join('\n');
+}
+
+export async function generateReceiptPreviewDataUrl(
+  payload: DonationReceiptPayload
+): Promise<string> {
+  const canvas = await renderDonationReceiptCanvas(payload);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+
 export async function exportReceiptFile(
   payload: DonationReceiptPayload,
   format: 'jpg' | 'pdf'
@@ -367,11 +407,55 @@ export function triggerFileDownload(file: File): void {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+export async function saveReceiptFileToDevice(
+  file: File,
+  title = 'عطیات و صدقات فارم رسید'
+): Promise<boolean> {
+  const bridge = getAndroidBridge();
+  if (bridge && typeof bridge.saveBase64FileToDownloads === 'function') {
+    try {
+      const base64 = await blobToBase64(file);
+      const saved = bridge.saveBase64FileToDownloads(base64, file.name, file.type || 'image/jpeg');
+      if (saved) {
+        emitDownloadPopup({
+          status: 'success',
+          title,
+          fileName: file.name,
+          category: 'file',
+        });
+        return true;
+      }
+    } catch {
+      // Fallback to browser download below
+    }
+  }
+
+  triggerFileDownload(file);
+  emitDownloadPopup({
+    status: 'success',
+    title,
+    fileName: file.name,
+    category: 'file',
+  });
+  return true;
+}
+
 export async function shareOrDownloadReceiptFile(
   file: File,
   title: string,
   text: string
 ): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const bridge = getAndroidBridge();
+  if (bridge && typeof bridge.shareBase64File === 'function') {
+    try {
+      const base64 = await blobToBase64(file);
+      const ok = bridge.shareBase64File(base64, file.name, file.type || 'image/jpeg', text);
+      if (ok) return 'shared';
+    } catch {
+      // Fall through to Web Share / download
+    }
+  }
+
   try {
     if (
       typeof navigator !== 'undefined' &&
@@ -392,12 +476,92 @@ export async function shareOrDownloadReceiptFile(
     }
   }
 
-  triggerFileDownload(file);
-  emitDownloadPopup({
-    status: 'success',
-    title: 'عطیات و صدقات فارم رسید',
-    fileName: file.name,
-    category: 'file',
-  });
+  await saveReceiptFileToDevice(file, title);
   return 'downloaded';
+}
+
+export interface DonationJpgShareResult {
+  outcome: 'shared' | 'fallback_opened' | 'cancelled';
+  fileName: string;
+  previewDataUrl: string;
+}
+
+export async function shareDonationJpgToChannel(
+  payload: DonationReceiptPayload,
+  channel: 'whatsapp' | 'gmail',
+  recipientEmail = 'khanqahdarulfalah@gmail.com'
+): Promise<DonationJpgShareResult> {
+  const canvas = await renderDonationReceiptCanvas(payload);
+  const jpgBlob = await canvasToJpegBlob(canvas);
+  const previewDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  const stamp = new Date().toISOString().slice(0, 10);
+  const fileName = `khanqah-donation-${stamp}.jpg`;
+  const jpgFile = new File([jpgBlob], fileName, { type: 'image/jpeg' });
+
+  const baseCaption = buildDonationShareCaption(payload);
+  const shareText =
+    channel === 'gmail'
+      ? `${baseCaption}\n\nای میل پتہ: ${recipientEmail}`
+      : baseCaption;
+
+  const bridge = getAndroidBridge();
+
+  // 1. Native Android APK share chooser (attaches JPG directly to WhatsApp or Gmail)
+  if (bridge && typeof bridge.shareBase64File === 'function') {
+    try {
+      const base64 = await blobToBase64(jpgBlob);
+      const ok = bridge.shareBase64File(base64, fileName, 'image/jpeg', shareText);
+      if (ok) {
+        return { outcome: 'shared', fileName, previewDataUrl };
+      }
+    } catch {
+      // Fall through to Web Share / download fallback
+    }
+  }
+
+  // 2. Mobile / Modern Browser Web Share API with JPG file attached
+  try {
+    if (
+      typeof navigator !== 'undefined' &&
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [jpgFile] })
+    ) {
+      await navigator.share({
+        files: [jpgFile],
+        title: 'عطیات و صدقات فارم رسید — خانقاہ دارالفلاح',
+        text: shareText,
+      });
+      return { outcome: 'shared', fileName, previewDataUrl };
+    }
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return { outcome: 'cancelled', fileName, previewDataUrl };
+    }
+  }
+
+  // 3. Desktop / Unsupported browser fallback: save the JPG receipt first, then open WhatsApp/Gmail
+  await saveReceiptFileToDevice(jpgFile, 'عطیات فارم JPG رسید');
+
+  if (channel === 'whatsapp') {
+    const waUrl = `${WHATSAPP_DIRECT_CHAT_URL}&text=${encodeURIComponent(
+      `${baseCaption}\n\n📎 (رسید کی JPG تصویر منسلک کر رہا ہوں)`
+    )}`;
+    if (bridge && typeof bridge.openExternalUrl === 'function') {
+      bridge.openExternalUrl(waUrl);
+    } else if (typeof window !== 'undefined') {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+  } else {
+    const subject = `نیا عطیہ فارم — ${payload.userName.trim() || 'عطیہ کنندہ'} (${payload.helpType || 'تعاون'} · ${payload.amount.trim() || '0'} روپے)`;
+    const mailBody = `${baseCaption}\n\nنوٹ: براہِ کرم ڈاؤنلوڈ ہونے والی JPG رسید (${fileName}) اس ای میل کے ساتھ منسلک کر دیں۔`;
+    const mailtoUrl = `mailto:${recipientEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody)}`;
+    if (bridge && typeof bridge.openExternalUrl === 'function') {
+      bridge.openExternalUrl(mailtoUrl);
+    } else if (typeof window !== 'undefined') {
+      window.location.href = mailtoUrl;
+    }
+  }
+
+  return { outcome: 'fallback_opened', fileName, previewDataUrl };
 }

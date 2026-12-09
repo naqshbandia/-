@@ -1,8 +1,16 @@
 import React from 'react';
-import { X, MessageCircle, Youtube, Facebook, ExternalLink, Sparkles, ShieldCheck, FileText, HeartHandshake, Copy, Check, Globe, Upload, Send, CheckCircle2, AlertCircle, Share2, Download } from 'lucide-react';
+import { X, MessageCircle, Youtube, Facebook, ExternalLink, Sparkles, ShieldCheck, FileText, HeartHandshake, Copy, Check, Globe, Upload, Send, CheckCircle2, AlertCircle, Share2, Download, Mail } from 'lucide-react';
 import { OFFICIAL_WHATSAPP_LINKS, WHATSAPP_DIRECT_CHAT_URL, BLOGGER_HOME_URL, SHEIKH_GLASS_BANNER_URL, OFFICIAL_APK_URL, getAppGiftWhatsAppShareUrl } from '../data/appConfig';
 import khanqahLuxuryLogoImg from '../assets/images/khanqah_luxury_logo_1795501565146.jpg';
 import { CombinedInstallStats, recordApkDownloadClick } from '../utils/installStatsService';
+import { submitDonationToFirestore } from '../utils/donationService';
+import {
+  exportReceiptFile,
+  generateReceiptPreviewDataUrl,
+  saveReceiptFileToDevice,
+  shareDonationJpgToChannel,
+  DonationReceiptPayload,
+} from '../utils/donationReceipt';
 import {
   AppLanguage,
   DEFAULT_LANGUAGE,
@@ -243,8 +251,7 @@ export const IntroKhanqahModal: React.FC<{ isOpen: boolean; onClose: () => void;
 // 11. عطیات و صدقہ جاریہ (Donations & Sadqa-e-Jariya Form Modal)
 const SHEIKH_ARCHIVE_PNG = 'https://ia801004.us.archive.org/12/items/1743133488972_202509/Website-Logo--1761190197926.png';
 const SADAQAH_FORM_LOGO = 'https://archive.org/download/1743133488972_202509/%D8%B5%D8%AF%D8%A7%D8%A6%DB%92-%D9%81%D9%82%DB%8C%D8%B1%D8%A7%D9%86%DB%81--1771060659812.png';
-const FORMSUBMIT_DIRECT_URL = 'https://formsubmit.co/khanqahdarulfalah@gmail.com';
-const FORMSUBMIT_AJAX_URL = 'https://formsubmit.co/ajax/khanqahdarulfalah@gmail.com';
+const DONATION_RECIPIENT_EMAIL = 'khanqahdarulfalah@gmail.com';
 const PRESET_AMOUNTS = ['10', '50', '100', '200', '500', '1000'];
 
 export const DonationModal: React.FC<{
@@ -258,7 +265,6 @@ export const DonationModal: React.FC<{
   const [copiedKey, setCopiedKey] = React.useState<'iban' | 'ep' | null>(null);
   const [imgError, setImgError] = React.useState(false);
   const [formLogoError, setFormLogoError] = React.useState(false);
-  const formElementRef = React.useRef<HTMLFormElement | null>(null);
 
   // Native form fields
   const [userName, setUserName] = React.useState('');
@@ -271,10 +277,23 @@ export const DonationModal: React.FC<{
   const [screenshotFile, setScreenshotFile] = React.useState<File | null>(null);
   const [submitState, setSubmitState] = React.useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = React.useState('');
+  const [receiptPreviewUrl, setReceiptPreviewUrl] = React.useState<string | null>(null);
+  const [busyAction, setBusyAction] = React.useState<'whatsapp' | 'gmail' | 'jpg' | 'pdf' | null>(null);
 
   const labels = getDonationLabels(lang);
   const ex = getAppExtraStrings(lang);
   const dir = getDir(lang);
+
+  const buildCurrentPayload = (): DonationReceiptPayload => ({
+    userName,
+    cityVillage,
+    pledgeRelation,
+    otherSheikhName,
+    phone,
+    helpType,
+    amount,
+    screenshotFile,
+  });
 
   const handleCopy = (val: string, key: 'iban' | 'ep') => {
     navigator.clipboard
@@ -294,6 +313,8 @@ export const DonationModal: React.FC<{
     setShowForm(false);
     setSubmitState('idle');
     setStatusMessage('');
+    setReceiptPreviewUrl(null);
+    setBusyAction(null);
     onClose();
   };
 
@@ -343,146 +364,170 @@ export const DonationModal: React.FC<{
       return;
     }
 
-    const fullPledgeText =
-      pledgeRelation === 'کسی اور سے' && otherSheikhName.trim()
-        ? `کسی اور سے (${otherSheikhName.trim()})`
-        : pledgeRelation;
-
     setSubmitState('submitting');
     setStatusMessage(
       pickLocalizedText(
         lang,
-        'براہِ کرم انتظار فرمائیں، آپ کا فارم بھیجا جا رہا ہے...',
-        'Please wait, submitting your form...'
+        'براہِ کرم انتظار فرمائیں، آپ کا فارم محفوظ طریقے سے خانقاہ پینل میں بھیجا جا رہا ہے اور JPG رسید تیار کی جا رہی ہے...',
+        'Please wait, saving your form to the Khanqah panel and preparing your JPG receipt...'
       )
     );
 
-    const formData = new FormData();
-    formData.append('نام', userName.trim());
-    formData.append('شہر-و-گاؤں', cityVillage.trim());
-    formData.append('بیعت-کی-نوعیت', fullPledgeText);
-    if (pledgeRelation === 'کسی اور سے' && otherSheikhName.trim()) {
-      formData.append('شیخ-کا-نام', otherSheikhName.trim());
-    }
-    formData.append('واٹس-ایپ-نمبر', phone.trim());
-    formData.append('تعاون-کی-نوعیت', helpType);
-    formData.append('رقم-روپے', `${amount.trim()} روپے`);
-    formData.append('_subject', `نیا عطیہ فارم — ${userName.trim()} (${helpType} · ${amount.trim()} روپے)`);
-    formData.append('_captcha', 'false');
-    formData.append('_template', 'table');
-    if (screenshotFile) {
-      formData.append('رسید-اسکرین-شاٹ', screenshotFile);
-    }
+    const payload = buildCurrentPayload();
+    generateReceiptPreviewDataUrl(payload)
+      .then((preview) => setReceiptPreviewUrl(preview))
+      .catch(() => {});
 
     const markSubmittedSuccess = () => {
       setSubmitState('success');
       setStatusMessage(
         pickLocalizedText(
           lang,
-          'جزاک اللہ! آپ کا عطیہ فارم اور میسج فوراً ہمیں موصول ہو گیا ہے۔ اب آپ نیچے بٹن سے شیخ صاحب کو واٹس ایپ پر بھی فوراً شیئر کر سکتے ہیں۔',
-          'JazakAllah! Your donation form message has been delivered immediately. You can also tap below to share directly with Hazrat Sheikh on WhatsApp.'
+          'جزاک اللہ! آپ کا عطیہ فارم ایڈمن پینل میں محفوظ ہو گیا ہے اور نیچے JPG رسید تیار ہے۔ اب آپ ایک کلک پر واٹس ایپ یا جی میل پر JPG رسید بھیج سکتے ہیں۔',
+          'JazakAllah! Your donation form has been saved and your JPG receipt is ready below. Tap WhatsApp or Gmail below to send the JPG directly.'
         )
       );
       if (onNotify) {
         onNotify(
           pickLocalizedText(
             lang,
-            'عطیات فارم کامیابی سے بھیج دیا گیا! جزاک اللہ',
-            'Donation form submitted successfully! JazakAllah'
+            'عطیات فارم موصول اور JPG رسید تیار ہو گئی!',
+            'Donation saved & JPG receipt generated!'
           )
         );
       }
     };
 
     try {
-      const response = await fetch(FORMSUBMIT_AJAX_URL, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-        },
-        body: formData,
+      await submitDonationToFirestore({
+        donorName: userName.trim(),
+        cityVillage: cityVillage.trim(),
+        pledgeRelation,
+        otherSheikhName: pledgeRelation === 'کسی اور سے' ? otherSheikhName.trim() : undefined,
+        phoneNumber: phone.trim(),
+        helpType,
+        amount: amount.trim(),
+        screenshotFile,
       });
-
-      const data = await response.json().catch(() => null);
-      if (response.ok && (data?.success === 'true' || data?.success === true || !data?.message)) {
-        markSubmittedSuccess();
-      } else if (typeof navigator !== 'undefined' && navigator.onLine && formElementRef.current) {
-        // Hidden iframe POST fallback delivers full form + screenshot to Google/Gmail without leaving the app
-        formElementRef.current.submit();
-        markSubmittedSuccess();
-      } else {
-        setSubmitState('error');
-        setStatusMessage(
-          data?.message ||
-            pickLocalizedText(
-              lang,
-              'فارم بھیجنے میں عارضی دشواری پیش آئی۔ براہِ کرم نیچے والے بٹن سے شیخ صاحب کو واٹس ایپ پر فوراً شیئر کر دیں۔',
-              'Could not submit online right now. Please tap the WhatsApp button below to share directly with Hazrat Sheikh.'
-            )
-        );
-      }
+      markSubmittedSuccess();
     } catch {
-      if (typeof navigator !== 'undefined' && navigator.onLine && formElementRef.current) {
-        formElementRef.current.submit();
-        markSubmittedSuccess();
-      } else {
-        setSubmitState('error');
-        setStatusMessage(
-          pickLocalizedText(
-            lang,
-            'انٹرنیٹ یا سرور کی خرابی کی وجہ سے فارم نہیں جا سکا۔ براہِ کرم نیچے والے بٹن سے شیخ صاحب کو واٹس ایپ پر شیئر کر دیں۔',
-            'Network issue prevented online submission. Please use the WhatsApp button below to send directly to Hazrat Sheikh.'
-          )
-        );
-      }
-    }
-  };
-
-  const fullPledgeSummary =
-    pledgeRelation === 'کسی اور سے' && otherSheikhName.trim()
-      ? `کسی اور سے (${otherSheikhName.trim()})`
-      : pledgeRelation || '—';
-
-  const buildSheikhWhatsAppUrl = () => {
-    const lines = [
-      '🕌 *عطیات و صدقات فارم — خانقاہ دارالفلاح*',
-      '',
-      `👤 *نام:* ${userName.trim() || '—'}`,
-      `📍 *شہر / گاؤں:* ${cityVillage.trim() || '—'}`,
-      `🤲 *بیعت:* ${fullPledgeSummary}`,
-      `📞 *واٹس ایپ / موبائل:* ${phone.trim() || '—'}`,
-      `💛 *تعاون کی قسم:* ${helpType || '—'}`,
-      `💰 *رقم:* ${amount.trim() ? `${amount.trim()} روپے` : '—'}`,
-      screenshotFile
-        ? `📎 *رسید:* اسکرین شاٹ منسلک کر دیا ہے (${screenshotFile.name})`
-        : '📎 *رسید:* ادائیگی کا اسکرین شاٹ واٹس ایپ چیٹ میں منسلک کر رہا ہوں',
-      '',
-      'جزاک اللہ خیراً کثیرا',
-    ];
-    return `${WHATSAPP_DIRECT_CHAT_URL}&text=${encodeURIComponent(lines.join('\n'))}`;
-  };
-
-  const handleSheikhWhatsAppClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!userName.trim() || !amount.trim()) {
-      e.preventDefault();
       setSubmitState('error');
       setStatusMessage(
         pickLocalizedText(
           lang,
-          'شیخ صاحب کو واٹس ایپ پر شیئر کرنے کے لیے براہِ کرم کم از کم اپنا نام اور رقم درج کریں۔',
-          'Please enter at least your name and amount before sharing with Hazrat Sheikh on WhatsApp.'
+          'انٹرنیٹ کنکشن کی وجہ سے آن لائن ارسال نہیں ہو سکا، لیکن آپ کی JPG رسید تیار ہے۔ نیچے بٹن سے واٹس ایپ یا جی میل پر JPG بھیج دیں۔',
+          'Online delivery failed due to network issue, but your JPG receipt is ready. Use WhatsApp or Gmail below to send the JPG.'
+        )
+      );
+    }
+  };
+
+  const handleShareJpgChannel = async (channel: 'whatsapp' | 'gmail') => {
+    if (!userName.trim() || !amount.trim()) {
+      setSubmitState('error');
+      setStatusMessage(
+        pickLocalizedText(
+          lang,
+          channel === 'whatsapp'
+            ? 'واٹس ایپ پر JPG رسید بھیجنے کے لیے براہِ کرم کم از کم اپنا نام اور رقم درج کریں۔'
+            : 'جی میل پر JPG رسید بھیجنے کے لیے براہِ کرم کم از کم اپنا نام اور رقم درج کریں۔',
+          'Please enter at least your name and amount before sending the JPG receipt.'
         )
       );
       return;
     }
-    if (onNotify) {
-      onNotify(
+
+    setBusyAction(channel);
+    try {
+      const result = await shareDonationJpgToChannel(
+        buildCurrentPayload(),
+        channel,
+        DONATION_RECIPIENT_EMAIL
+      );
+      setReceiptPreviewUrl(result.previewDataUrl);
+
+      if (result.outcome === 'shared') {
+        setSubmitState('success');
+        const msg = pickLocalizedText(
+          lang,
+          channel === 'whatsapp'
+            ? 'JPG رسید تیار ہے — فہرست سے واٹس ایپ منتخب کر کے براہِ راست تصویر بھیج دیں۔'
+            : `JPG رسید تیار ہے — جی میل منتخب کر کے ${DONATION_RECIPIENT_EMAIL} پر براہِ راست تصویر بھیج دیں۔`,
+          channel === 'whatsapp'
+            ? 'JPG receipt ready — select WhatsApp from the share sheet to send the image directly.'
+            : `JPG receipt ready — select Gmail to send the image directly to ${DONATION_RECIPIENT_EMAIL}.`
+        );
+        setStatusMessage(msg);
+        if (onNotify) onNotify(msg);
+      } else if (result.outcome === 'fallback_opened') {
+        setSubmitState('success');
+        const msg = pickLocalizedText(
+          lang,
+          channel === 'whatsapp'
+            ? `JPG رسید (${result.fileName}) محفوظ ہو گئی ہے اور واٹس ایپ کھل گیا ہے — براہِ کرم چیٹ میں یہ JPG تصویر منسلک کر کے بھیج دیں۔`
+            : `JPG رسید (${result.fileName}) محفوظ ہو گئی ہے اور جی میل کھل گیا ہے — براہِ کرم ای میل میں یہ JPG تصویر منسلک کر کے بھیج دیں۔`,
+          channel === 'whatsapp'
+            ? `JPG receipt (${result.fileName}) downloaded and WhatsApp opened — please attach the downloaded JPG image in the chat.`
+            : `JPG receipt (${result.fileName}) downloaded and Gmail opened — please attach the downloaded JPG image to the email.`
+        );
+        setStatusMessage(msg);
+        if (onNotify) onNotify(msg);
+      }
+    } catch {
+      setSubmitState('error');
+      setStatusMessage(
         pickLocalizedText(
           lang,
-          'شیخ صاحب کے واٹس ایپ پر پیغام کھولا جا رہا ہے...',
-          'Opening Hazrat Sheikh WhatsApp message...'
+          'JPG رسید تیار کرنے میں دقت پیش آئی، براہِ کرم دوبارہ کوشش کریں۔',
+          'Could not generate JPG receipt. Please try again.'
         )
       );
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleDownloadReceiptFormat = async (format: 'jpg' | 'pdf') => {
+    if (!userName.trim() || !amount.trim()) {
+      setSubmitState('error');
+      setStatusMessage(
+        pickLocalizedText(
+          lang,
+          'رسید محفوظ کرنے کے لیے براہِ کرم کم از کم اپنا نام اور رقم درج کریں۔',
+          'Please enter at least your name and amount to download the receipt.'
+        )
+      );
+      return;
+    }
+
+    setBusyAction(format);
+    try {
+      const payload = buildCurrentPayload();
+      const [file, preview] = await Promise.all([
+        exportReceiptFile(payload, format),
+        generateReceiptPreviewDataUrl(payload).catch(() => null),
+      ]);
+      if (preview) setReceiptPreviewUrl(preview);
+      await saveReceiptFileToDevice(file, 'عطیات و صدقات فارم رسید');
+      setSubmitState('success');
+      const msg = pickLocalizedText(
+        lang,
+        `${format.toUpperCase()} رسید (${file.name}) ڈاؤنلوڈ فولڈر میں محفوظ ہو گئی ہے۔`,
+        `${format.toUpperCase()} receipt (${file.name}) saved to downloads.`
+      );
+      setStatusMessage(msg);
+      if (onNotify) onNotify(msg);
+    } catch {
+      setSubmitState('error');
+      setStatusMessage(
+        pickLocalizedText(
+          lang,
+          'رسید ڈاؤنلوڈ کرنے میں مسئلہ پیش آیا۔',
+          'Could not download receipt.'
+        )
+      );
+    } finally {
+      setBusyAction(null);
     }
   };
 
@@ -648,28 +693,10 @@ export const DonationModal: React.FC<{
               </p>
             </div>
 
-            <iframe
-              name="kdf_donation_submit_frame"
-              title="Donation Submission Frame"
-              className="hidden"
-            />
-
             <form
-              ref={formElementRef}
-              action={FORMSUBMIT_DIRECT_URL}
-              method="POST"
-              encType="multipart/form-data"
-              target="kdf_donation_submit_frame"
               onSubmit={handleSubmitForm}
               className="space-y-2"
             >
-              <input type="hidden" name="_captcha" value="false" />
-              <input type="hidden" name="_template" value="table" />
-              <input
-                type="hidden"
-                name="_subject"
-                value={`نیا عطیہ فارم — ${userName.trim() || 'عطیہ کنندہ'} (${helpType || 'تعاون'} · ${amount.trim() || '0'} روپے)`}
-              />
               <div>
                 <label className="block text-xs font-bold mb-0.5">
                   {pickLocalizedText(lang, 'نام', 'Full Name')}
@@ -874,37 +901,106 @@ export const DonationModal: React.FC<{
                 </div>
               )}
 
+              {receiptPreviewUrl && (
+                <div
+                  className={`rounded-xl border p-2 text-center space-y-1.5 ${
+                    isDark ? 'bg-[#09150f] border-[#C49A45]/50' : 'bg-white border-[#C49A45]/45'
+                  }`}
+                >
+                  <p className="text-[11px] font-bold text-[#065f46] dark:text-[#F5B942]">
+                    {pickLocalizedText(lang, 'تیار شدہ JPG رسید', 'Generated JPG Receipt')}
+                  </p>
+                  <img
+                    src={receiptPreviewUrl}
+                    alt={pickLocalizedText(lang, 'عطیات JPG رسید', 'Donation JPG Receipt')}
+                    className="max-h-56 w-auto mx-auto rounded-lg border border-[#C49A45]/40 shadow-sm object-contain"
+                  />
+                </div>
+              )}
+
               {/* 1. Primary Instant Submit Button */}
               <button
                 type="submit"
-                disabled={submitState === 'submitting'}
+                disabled={submitState === 'submitting' || busyAction !== null}
                 className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] hover:brightness-105 disabled:opacity-60 text-[#09150f] font-extrabold text-sm flex items-center justify-center gap-2 shadow-md border border-[#f0faf4]/40 cursor-pointer active:scale-98 transition-all"
               >
                 <Send className="w-4 h-4 shrink-0" />
                 <span>
                   {submitState === 'submitting'
-                    ? pickLocalizedText(lang, 'فارم بھیجا جا رہا ہے...', 'Submitting Form...')
+                    ? pickLocalizedText(lang, 'فارم اور JPG رسید تیار ہو رہی ہے...', 'Submitting & Preparing JPG...')
                     : pickLocalizedText(lang, 'فارم سبمٹ کریں (فوراً ارسال کریں)', 'Submit Form Immediately')}
                 </span>
               </button>
 
-              {/* 2. Instant Sheikh Sahib WhatsApp Share Button */}
-              <a
-                href={buildSheikhWhatsAppUrl()}
-                target="_blank"
-                rel="noreferrer"
-                onClick={handleSheikhWhatsAppClick}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1faa4e] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md border border-white/25 cursor-pointer active:scale-98 transition-all"
-              >
-                <MessageCircle className="w-4 h-4 fill-white shrink-0" />
-                <span>
-                  {pickLocalizedText(
-                    lang,
-                    'شیخ صاحب کو فوراً واٹس ایپ پر شیئر کریں',
-                    'Share Immediately to Hazrat Sheikh on WhatsApp'
-                  )}
-                </span>
-              </a>
+              {/* 2. Send JPG Receipt via WhatsApp & Gmail */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => handleShareJpgChannel('whatsapp')}
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1faa4e] disabled:opacity-60 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md border border-white/25 cursor-pointer active:scale-98 transition-all"
+                >
+                  <MessageCircle className="w-4 h-4 fill-white shrink-0" />
+                  <span>
+                    {busyAction === 'whatsapp'
+                      ? pickLocalizedText(lang, 'JPG تیار ہو رہی ہے...', 'Preparing JPG...')
+                      : pickLocalizedText(lang, 'واٹس ایپ پر JPG بھیجیں', 'Send JPG on WhatsApp')}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => handleShareJpgChannel('gmail')}
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#064326] hover:bg-[#095c34] disabled:opacity-60 text-[#F5B942] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md border border-[#C49A45]/60 cursor-pointer active:scale-98 transition-all"
+                >
+                  <Mail className="w-4 h-4 shrink-0" />
+                  <span>
+                    {busyAction === 'gmail'
+                      ? pickLocalizedText(lang, 'JPG تیار ہو رہی ہے...', 'Preparing JPG...')
+                      : pickLocalizedText(lang, 'جی میل پر JPG بھیجیں', 'Send JPG via Gmail')}
+                  </span>
+                </button>
+              </div>
+
+              {/* 3. Direct JPG / PDF Save Buttons */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => handleDownloadReceiptFormat('jpg')}
+                  className={`w-full py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold border flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60 ${
+                    isDark
+                      ? 'bg-[#0c2317] hover:bg-[#103020] text-[#f0faf4] border-[#C49A45]/45'
+                      : 'bg-[#f0faf4] hover:bg-[#e2f2e9] text-[#064326] border-[#C49A45]/45'
+                  }`}
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0 text-[#C49A45]" />
+                  <span>
+                    {busyAction === 'jpg'
+                      ? pickLocalizedText(lang, 'محفوظ ہو رہی ہے...', 'Saving...')
+                      : pickLocalizedText(lang, 'JPG رسید محفوظ کریں', 'Save JPG Receipt')}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => handleDownloadReceiptFormat('pdf')}
+                  className={`w-full py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold border flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60 ${
+                    isDark
+                      ? 'bg-[#0c2317] hover:bg-[#103020] text-[#f0faf4] border-[#C49A45]/45'
+                      : 'bg-[#f0faf4] hover:bg-[#e2f2e9] text-[#064326] border-[#C49A45]/45'
+                  }`}
+                >
+                  <FileText className="w-3.5 h-3.5 shrink-0 text-[#C49A45]" />
+                  <span>
+                    {busyAction === 'pdf'
+                      ? pickLocalizedText(lang, 'محفوظ ہو رہی ہے...', 'Saving...')
+                      : pickLocalizedText(lang, 'PDF رسید محفوظ کریں', 'Save PDF Receipt')}
+                  </span>
+                </button>
+              </div>
             </form>
           </div>
         )}
