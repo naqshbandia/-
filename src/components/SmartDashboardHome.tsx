@@ -22,7 +22,6 @@ import {
   CalendarDays,
   X,
   MessageSquare,
-  ShieldCheck,
   ChevronLeft,
   ChevronRight,
   Maximize2,
@@ -31,7 +30,7 @@ import {
 import { BannuTimetableModal } from './BannuTimetableModal';
 import { LocationPickerModal } from './LocationPickerModal';
 import { CommentsBox, CommentsModal, AllCommentsModal } from './CommentsBox';
-import { CompactSignInBar, AdminRegistryModal } from './UserAuthAndAdminList';
+import { CompactSignInBar } from './UserAuthAndAdminList';
 import { ScrollRevealItem } from './ScrollRevealItem';
 import { CommentTargetType, makeCommentTargetId } from '../utils/commentsService';
 import {
@@ -106,7 +105,6 @@ import {
   requestCurrentCoordinates,
 } from '../utils/nativeAutoSilent';
 import {
-  ADMIN_REDIRECT_PENDING_KEY,
   loadCachedKhanqahSchedule,
   fetchKhanqahScheduleFromGitHubHtml,
 } from '../utils/khanqahScheduleService';
@@ -667,23 +665,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
     targetTitle: string;
   } | null>(null);
   const [isAllCommentsOpen, setIsAllCommentsOpen] = useState(false);
-  const [isAdminRegistryOpen, setIsAdminRegistryOpen] = useState(() => {
-    try {
-      const sp = new URLSearchParams(window.location.search);
-      if (sp.get('openAdmin') === '1' || sp.get('admin') === '1') {
-        sp.delete('openAdmin');
-        sp.delete('admin');
-        const nextQuery = sp.toString();
-        const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`;
-        window.history.replaceState(window.history.state, '', nextUrl);
-        return true;
-      }
-      if (sessionStorage.getItem(ADMIN_REDIRECT_PENDING_KEY) === '1') {
-        return true;
-      }
-    } catch {}
-    return false;
-  });
 
   // Prayer Cache State (uses cached GPS timings OR exact today's Bannu Permanent Calendar)
   const [prayerData, setPrayerData] = useState<PrayerCache | null>(() => {
@@ -2263,15 +2244,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setIsAdminRegistryOpen(true)}
-                    className="px-2 py-1 rounded-lg border border-[#C49A45]/60 bg-[#064326]/10 dark:bg-[#F5B942]/15 hover:bg-[#F5B942]/25 text-[10px] font-extrabold text-[#064326] dark:text-[#F5B942] inline-flex items-center gap-1 cursor-pointer transition-colors"
-                    title={pickLocalizedText(lang, 'ایڈمن لسٹ (صارفین و ڈیوائسز)', 'Admin List (Users & Devices)')}
-                  >
-                    <ShieldCheck className="w-3 h-3 shrink-0" />
-                    <span>{pickLocalizedText(lang, 'ایڈمن لسٹ', 'Admin List')}</span>
-                  </button>
-                  <button
-                    type="button"
                     onClick={installStats.refreshStats}
                     className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
                     title={t.refreshBtn}
@@ -2463,14 +2435,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
         isDark={isDark}
         lang={lang}
         onNotify={onNotify}
-      />
-
-      <AdminRegistryModal
-        isOpen={isAdminRegistryOpen}
-        onClose={() => setIsAdminRegistryOpen(false)}
-        isDark={isDark}
-        onNotify={onNotify}
-        lang={lang}
       />
     </div>
   );

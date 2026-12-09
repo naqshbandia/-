@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>خانقاہ دارالفلاح — پرائیویٹ ایڈمن پینل</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#064326" />
+  <link rel="icon" type="image/png" href="./kdf-favicon-v4.png?v=6" />
+  <link rel="apple-touch-icon" href="./kdf-apple-touch-v4.png?v=6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07130d;
+      --surface: #0c2116;
+      --surface-2: #102b1d;
+      --emerald: #064326;
+      --gold: #F5B942;
+      --gold-dim: #C49A45;
+      --text: #f0faf4;
+      --muted: #a6c4b3;
+      --border: rgba(196, 154, 69, 0.35);
+      --danger: #ef4444;
+      --ok: #25D366;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Tajawal', Tahoma, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top center, #0d2b1c 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(90deg, #052e1b 0%, #091c12 50%, #052e1b 100%);
+      border-bottom: 2px solid var(--gold-dim);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.12); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-gold {
+      background: linear-gradient(135deg, #F5B942, #C49A45);
+      color: #09150f;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .btn-green {
+      background: #1a8f49;
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-wa {
+      background: #25D366;
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    .hidden { display: none !important; }
+
+    /* Auth Gate */
+    .lock-wrap {
+      max-width: 440px;
+      margin: 36px auto;
+      text-align: center;
+    }
+    .lock-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: rgba(245, 185, 66, 0.12);
+      border: 1.5px solid var(--gold-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: var(--gold);
+    }
+    .input-wrap {
+      position: relative;
+      margin: 14px 0 10px;
+    }
+    .input {
+      width: 100%;
+      background: #07130d;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+    .input:focus { border-color: var(--gold); }
+    .eye-btn {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 6px;
+    }
+    .alert {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+    .alert-err {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .alert-ok {
+      background: rgba(37, 211, 102, 0.14);
+      border: 1px solid rgba(37, 211, 102, 0.45);
+      color: #bbf7d0;
+    }
+    .alert-info {
+      background: rgba(245, 185, 66, 0.12);
+      border: 1px solid var(--border);
+      color: #fde68a;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Toolbar & Tabs */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .search-box {
+      flex: 1 1 220px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1 1 130px;
+      padding: 10px 10px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #064326, #0f5d38);
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 4px 14px rgba(245, 185, 66, 0.18);
+    }
+    .badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #09150f;
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+
+    /* List Items */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row-card.verified {
+      border-color: rgba(37, 211, 102, 0.5);
+    }
+    .row-main {
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+    .row-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 14.5px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(245, 185, 66, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+    }
+    .pill-ok {
+      background: rgba(37, 211, 102, 0.16);
+      color: #86efac;
+      border-color: rgba(37, 211, 102, 0.45);
+    }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 4px;
+    }
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .receipt-thumb {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold-dim);
+      cursor: pointer;
+      background: #07130d;
+    }
+
+    /* Schedule Editor */
+    .sched-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 10px;
+    }
+    .sched-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .sched-item h4 {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 14px;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .field-row label { width: 70px; color: var(--muted); font-weight: 700; }
+
+    /* Lightbox */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--surface);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 14px;
+      max-width: 560px;
+      width: 100%;
+      text-align: center;
+    }
+    .modal-box img {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #fff;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #064326;
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./kdf-logo-v4.webp?v=6" alt="خانقاہ دارالفلاح" onerror="this.style.display='none'" />
+      <div>
+        <h1>خانقاہ دارالفلاح — پرائیویٹ ایڈمن پینل</h1>
+        <p id="adminSubTitle">صرف مجاز منتظم کے لیے علیحدہ کنٹرول پورٹل</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a href="./" class="btn" title="اصل ایپ کھولیں">🏠 مرکزی ایپ</a>
+      <button type="button" id="signOutBtn" class="btn btn-danger hidden">🚪 لاگ آؤٹ</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Loading Gate -->
+    <section id="loadingSection" class="card lock-wrap">
+      <div class="lock-icon">⏳</div>
+      <h2 style="margin:0 0 6px;font-size:16px;color:var(--gold);">براہِ کرم انتظار فرمائیں...</h2>
+      <p style="margin:0;font-size:12.5px;color:var(--muted);">فائربیس تصدیق چیک کی جا رہی ہے</p>
+    </section>
+
+    <!-- Strict Admin Lock Gate -->
+    <section id="lockSection" class="card lock-wrap hidden">
+      <div class="lock-icon">🔒</div>
+      <h2 style="margin:0 0 8px;font-size:18px;color:var(--gold);">مقفل ایڈمن پورٹل</h2>
+      <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.7;">
+        یہ علیحدہ ایڈمن لسٹ صرف خانقاہ دارالفلاح کے مجاز منتظم کے لیے ہے اور اصل عوامی ایپ سے بالکل الگ رکھی گئی ہے۔ آگے بڑھنے کے لیے اپنا مجاز ایڈمن جی میل درج کر کے گوگل سے تصدیق کریں۔
+      </p>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="input-wrap">
+          <input
+            id="adminEmailInput"
+            class="input"
+            type="password"
+            dir="ltr"
+            name="kdf_private_admin_gate"
+            autocomplete="new-password"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="Type authorized admin Gmail..."
+            required
+            style="padding-left: 56px;"
+          />
+          <button type="button" id="toggleEyeBtn" class="eye-btn">دکھائیں</button>
+        </div>
+
+        <div id="authErrorBox" class="alert alert-err hidden"></div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+          <button type="submit" id="popupLoginBtn" class="btn btn-gold" style="width:100%;padding:11px;">
+            🛡️ جی میل تصدیق و گوگل سائن ان کریں
+          </button>
+          <button type="button" id="redirectLoginBtn" class="btn" style="width:100%;padding:9px;">
+            🌐 متبادل محفوظ گوگل لاگ ان (Mobile Redirect)
+          </button>
+        </div>
+      </form>
+
+      <p style="margin:14px 0 0;font-size:11px;color:var(--muted);">
+        ٹپ: اس صفحے کو کروم مینیو سے <strong>Add to Home screen</strong> کر کے اپنے فون پر علیحدہ ایپ کی طرح محفوظ کر سکتے ہیں۔
+      </p>
+    </section>
+
+    <!-- Main Admin Dashboard -->
+    <section id="dashboardSection" class="hidden">
+      <div id="globalErrorBox" class="alert alert-err hidden"></div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div id="kpiRegistered" class="kpi-val">0</div>
+          <div class="kpi-lbl">رجسٹرڈ افراد</div>
+        </div>
+        <div class="kpi">
+          <div id="kpiDonations" class="kpi-val">0</div>
+          <div class="kpi-lbl">کل عطیات (<span id="kpiDonationsTotalPkr">0</span> روپے)</div>
+        </div>
+        <div class="kpi">
+          <div id="kpiInstalled" class="kpi-val">0</div>
+          <div class="kpi-lbl">انسٹال شدہ ڈیوائسز</div>
+        </div>
+        <div class="kpi">
+          <div id="kpiActive7d" class="kpi-val">0</div>
+          <div class="kpi-lbl">فعال (گزشتہ 7 دن)</div>
+        </div>
+        <div class="kpi">
+          <div id="kpiArchiveAll" class="kpi-val">—</div>
+          <div class="kpi-lbl">آرکائیو APK ڈاؤنلوڈز</div>
+        </div>
+        <div class="kpi">
+          <div id="kpiComments" class="kpi-val">0</div>
+          <div class="kpi-lbl">تازہ کمنٹس</div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <input
+          id="searchInput"
+          type="text"
+          class="input search-box"
+          placeholder="نام، نمبر، شہر، ڈیوائس آئی ڈی یا کمنٹ تلاش کریں..."
+        />
+        <button type="button" id="refreshAllBtn" class="btn">🔄 ریفریش کریں</button>
+        <button type="button" id="exportCsvBtn" class="btn btn-gold">📥 CSV ڈاؤنلوڈ</button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="donations">
+          <span>💛 عطیات و صدقات</span>
+          <span id="newDonationsBadge" class="badge hidden">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="registrations">
+          <span>👤 رجسٹرڈ افراد (<span id="tabRegCount">0</span>)</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="devices">
+          <span>📱 ڈیوائسز (<span id="tabDevCount">0</span>)</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="comments">
+          <span>💬 کمنٹس (<span id="tabComCount">0</span>)</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="schedule">
+          <span>🕌 اوقاتِ نماز</span>
+        </button>
+      </div>
+
+      <!-- Tab Panels -->
+      <div id="panelDonations" class="list"></div>
+      <div id="panelRegistrations" class="list hidden"></div>
+      <div id="panelDevices" class="list hidden"></div>
+      <div id="panelComments" class="hidden"></div>
+      <div id="panelSchedule" class="hidden"></div>
+    </section>
+  </main>
+
+  <!-- Receipt Lightbox -->
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <img id="receiptModalImg" src="" alt="پیمنٹ رسید" />
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:12px;">
+        <a id="receiptDownloadLink" download="receipt.jpg" class="btn btn-gold">📥 تصویر محفوظ کریں</a>
+        <button type="button" id="closeReceiptModalBtn" class="btn">بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      onAuthStateChanged,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocFromServer,
+      getDocs,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      orderBy,
+      limit,
+      serverTimestamp,
+      Timestamp,
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+    const AUTHORIZED_ADMIN_EMAIL = 'mirakhel2023@gmail.com';
+    const ARCHIVE_APK_VIEWS_API = 'https://be-api.us.archive.org/views/v1/short/KhanqahDarulFalahApp';
+
+    // Public Firebase Web Client Config matching firebase-applet-config.json
+    const FALLBACK_FIREBASE_CONFIG = {
+      projectId: 'gen-lang-client-0703420892',
+      appId: '1:744149176506:web:d4b534c9439f7c90d23283',
+      apiKey: 'AIzaSyA9s-jRaxghnTuJ20CvCOAuePMaxai33nY',
+      authDomain: 'gen-lang-client-0703420892.firebaseapp.com',
+      firestoreDatabaseId: 'ai-studio-remixremixremixr-18f926ba-4447-4594-841d-d45ad163ff55',
+      storageBucket: 'gen-lang-client-0703420892.firebasestorage.app',
+      messagingSenderId: '744149176506',
+    };
+
+    async function loadFirebaseConfig() {
+      try {
+        const res = await fetch('./firebase-applet-config.json', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.projectId && json.firestoreDatabaseId) {
+            return json;
+          }
+        }
+      } catch {
+        // Fallback for production static hosting where root JSON isn't copied into dist/
+      }
+      return FALLBACK_FIREBASE_CONFIG;
+    }
+
+    const firebaseConfig = await loadFirebaseConfig();
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+    const OperationType = {
+      CREATE: 'create',
+      UPDATE: 'update',
+      DELETE: 'delete',
+      LIST: 'list',
+      GET: 'get',
+      WRITE: 'write',
+    };
+
+    function handleFirestoreError(error, operationType, path) {
+      const errInfo = {
+        error: error instanceof Error ? error.message : String(error),
+        authInfo: {
+          userId: auth.currentUser?.uid || null,
+          email: auth.currentUser?.email || null,
+          emailVerified: auth.currentUser?.emailVerified ?? null,
+          isAnonymous: auth.currentUser?.isAnonymous ?? null,
+          tenantId: auth.currentUser?.tenantId || null,
+          providerInfo: (auth.currentUser?.providerData || []).map((p) => ({
+            providerId: p.providerId,
+            email: p.email,
+          })),
+        },
+        operationType,
+        path,
+      };
+      console.error('Firestore Error: ', JSON.stringify(errInfo));
+      throw new Error(JSON.stringify(errInfo));
+    }
+
+    async function testConnection() {
+      try {
+        await getDocFromServer(doc(db, 'test', 'connection'));
+      } catch (err) {
+        if (err instanceof Error && err.message.includes('the client is offline')) {
+          console.error('Please check your Firebase configuration.');
+        }
+      }
+    }
+    testConnection();
+
+    // DOM References
+    const loadingSection = document.getElementById('loadingSection');
+    const lockSection = document.getElementById('lockSection');
+    const dashboardSection = document.getElementById('dashboardSection');
+    const signOutBtn = document.getElementById('signOutBtn');
+    const adminSubTitle = document.getElementById('adminSubTitle');
+    const loginForm = document.getElementById('loginForm');
+    const adminEmailInput = document.getElementById('adminEmailInput');
+    const toggleEyeBtn = document.getElementById('toggleEyeBtn');
+    const authErrorBox = document.getElementById('authErrorBox');
+    const popupLoginBtn = document.getElementById('popupLoginBtn');
+    const redirectLoginBtn = document.getElementById('redirectLoginBtn');
+    const globalErrorBox = document.getElementById('globalErrorBox');
+    const searchInput = document.getElementById('searchInput');
+    const refreshAllBtn = document.getElementById('refreshAllBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const toastBox = document.getElementById('toastBox');
+
+    const panelDonations = document.getElementById('panelDonations');
+    const panelRegistrations = document.getElementById('panelRegistrations');
+    const panelDevices = document.getElementById('panelDevices');
+    const panelComments = document.getElementById('panelComments');
+    const panelSchedule = document.getElementById('panelSchedule');
+    const receiptModal = document.getElementById('receiptModal');
+    const receiptModalImg = document.getElementById('receiptModalImg');
+    const receiptDownloadLink = document.getElementById('receiptDownloadLink');
+    const closeReceiptModalBtn = document.getElementById('closeReceiptModalBtn');
+
+    let state = {
+      authReady: false,
+      user: null,
+      activeTab: 'donations',
+      search: '',
+      registrations: [],
+      donations: [],
+      devices: [],
+      comments: [],
+      statsSummary: null,
+      archiveStats: null,
+      officialSchedule: null,
+      confirmDeleteKey: null,
+    };
+
+    function showToast(msg) {
+      toastBox.textContent = msg;
+      toastBox.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastBox.classList.add('hidden'), 3200);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isSafeReceiptDataUrl(url) {
+      if (typeof url !== 'string') return false;
+      return /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(url);
+    }
+
+    function tsToMs(val) {
+      if (!val) return 0;
+      if (val instanceof Timestamp) return val.toMillis();
+      if (typeof val === 'object' && typeof val.toMillis === 'function') return val.toMillis();
+      return 0;
+    }
+
+    function fmtDate(ms) {
+      if (!ms) return '—';
+      try {
+        return new Date(ms).toLocaleString('en-PK', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      } catch {
+        return '—';
+      }
+    }
+
+    function fmtMode(mode) {
+      if (mode === 'apk_webview') return 'APK ایپ';
+      if (mode === 'pwa_standalone') return 'PWA انسٹال';
+      return 'ویب براؤزر';
+    }
+
+    function toWhatsAppPhoneUrl(rawPhone, prefillText) {
+      let digits = String(rawPhone || '').replace(/[^\d]/g, '');
+      if (!digits) return null;
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      else if (digits.startsWith('0')) digits = '92' + digits.slice(1);
+      const base = 'https://api.whatsapp.com/send?phone=' + encodeURIComponent(digits);
+      return prefillText ? base + '&text=' + encodeURIComponent(prefillText) : base;
+    }
+
+    function toTelHref(rawPhone) {
+      const clean = String(rawPhone || '').replace(/[^+\d]/g, '');
+      return clean ? 'tel:' + clean : '#';
+    }
+
+    function isAuthorizedUser(user) {
+      return Boolean(
+        user &&
+        user.emailVerified === true &&
+        String(user.email || '').trim().toLowerCase() === AUTHORIZED_ADMIN_EMAIL
+      );
+    }
+
+    toggleEyeBtn.addEventListener('click', () => {
+      const isPass = adminEmailInput.type === 'password';
+      adminEmailInput.type = isPass ? 'text' : 'password';
+      toggleEyeBtn.textContent = isPass ? 'چھپائیں' : 'دکھائیں';
+    });
+
+    function showAuthError(msg) {
+      authErrorBox.textContent = msg;
+      authErrorBox.classList.remove('hidden');
+    }
+
+    function clearAuthError() {
+      authErrorBox.textContent = '';
+      authErrorBox.classList.add('hidden');
+    }
+
+    function createGoogleProvider(email) {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({
+        prompt: 'select_account',
+        login_hint: email,
+      });
+      return provider;
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAuthError();
+      const typed = adminEmailInput.value.trim().toLowerCase();
+      if (typed !== AUTHORIZED_ADMIN_EMAIL) {
+        await signOut(auth).catch(() => {});
+        showAuthError('رسائی مسترد: یہ جی میل ایڈمن کے طور پر مجاز نہیں ہے۔');
+        return;
+      }
+      popupLoginBtn.disabled = true;
+      redirectLoginBtn.disabled = true;
+      try {
+        const res = await signInWithPopup(auth, createGoogleProvider(typed));
+        if (!isAuthorizedUser(res.user)) {
+          await signOut(auth).catch(() => {});
+          showAuthError('رسائی مسترد: صرف مقررہ ایڈمن گوگل اکاؤنٹ سے سائن ان کریں۔');
+        }
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/popup-blocked') {
+          showAuthError('پاپ اپ بلاک ہو گیا ہے؛ براہِ کرم نیچے "متبادل محفوظ گوگل لاگ ان" بٹن استعمال کریں۔');
+        } else if (code === 'auth/popup-closed-by-user') {
+          showAuthError('لاگ ان ونڈو بند کر دی گئی۔ اگر موبائل پر پاپ اپ مسئلہ کرے تو متبادل گوگل لاگ ان بٹن دبائیں۔');
+        } else {
+          showAuthError('گوگل لاگ ان مکمل نہ ہو سکا (' + (code || 'error') + ')۔ نیچے متبادل بٹن استعمال کریں۔');
+        }
+      } finally {
+        popupLoginBtn.disabled = false;
+        redirectLoginBtn.disabled = false;
+      }
+    });
+
+    redirectLoginBtn.addEventListener('click', async () => {
+      clearAuthError();
+      const typed = adminEmailInput.value.trim().toLowerCase();
+      if (typed !== AUTHORIZED_ADMIN_EMAIL) {
+        showAuthError('پہلے اوپر والے خانے میں مجاز ایڈمن جی میل درج کریں۔');
+        return;
+      }
+      popupLoginBtn.disabled = true;
+      redirectLoginBtn.disabled = true;
+      try {
+        await signInWithRedirect(auth, createGoogleProvider(typed));
+      } catch {
+        popupLoginBtn.disabled = false;
+        redirectLoginBtn.disabled = false;
+        showAuthError('ری ڈائریکٹ لاگ ان شروع نہ ہو سکا۔');
+      }
+    });
+
+    signOutBtn.addEventListener('click', async () => {
+      await signOut(auth).catch(() => {});
+      state.registrations = [];
+      state.donations = [];
+      state.devices = [];
+      state.comments = [];
+      state.statsSummary = null;
+      showToast('ایڈمن اکاؤنٹ لاگ آؤٹ ہو گیا');
+    });
+
+    closeReceiptModalBtn.addEventListener('click', () => receiptModal.classList.add('hidden'));
+    receiptModal.addEventListener('click', () => receiptModal.classList.add('hidden'));
+
+    // Handle redirect result silently on startup
+    getRedirectResult(auth).catch(() => {});
+
+    onAuthStateChanged(auth, async (user) => {
+      state.authReady = true;
+      loadingSection.classList.add('hidden');
+
+      if (!user) {
+        state.user = null;
+        lockSection.classList.remove('hidden');
+        dashboardSection.classList.add('hidden');
+        signOutBtn.classList.add('hidden');
+        adminSubTitle.textContent = 'صرف مجاز منتظم کے لیے علیحدہ کنٹرول پورٹل';
+        return;
+      }
+
+      if (!isAuthorizedUser(user)) {
+        await signOut(auth).catch(() => {});
+        state.user = null;
+        lockSection.classList.remove('hidden');
+        dashboardSection.classList.add('hidden');
+        signOutBtn.classList.add('hidden');
+        showAuthError('رسائی مسترد: منتخب کردہ گوگل اکاؤنٹ (' + (user.email || '') + ') ایڈمن نہیں ہے۔');
+        return;
+      }
+
+      state.user = user;
+      clearAuthError();
+      lockSection.classList.add('hidden');
+      dashboardSection.classList.remove('hidden');
+      signOutBtn.classList.remove('hidden');
+      adminSubTitle.textContent = 'تصدیق شدہ منتظم: ' + user.email;
+      await loadAllAdminData();
+    });
+
+    async function loadAllAdminData() {
+      if (!state.authReady || !isAuthorizedUser(state.user)) return;
+      globalErrorBox.classList.add('hidden');
+      refreshAllBtn.disabled = true;
+      refreshAllBtn.textContent = '⏳ لوڈ ہو رہا ہے...';
+
+      try {
+        const [
+          donRes,
+          regRes,
+          devRes,
+          comRes,
+          statsRes,
+          schedRes,
+          archiveRes,
+        ] = await Promise.all([
+          getDocs(query(collection(db, 'donations'), orderBy('createdAt', 'desc'), limit(200)))
+            .catch((e) => handleFirestoreError(e, OperationType.LIST, 'donations')),
+          getDocs(query(collection(db, 'registrations'), orderBy('updatedAt', 'desc'), limit(300)))
+            .catch((e) => handleFirestoreError(e, OperationType.LIST, 'registrations')),
+          getDocs(query(collection(db, 'appDevices'), orderBy('updatedAt', 'desc'), limit(300)))
+            .catch((e) => handleFirestoreError(e, OperationType.LIST, 'appDevices')),
+          getDocs(query(collection(db, 'comments'), orderBy('createdAt', 'desc'), limit(150)))
+            .catch((e) => handleFirestoreError(e, OperationType.LIST, 'comments')),
+          getDoc(doc(db, 'appStats', 'summary')).catch(() => null),
+          getDoc(doc(db, 'khanqahSchedule', 'official')).catch(() => null),
+          fetch(ARCHIVE_APK_VIEWS_API + '?_t=' + Date.now(), { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
+        ]);
+
+        state.donations = donRes.docs.map((d) => {
+          const v = d.data();
+          return {
+            donationId: String(v.donationId || d.id),
+            donorName: String(v.donorName || ''),
+            cityVillage: String(v.cityVillage || ''),
+            pledgeRelation: String(v.pledgeRelation || ''),
+            otherSheikhName: v.otherSheikhName ? String(v.otherSheikhName) : '',
+            phoneNumber: String(v.phoneNumber || ''),
+            helpType: String(v.helpType || ''),
+            amountPkr: Number(v.amountPkr) || 0,
+            receiptFileName: v.receiptFileName ? String(v.receiptFileName) : '',
+            receiptDataUrl: isSafeReceiptDataUrl(v.receiptDataUrl) ? v.receiptDataUrl : '',
+            deviceId: String(v.deviceId || ''),
+            platform: String(v.platform || 'android'),
+            installMode: String(v.installMode || 'web_browser'),
+            status: v.status === 'verified' ? 'verified' : 'new',
+            createdAtMs: tsToMs(v.createdAt),
+            verifiedAtMs: tsToMs(v.verifiedAt),
+          };
+        });
+
+        state.registrations = regRes.docs.map((d) => {
+          const v = d.data();
+          return {
+            deviceId: String(v.deviceId || d.id),
+            fullName: String(v.fullName || ''),
+            phoneNumber: String(v.phoneNumber || ''),
+            platform: String(v.platform || 'android'),
+            installMode: String(v.installMode || 'web_browser'),
+            installed: Boolean(v.installed),
+            appVersion: String(v.appVersion || '1.0.0'),
+            createdAtMs: tsToMs(v.createdAt),
+            updatedAtMs: tsToMs(v.updatedAt),
+            lastActiveAtMs: tsToMs(v.lastActiveAt) || tsToMs(v.updatedAt),
+          };
+        });
+
+        state.devices = devRes.docs.map((d) => {
+          const v = d.data();
+          return {
+            deviceId: String(v.deviceId || d.id),
+            platform: String(v.platform || 'android'),
+            installMode: String(v.installMode || 'web_browser'),
+            installed: Boolean(v.installed),
+            apkDownloaded: Boolean(v.apkDownloaded),
+            appVersion: String(v.appVersion || '1.0.0'),
+            createdAtMs: tsToMs(v.createdAt),
+            updatedAtMs: tsToMs(v.updatedAt),
+            lastActiveAtMs: tsToMs(v.lastActiveAt) || tsToMs(v.updatedAt),
+          };
+        });
+
+        state.comments = comRes.docs.map((d) => {
+          const v = d.data();
+          return {
+            id: d.id,
+            targetId: String(v.targetId || ''),
+            targetType: String(v.targetType || 'general'),
+            targetTitle: String(v.targetTitle || ''),
+            authorName: String(v.authorName || ''),
+            text: String(v.text || ''),
+            deviceId: String(v.deviceId || ''),
+            isAdminReply: Boolean(v.isAdminReply),
+            createdAtMs: tsToMs(v.createdAt),
+          };
+        });
+
+        state.statsSummary = statsRes && statsRes.exists() ? statsRes.data() : null;
+        state.officialSchedule = schedRes && schedRes.exists() ? schedRes.data() : null;
+        state.archiveStats = archiveRes?.KhanqahDarulFalahApp || null;
+
+        renderAll();
+      } catch (err) {
+        globalErrorBox.textContent = 'ڈیٹا لوڈ کرنے میں دشواری پیش آئی۔ براہِ کرم انٹرنیٹ چیک کر کے ریفریش کریں۔';
+        globalErrorBox.classList.remove('hidden');
+      } finally {
+        refreshAllBtn.disabled = false;
+        refreshAllBtn.textContent = '🔄 ریفریش کریں';
+      }
+    }
+
+    function renderKpis() {
+      const now = Date.now();
+      const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+      const installedFromDevices = state.devices.filter((d) => d.installed).length;
+      const installedCount = Math.max(installedFromDevices, Number(state.statsSummary?.totalInstalledDevices || 0));
+      const active7d = state.devices.filter((d) => d.lastActiveAtMs && now - d.lastActiveAtMs <= SEVEN_DAYS).length;
+      const totalDonPkr = state.donations.reduce((sum, d) => sum + (Number(d.amountPkr) || 0), 0);
+      const newDonCount = state.donations.filter((d) => d.status === 'new').length;
+
+      document.getElementById('kpiRegistered').textContent = String(state.registrations.length);
+      document.getElementById('kpiDonations').textContent = String(state.donations.length);
+      document.getElementById('kpiDonationsTotalPkr').textContent = totalDonPkr.toLocaleString('en-PK');
+      document.getElementById('kpiInstalled').textContent = String(installedCount);
+      document.getElementById('kpiActive7d').textContent = String(active7d);
+      document.getElementById('kpiArchiveAll').textContent =
+        typeof state.archiveStats?.all_time === 'number'
+          ? state.archiveStats.all_time.toLocaleString('en-PK')
+          : '—';
+      document.getElementById('kpiComments').textContent = String(state.comments.length);
+
+      document.getElementById('tabRegCount').textContent = String(state.registrations.length);
+      document.getElementById('tabDevCount').textContent = String(state.devices.length);
+      document.getElementById('tabComCount').textContent = String(state.comments.length);
+
+      const badge = document.getElementById('newDonationsBadge');
+      if (newDonCount > 0) {
+        badge.textContent = String(newDonCount);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function getFilteredList(kind) {
+      const q = state.search.trim().toLowerCase();
+      if (kind === 'donations') {
+        if (!q) return state.donations;
+        return state.donations.filter((d) =>
+          d.donorName.toLowerCase().includes(q) ||
+          d.cityVillage.toLowerCase().includes(q) ||
+          d.phoneNumber.toLowerCase().includes(q) ||
+          d.helpType.toLowerCase().includes(q) ||
+          String(d.amountPkr).includes(q)
+        );
+      }
+      if (kind === 'registrations') {
+        if (!q) return state.registrations;
+        return state.registrations.filter((r) =>
+          r.fullName.toLowerCase().includes(q) ||
+          r.phoneNumber.toLowerCase().includes(q) ||
+          r.deviceId.toLowerCase().includes(q)
+        );
+      }
+      if (kind === 'devices') {
+        if (!q) return state.devices;
+        return state.devices.filter((d) =>
+          d.deviceId.toLowerCase().includes(q) ||
+          d.platform.toLowerCase().includes(q) ||
+          d.installMode.toLowerCase().includes(q)
+        );
+      }
+      if (!q) return state.comments;
+      return state.comments.filter((c) =>
+        c.authorName.toLowerCase().includes(q) ||
+        c.targetTitle.toLowerCase().includes(q) ||
+        c.text.toLowerCase().includes(q)
+      );
+    }
+
+    function renderDonations() {
+      const items = getFilteredList('donations');
+      if (!items.length) {
+        panelDonations.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">کوئی عطیہ ریکارڈ نہیں ملا۔</div>';
+        return;
+      }
+      panelDonations.innerHTML = items.map((d) => {
+        const waHref = toWhatsAppPhoneUrl(
+          d.phoneNumber,
+          'السلام علیکم ' + d.donorName + ' صاحب، خانقاہ دارالفلاح کی جانب سے آپ کا عطیہ (' + d.amountPkr + ' روپے - ' + d.helpType + ') موصول ہو گیا ہے، جزاک اللہ خیراً۔'
+        );
+        const bayat = d.otherSheikhName ? d.pledgeRelation + ' (' + d.otherSheikhName + ')' : d.pledgeRelation;
+        const confirmDel = state.confirmDeleteKey === 'don:' + d.donationId;
+        return `
+          <div class="row-card ${d.status === 'verified' ? 'verified' : ''}">
+            <div class="row-main">
+              <div class="row-title">
+                <span>${esc(d.donorName)}</span>
+                <span class="pill">${d.amountPkr.toLocaleString('en-PK')} روپے</span>
+                <span class="pill">${esc(d.helpType)}</span>
+                <span class="pill ${d.status === 'verified' ? 'pill-ok' : ''}">
+                  ${d.status === 'verified' ? '✓ تصدیق شدہ' : 'نیا'}
+                </span>
+              </div>
+              <div class="meta">
+                <span>📍 ${esc(d.cityVillage)}</span>
+                <span>🤲 ${esc(bayat)}</span>
+                <span dir="ltr">🕒 ${esc(fmtDate(d.createdAtMs))}</span>
+                <span>📱 ${esc(fmtMode(d.installMode))}</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                <a href="${esc(toTelHref(d.phoneNumber))}" dir="ltr" class="btn" style="padding:5px 10px;font-size:11.5px;">
+                  📞 ${esc(d.phoneNumber)}
+                </a>
+                ${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="padding:5px 10px;font-size:11.5px;">💬 واٹس ایپ جواب</a>` : ''}
+              </div>
+            </div>
+            <div class="row-actions">
+              ${d.receiptDataUrl ? `<img src="${esc(d.receiptDataUrl)}" data-preview-don="${esc(d.donationId)}" class="receipt-thumb" alt="رسید" title="بڑی تصویر دیکھیں" />` : ''}
+              <button type="button" data-toggle-don="${esc(d.donationId)}" class="btn ${d.status === 'verified' ? '' : 'btn-green'}">
+                ${d.status === 'verified' ? '↩️ نیا کریں' : '✓ تصدیق کریں'}
+              </button>
+              ${confirmDel
+                ? `<button type="button" data-confirm-del-don="${esc(d.donationId)}" class="btn btn-danger">پکا حذف</button>
+                   <button type="button" data-cancel-del="1" class="btn">نہیں</button>`
+                : `<button type="button" data-ask-del="don:${esc(d.donationId)}" class="btn btn-danger">🗑️</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRegistrations() {
+      const items = getFilteredList('registrations');
+      if (!items.length) {
+        panelRegistrations.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">کوئی رجسٹرڈ صارف نہیں ملا۔</div>';
+        return;
+      }
+      panelRegistrations.innerHTML = items.map((r) => {
+        const waHref = toWhatsAppPhoneUrl(r.phoneNumber, 'السلام علیکم ' + r.fullName + ' صاحب — خانقاہ دارالفلاح');
+        const confirmDel = state.confirmDeleteKey === 'reg:' + r.deviceId;
+        return `
+          <div class="row-card">
+            <div class="row-main">
+              <div class="row-title">
+                <span>${esc(r.fullName)}</span>
+                <span class="pill">${esc(fmtMode(r.installMode))}</span>
+                <span class="pill">${esc(r.platform)}</span>
+              </div>
+              <div class="meta">
+                <span dir="ltr">🕒 رجسٹر: ${esc(fmtDate(r.createdAtMs))}</span>
+                <span dir="ltr">⚡ آخری سرگرمی: ${esc(fmtDate(r.lastActiveAtMs))}</span>
+                <span dir="ltr" style="font-family:monospace;">ID: ${esc(r.deviceId.slice(0, 16))}…</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                <a href="${esc(toTelHref(r.phoneNumber))}" dir="ltr" class="btn" style="padding:5px 10px;font-size:11.5px;">
+                  📞 ${esc(r.phoneNumber)}
+                </a>
+                ${waHref ? `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="padding:5px 10px;font-size:11.5px;">💬 واٹس ایپ</a>` : ''}
+              </div>
+            </div>
+            <div class="row-actions">
+              ${confirmDel
+                ? `<button type="button" data-confirm-del-reg="${esc(r.deviceId)}" class="btn btn-danger">پکا حذف</button>
+                   <button type="button" data-cancel-del="1" class="btn">نہیں</button>`
+                : `<button type="button" data-ask-del="reg:${esc(r.deviceId)}" class="btn btn-danger">🗑️</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDevices() {
+      const items = getFilteredList('devices');
+      const summary = state.statsSummary;
+      const summaryHtml = summary ? `
+        <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-around;text-align:center;">
+          <div><div class="kpi-val" style="font-size:18px;">${Number(summary.totalInstalledDevices || 0)}</div><div class="kpi-lbl">مجموعی انسٹال</div></div>
+          <div><div class="kpi-val" style="font-size:18px;">${Number(summary.totalPwaInstalls || 0)}</div><div class="kpi-lbl">PWA انسٹال</div></div>
+          <div><div class="kpi-val" style="font-size:18px;">${Number(summary.totalApkClicks || 0)}</div><div class="kpi-lbl">APK کلکس</div></div>
+          <div><div class="kpi-val" style="font-size:18px;">${Number(summary.totalWebUsers || 0)}</div><div class="kpi-lbl">ویب صارفین</div></div>
+        </div>
+      ` : '';
+
+      if (!items.length) {
+        panelDevices.innerHTML = summaryHtml + '<div class="card" style="text-align:center;color:var(--muted);">کوئی ڈیوائس نہیں ملی۔</div>';
+        return;
+      }
+
+      panelDevices.innerHTML = summaryHtml + items.map((d) => `
+        <div class="row-card">
+          <div class="row-main">
+            <div class="row-title">
+              <span dir="ltr" style="font-family:monospace;font-size:13px;">${esc(d.deviceId)}</span>
+              <span class="pill">${esc(fmtMode(d.installMode))}</span>
+              ${d.installed ? '<span class="pill pill-ok">انسٹال شدہ</span>' : ''}
+              ${d.apkDownloaded ? '<span class="pill">APK ڈاؤنلوڈ</span>' : ''}
+            </div>
+            <div class="meta">
+              <span>پلیٹ فارم: ${esc(d.platform)}</span>
+              <span>ورژن: ${esc(d.appVersion)}</span>
+              <span dir="ltr">پہلی بار: ${esc(fmtDate(d.createdAtMs))}</span>
+              <span dir="ltr">آخری سرگرمی: ${esc(fmtDate(d.lastActiveAtMs))}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderComments() {
+      const items = getFilteredList('comments');
+      const replyFormHtml = `
+        <form id="adminReplyForm" class="card" style="margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:900;color:var(--gold);margin-bottom:8px;">
+            🛡️ سرکاری ایڈمن پیغام / جواب شائع کریں
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px;">
+            <select id="replyTargetType" class="input">
+              <option value="general">عمومی اعلان (General)</option>
+              <option value="prayer_timings">اوقاتِ نماز</option>
+              <option value="auto_silent">آٹو سائلنٹ</option>
+              <option value="audio_folder">آڈیو فولڈر</option>
+              <option value="book">کتب</option>
+            </select>
+            <input id="replyTargetTitle" class="input" type="text" maxlength="120" value="خانقاہ دارالفلاح پیغام" placeholder="عنوان" required />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="replyBodyText" class="input" type="text" minlength="2" maxlength="550" placeholder="ایڈمن کا سرکاری پیغام یا جواب لکھیں..." required />
+            <button type="submit" class="btn btn-gold" style="flex-shrink:0;">ارسال کریں</button>
+          </div>
+        </form>
+      `;
+
+      const listHtml = !items.length
+        ? '<div class="card" style="text-align:center;color:var(--muted);">کوئی کمنٹ نہیں ملا۔</div>'
+        : '<div class="list">' + items.map((c) => {
+            const confirmDel = state.confirmDeleteKey === 'com:' + c.id;
+            return `
+              <div class="row-card ${c.isAdminReply ? 'verified' : ''}">
+                <div class="row-main">
+                  <div class="row-title">
+                    <span>${esc(c.authorName)}</span>
+                    ${c.isAdminReply ? '<span class="pill pill-ok">🛡️ خانقاہ انتظامیہ</span>' : ''}
+                    <span class="pill">${esc(c.targetTitle || c.targetType)}</span>
+                  </div>
+                  <div style="font-size:13px;margin:6px 0;white-space:pre-wrap;">${esc(c.text)}</div>
+                  <div class="meta">
+                    <span dir="ltr">🕒 ${esc(fmtDate(c.createdAtMs))}</span>
+                    <span dir="ltr" style="font-family:monospace;">ID: ${esc(c.targetId)}</span>
+                  </div>
+                </div>
+                <div class="row-actions">
+                  ${confirmDel
+                    ? `<button type="button" data-confirm-del-com="${esc(c.id)}" class="btn btn-danger">پکا حذف</button>
+                       <button type="button" data-cancel-del="1" class="btn">نہیں</button>`
+                    : `<button type="button" data-ask-del="com:${esc(c.id)}" class="btn btn-danger">🗑️</button>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('') + '</div>';
+
+      panelComments.innerHTML = replyFormHtml + listHtml;
+
+      const replyForm = document.getElementById('adminReplyForm');
+      if (replyForm) {
+        replyForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const tType = document.getElementById('replyTargetType').value;
+          const tTitle = document.getElementById('replyTargetTitle').value.trim() || 'خانقاہ دارالفلاح';
+          const text = document.getElementById('replyBodyText').value.trim();
+          if (text.length < 2) return;
+          const commentId = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+          try {
+            await setDoc(doc(db, 'comments', commentId), {
+              targetId: 'khanqah:official_notice',
+              targetType: tType,
+              targetTitle: tTitle.slice(0, 180),
+              authorName: 'خانقاہ دارالفلاح (انتظامیہ)',
+              text: text.slice(0, 600),
+              deviceId: 'kdf_admin_portal_device_01',
+              isAdminReply: true,
+              createdAt: serverTimestamp(),
+            });
+            showToast('✓ سرکاری ایڈمن پیغام محفوظ ہو گیا');
+            await loadAllAdminData();
+          } catch (err) {
+            try { handleFirestoreError(err, OperationType.CREATE, 'comments/' + commentId); } catch {}
+            showToast('کمنٹ محفوظ نہ ہو سکا');
+          }
+        });
+      }
+    }
+
+    function renderSchedule() {
+      const s = state.officialSchedule || {
+        fajrMode: 'custom', fajrOffset: 30, fajrTime: '06:00',
+        dhuhrMode: 'custom', dhuhrOffset: 45, dhuhrTime: '13:30',
+        asrMode: 'custom', asrOffset: 20, asrTime: '16:00',
+        maghribMode: 'auto', maghribOffset: 5, maghribTime: '17:45',
+        ishaMode: 'custom', ishaOffset: 25, ishaTime: '19:00',
+        jummahTime: '13:30',
+      };
+      const prayers = [
+        { k: 'fajr', label: 'فجر (Fajr)' },
+        { k: 'dhuhr', label: 'ظہر (Dhuhr)' },
+        { k: 'asr', label: 'عصر (Asr)' },
+        { k: 'maghrib', label: 'مغرب (Maghrib)' },
+        { k: 'isha', label: 'عشاء (Isha)' },
+      ];
+      panelSchedule.innerHTML = `
+        <form id="scheduleForm" class="card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;color:var(--gold);font-size:15px;">🕌 خانقاہ دارالفلاح سرکاری اوقاتِ جماعت</h3>
+              <p style="margin:2px 0 0;font-size:11.5px;color:var(--muted);">یہاں سے محفوظ کرنے پر تمام صارفین کی ایپ میں لائیو اوقاتِ جماعت اپڈیٹ ہو جائیں گے</p>
+            </div>
+            <button type="submit" id="saveSchedBtn" class="btn btn-gold">💾 اوقات محفوظ کریں</button>
+          </div>
+          <div class="sched-grid">
+            ${prayers.map((p) => `
+              <div class="sched-item">
+                <h4>${p.label}</h4>
+                <div class="field-row">
+                  <label>طریقہ:</label>
+                  <select name="${p.k}Mode" class="input">
+                    <option value="auto" ${s[p.k + 'Mode'] === 'auto' ? 'selected' : ''}>اذان کے بعد (آٹو)</option>
+                    <option value="custom" ${s[p.k + 'Mode'] !== 'auto' ? 'selected' : ''}>مقررہ وقت</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label>وقفہ (منٹ):</label>
+                  <input type="number" name="${p.k}Offset" min="1" max="120" value="${Number(s[p.k + 'Offset'] || 15)}" class="input" dir="ltr" />
+                </div>
+                <div class="field-row">
+                  <label>مقررہ وقت:</label>
+                  <input type="time" name="${p.k}Time" value="${esc(s[p.k + 'Time'] || '06:00')}" class="input" dir="ltr" />
+                </div>
+              </div>
+            `).join('')}
+            <div class="sched-item">
+              <h4>جمعۃ المبارک (Jummah)</h4>
+              <div class="field-row">
+                <label>جماعت وقت:</label>
+                <input type="time" name="jummahTime" value="${esc(s.jummahTime || '13:30')}" class="input" dir="ltr" />
+              </div>
+            </div>
+          </div>
+        </form>
+      `;
+
+      const schedForm = document.getElementById('scheduleForm');
+      schedForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.user) return;
+        const fd = new FormData(schedForm);
+        const clampOff = (v) => Math.max(1, Math.min(120, Math.round(Number(v) || 15)));
+        const safeTime = (v, fb) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '')) ? String(v) : fb;
+        const safeMode = (v) => (v === 'auto' ? 'auto' : 'custom');
+
+        const payload = {
+          fajrMode: safeMode(fd.get('fajrMode')),
+          fajrOffset: clampOff(fd.get('fajrOffset')),
+          fajrTime: safeTime(fd.get('fajrTime'), '06:00'),
+          dhuhrMode: safeMode(fd.get('dhuhrMode')),
+          dhuhrOffset: clampOff(fd.get('dhuhrOffset')),
+          dhuhrTime: safeTime(fd.get('dhuhrTime'), '13:30'),
+          asrMode: safeMode(fd.get('asrMode')),
+          asrOffset: clampOff(fd.get('asrOffset')),
+          asrTime: safeTime(fd.get('asrTime'), '16:00'),
+          maghribMode: safeMode(fd.get('maghribMode')),
+          maghribOffset: clampOff(fd.get('maghribOffset')),
+          maghribTime: safeTime(fd.get('maghribTime'), '17:45'),
+          ishaMode: safeMode(fd.get('ishaMode')),
+          ishaOffset: clampOff(fd.get('ishaOffset')),
+          ishaTime: safeTime(fd.get('ishaTime'), '19:00'),
+          jummahTime: safeTime(fd.get('jummahTime'), '13:30'),
+          updatedByUid: state.user.uid,
+          updatedAt: serverTimestamp(),
+        };
+
+        const btn = document.getElementById('saveSchedBtn');
+        btn.disabled = true;
+        try {
+          await setDoc(doc(db, 'khanqahSchedule', 'official'), payload);
+          state.officialSchedule = payload;
+          showToast('✓ خانقاہ کے اوقاتِ جماعت کامیابی سے محفوظ ہو گئے');
+        } catch (err) {
+          try { handleFirestoreError(err, OperationType.WRITE, 'khanqahSchedule/official'); } catch {}
+          showToast('اوقات محفوظ کرنے میں دشواری پیش آئی');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    function renderActiveTabPanels() {
+      panelDonations.classList.toggle('hidden', state.activeTab !== 'donations');
+      panelRegistrations.classList.toggle('hidden', state.activeTab !== 'registrations');
+      panelDevices.classList.toggle('hidden', state.activeTab !== 'devices');
+      panelComments.classList.toggle('hidden', state.activeTab !== 'comments');
+      panelSchedule.classList.toggle('hidden', state.activeTab !== 'schedule');
+
+      if (state.activeTab === 'donations') renderDonations();
+      else if (state.activeTab === 'registrations') renderRegistrations();
+      else if (state.activeTab === 'devices') renderDevices();
+      else if (state.activeTab === 'comments') renderComments();
+      else if (state.activeTab === 'schedule') renderSchedule();
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderActiveTabPanels();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.activeTab = btn.getAttribute('data-tab') || 'donations';
+        state.confirmDeleteKey = null;
+        renderActiveTabPanels();
+      });
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value || '';
+      renderActiveTabPanels();
+    });
+
+    refreshAllBtn.addEventListener('click', loadAllAdminData);
+
+    // Event delegation for buttons inside lists
+    dashboardSection.addEventListener('click', async (e) => {
+      const target = e.target instanceof Element ? e.target.closest('[data-preview-don],[data-toggle-don],[data-ask-del],[data-cancel-del],[data-confirm-del-don],[data-confirm-del-reg],[data-confirm-del-com]') : null;
+      if (!target) return;
+
+      const previewId = target.getAttribute('data-preview-don');
+      if (previewId) {
+        const item = state.donations.find((d) => d.donationId === previewId);
+        if (item && item.receiptDataUrl) {
+          receiptModalImg.src = item.receiptDataUrl;
+          receiptDownloadLink.href = item.receiptDataUrl;
+          receiptDownloadLink.download = item.receiptFileName || (item.donationId + '.jpg');
+          receiptModal.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const toggleDonId = target.getAttribute('data-toggle-don');
+      if (toggleDonId) {
+        const item = state.donations.find((d) => d.donationId === toggleDonId);
+        if (!item) return;
+        const nextStatus = item.status === 'verified' ? 'new' : 'verified';
+        try {
+          await updateDoc(doc(db, 'donations', toggleDonId), {
+            status: nextStatus,
+            verifiedAt: serverTimestamp(),
+          });
+          item.status = nextStatus;
+          renderAll();
+          showToast(nextStatus === 'verified' ? '✓ عطیہ تصدیق شدہ قرار دیا گیا' : 'عطیہ دوبارہ نیا قرار دیا گیا');
+        } catch (err) {
+          try { handleFirestoreError(err, OperationType.UPDATE, 'donations/' + toggleDonId); } catch {}
+          showToast('اسٹیٹس اپڈیٹ نہیں ہو سکا');
+        }
+        return;
+      }
+
+      const askDel = target.getAttribute('data-ask-del');
+      if (askDel) {
+        state.confirmDeleteKey = askDel;
+        renderActiveTabPanels();
+        return;
+      }
+
+      if (target.getAttribute('data-cancel-del')) {
+        state.confirmDeleteKey = null;
+        renderActiveTabPanels();
+        return;
+      }
+
+      const delDonId = target.getAttribute('data-confirm-del-don');
+      if (delDonId) {
+        try {
+          await deleteDoc(doc(db, 'donations', delDonId));
+          state.donations = state.donations.filter((d) => d.donationId !== delDonId);
+          state.confirmDeleteKey = null;
+          renderAll();
+          showToast('عطیہ ریکارڈ حذف کر دیا گیا');
+        } catch (err) {
+          try { handleFirestoreError(err, OperationType.DELETE, 'donations/' + delDonId); } catch {}
+          showToast('حذف نہیں ہو سکا');
+        }
+        return;
+      }
+
+      const delRegId = target.getAttribute('data-confirm-del-reg');
+      if (delRegId) {
+        try {
+          await deleteDoc(doc(db, 'registrations', delRegId));
+          state.registrations = state.registrations.filter((r) => r.deviceId !== delRegId);
+          state.confirmDeleteKey = null;
+          renderAll();
+          showToast('رجسٹریشن ریکارڈ حذف کر دیا گیا');
+        } catch (err) {
+          try { handleFirestoreError(err, OperationType.DELETE, 'registrations/' + delRegId); } catch {}
+          showToast('حذف نہیں ہو سکا');
+        }
+        return;
+      }
+
+      const delComId = target.getAttribute('data-confirm-del-com');
+      if (delComId) {
+        try {
+          await deleteDoc(doc(db, 'comments', delComId));
+          state.comments = state.comments.filter((c) => c.id !== delComId);
+          state.confirmDeleteKey = null;
+          renderAll();
+          showToast('کمنٹ حذف کر دیا گیا');
+        } catch (err) {
+          try { handleFirestoreError(err, OperationType.DELETE, 'comments/' + delComId); } catch {}
+          showToast('کمنٹ حذف نہیں ہو سکا');
+        }
+      }
+    });
+
+    function csvCell(val) {
+      const raw = String(val ?? '');
+      const safe = /^[=+\-@\t\r]/.test(raw.trimStart()) ? "'" + raw : raw;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    }
+
+    exportCsvBtn.addEventListener('click', () => {
+      let headers = [];
+      let rows = [];
+      let fileName = 'khanqah-export.csv';
+      const stamp = new Date().toISOString().slice(0, 10);
+
+      if (state.activeTab === 'donations') {
+        headers = ['Name', 'City', 'Phone', 'Bayah', 'Other Sheikh', 'Help Type', 'Amount PKR', 'Status', 'Receipt', 'Date'];
+        rows = getFilteredList('donations').map((d) => [
+          d.donorName, d.cityVillage, d.phoneNumber, d.pledgeRelation, d.otherSheikhName,
+          d.helpType, d.amountPkr, d.status, d.receiptFileName, fmtDate(d.createdAtMs),
+        ]);
+        fileName = 'khanqah-donations-' + stamp + '.csv';
+      } else if (state.activeTab === 'registrations') {
+        headers = ['Full Name', 'Phone Number', 'Device ID', 'Platform', 'Install Mode', 'Registered At', 'Last Active'];
+        rows = getFilteredList('registrations').map((r) => [
+          r.fullName, r.phoneNumber, r.deviceId, r.platform, r.installMode, fmtDate(r.createdAtMs), fmtDate(r.lastActiveAtMs),
+        ]);
+        fileName = 'khanqah-users-' + stamp + '.csv';
+      } else if (state.activeTab === 'devices') {
+        headers = ['Device ID', 'Platform', 'Install Mode', 'Installed', 'APK Downloaded', 'Version', 'First Seen', 'Last Active'];
+        rows = getFilteredList('devices').map((d) => [
+          d.deviceId, d.platform, d.installMode, d.installed ? 'Yes' : 'No', d.apkDownloaded ? 'Yes' : 'No',
+          d.appVersion, fmtDate(d.createdAtMs), fmtDate(d.lastActiveAtMs),
+        ]);
+        fileName = 'khanqah-devices-' + stamp + '.csv';
+      } else {
+        headers = ['Author', 'Admin Reply', 'Target Type', 'Target Title', 'Comment', 'Date'];
+        rows = getFilteredList('comments').map((c) => [
+          c.authorName, c.isAdminReply ? 'Yes' : 'No', c.targetType, c.targetTitle, c.text, fmtDate(c.createdAtMs),
+        ]);
+        fileName = 'khanqah-comments-' + stamp + '.csv';
+      }
+
+      const csv = [headers.map(csvCell).join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('✓ CSV فائل ڈاؤنلوڈ ہو گئی');
+    });
+  </script>
+</body>
+</html>
