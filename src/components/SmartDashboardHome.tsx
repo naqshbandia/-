@@ -1145,7 +1145,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
       className="kdf-app-canvas flex-1 w-full h-full overflow-y-auto transition-colors duration-200"
       dir={dir}
     >
-      <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 pb-28 space-y-3">
+      <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 pb-20 sm:pb-24 space-y-3">
         {/* 1. Top Sheikh Title Calligraphy Logo (Zero Green Backdrop — Tight Multi-Color Animated Rotating Glow Border) */}
         <section className="flex justify-center">
           <div className="kdf-sheikh-ambient-aura relative w-full max-w-xl rounded-2xl p-[3.5px] overflow-hidden">
@@ -2282,52 +2282,12 @@ export const SmartDashboardHome: React.FC<Props> = ({
                   </div>
                 </div>
               </div>
-
-              {(installStats.last7DaysDownloads !== null ||
-                installStats.last30DaysDownloads !== null) && (
-                <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] opacity-75">
-                  {installStats.last7DaysDownloads !== null && (
-                    <span>{pickLocalizedText(lang, 'گزشتہ 7 دن:', 'Last 7 days:')} {installStats.last7DaysDownloads}</span>
-                  )}
-                  {installStats.last30DaysDownloads !== null && (
-                    <span>{pickLocalizedText(lang, 'گزشتہ 30 دن:', 'Last 30 days:')} {installStats.last30DaysDownloads}</span>
-                  )}
-                </div>
-              )}
             </div>
           )}
 
-          {/* Compact Centered Social Icons + Gift App Share + Developer Bar */}
+          {/* Compact Centered Gift App Share + Developer Bar */}
           <div className="pt-2.5 border-t border-[#C49A45]/25 text-center text-xs space-y-2.5">
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <a
-                href={WHATSAPP_DIRECT_CHAT_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-xl bg-[#25D366] text-white hover:opacity-90 transition-opacity flex items-center justify-center shadow-xs"
-                title="WhatsApp"
-              >
-                <MessageCircle className="w-4 h-4" />
-              </a>
-              <a
-                href="https://youtube.com/@peermolanamuhammadjamshedn1391"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-xl bg-[#FF0000] text-white hover:opacity-90 transition-opacity flex items-center justify-center shadow-xs"
-                title="YouTube"
-              >
-                <Youtube className="w-4 h-4" />
-              </a>
-              <a
-                href="https://www.facebook.com/profile.php?id=100068373408345"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-xl bg-[#1877F2] text-white hover:opacity-90 transition-opacity flex items-center justify-center shadow-xs"
-                title="Facebook"
-              >
-                <Facebook className="w-4 h-4" />
-              </a>
-
               <a
                 href={getAppGiftWhatsAppShareUrl()}
                 target="_blank"
@@ -2357,10 +2317,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
               </a>
             </div>
 
-            <div className="space-y-1">
-              <p className="font-bold text-[#064326] dark:text-[#F5B942]">
-                {t.copyrightLine}
-              </p>
+            <div>
               <a
                 href={DEVELOPER_WHATSAPP_URL}
                 target="_blank"
@@ -2380,6 +2337,43 @@ export const SmartDashboardHome: React.FC<Props> = ({
             </div>
           </div>
         </footer>
+
+        {/* Bottom Social Icons & Copyright outside the Footer Box */}
+        <div className="pt-1 px-2 text-center space-y-2">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <a
+              href={WHATSAPP_DIRECT_CHAT_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="w-9 h-9 rounded-xl bg-[#25D366] text-white hover:opacity-90 transition-opacity flex items-center justify-center shadow-xs"
+              title="WhatsApp"
+            >
+              <MessageCircle className="w-4 h-4" />
+            </a>
+            <a
+              href="https://youtube.com/@peermolanamuhammadjamshedn1391"
+              target="_blank"
+              rel="noreferrer"
+              className="w-9 h-9 rounded-xl bg-[#FF0000] text-white hover:opacity-90 transition-opacity flex items-center justify-center shadow-xs"
+              title="YouTube"
+            >
+              <Youtube className="w-4 h-4" />
+            </a>
+            <a
+              href="https://www.facebook.com/profile.php?id=100068373408345"
+              target="_blank"
+              rel="noreferrer"
+              className="w-9 h-9 rounded-xl bg-[#1877F2] text-white hover:opacity-90 transition-opacity flex items-center justify-center shadow-xs"
+              title="Facebook"
+            >
+              <Facebook className="w-4 h-4" />
+            </a>
+          </div>
+
+          <p className="text-[11px] sm:text-xs font-bold text-[#064326] dark:text-[#F5B942]">
+            {t.copyrightLine}
+          </p>
+        </div>
       </div>
 
       {/* Official Interactive 12-Month Permanent Calendar for Bannu & Surroundings */}

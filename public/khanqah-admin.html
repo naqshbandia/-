@@ -6,8 +6,24 @@
   <title>خانقاہ دارالفلاح — پرائیویٹ ایڈمن پینل</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#064326" />
-  <link rel="icon" type="image/png" href="./kdf-favicon-v4.png?v=6" />
-  <link rel="apple-touch-icon" href="./kdf-apple-touch-v4.png?v=6" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ایڈمن پینل" />
+  <meta name="application-name" content="ایڈمن پینل" />
+  <link rel="manifest" href="/khanqah-admin-manifest.webmanifest" crossorigin="use-credentials" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/kdf-icon-512-v4.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/kdf-icon-192-v4.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/kdf-favicon-v4.png" />
+  <link rel="apple-touch-icon" href="/kdf-apple-touch-v4.png" />
+  <script>
+    window.__kdfAdminDeferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__kdfAdminDeferredPrompt = e;
+      window.dispatchEvent(new Event('kdf-admin-installable'));
+    });
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet" />
@@ -43,18 +59,25 @@
       z-index: 30;
       background: linear-gradient(90deg, #052e1b 0%, #091c12 50%, #052e1b 100%);
       border-bottom: 2px solid var(--gold-dim);
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex: 1 1 230px;
       min-width: 0;
+      overflow: hidden;
+    }
+    .brand > div {
+      min-width: 0;
+      flex: 1;
     }
     .brand img {
       width: 42px;
@@ -66,7 +89,7 @@
     }
     .brand h1 {
       margin: 0;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 900;
       color: var(--gold);
       white-space: nowrap;
@@ -77,12 +100,34 @@
       margin: 0;
       font-size: 11px;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+    }
+    @media (max-width: 600px) {
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .brand {
+        flex: 0 0 auto;
+        width: 100%;
+      }
+      .topbar-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      .topbar-actions .btn {
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
     }
     .btn {
       border: 1px solid var(--border);
@@ -208,7 +253,7 @@
       color: #fde68a;
     }
 
-    /* KPI Grid */
+    /* Interactive KPI Navigation Cards */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -216,26 +261,73 @@
       margin-bottom: 14px;
     }
     .kpi {
+      position: relative;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 16px;
-      padding: 12px;
+      padding: 12px 10px;
       text-align: center;
+      color: var(--text);
+      width: 100%;
+    }
+    .kpi-btn {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .kpi-btn:hover {
+      border-color: var(--gold);
+      filter: brightness(1.06);
+    }
+    .kpi-btn:active {
+      transform: scale(0.97);
+    }
+    .kpi-btn.active {
+      background: linear-gradient(135deg, #064326, #0f5d38);
+      border-color: var(--gold);
+      box-shadow: 0 6px 18px rgba(245, 185, 66, 0.22);
     }
     .kpi-val {
-      font-size: 22px;
+      font-size: 23px;
       font-weight: 900;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
+      line-height: 1.25;
     }
     .kpi-lbl {
       font-size: 11.5px;
       color: var(--muted);
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 3px;
+    }
+    .kpi-btn.active .kpi-lbl {
+      color: #dcfce7;
+    }
+    .kpi-hint {
+      font-size: 10px;
+      color: var(--gold-dim);
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .kpi-btn.active .kpi-hint {
+      color: var(--gold);
+    }
+    .kpi-badge-corner {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #09150f;
+      font-size: 10px;
+      font-weight: 900;
     }
 
-    /* Toolbar & Tabs */
+    /* Toolbar & Section Heading */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -246,32 +338,26 @@
     .search-box {
       flex: 1 1 220px;
     }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .tab-btn {
-      flex: 1 1 130px;
-      padding: 10px 10px;
-      border-radius: 13px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .tab-btn.active {
+    .btn.active-tool {
       background: linear-gradient(135deg, #064326, #0f5d38);
       border-color: var(--gold);
       color: var(--gold);
       box-shadow: 0 4px 14px rgba(245, 185, 66, 0.18);
+    }
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(16, 43, 29, 0.72);
+      border: 1px solid rgba(196, 154, 69, 0.28);
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--gold);
     }
     .badge {
       padding: 1px 7px;
@@ -423,6 +509,102 @@
       font-weight: 800;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
     }
+
+    /* Live Monitor & Notifications Inbox */
+    .live-bar {
+      background: linear-gradient(135deg, rgba(6, 67, 38, 0.72), rgba(12, 33, 22, 0.96));
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .live-bar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .live-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #dcfce7;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: kdfPulse 1.8s infinite;
+      flex-shrink: 0;
+    }
+    .pulse-dot.connecting {
+      background: var(--gold);
+      box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.65);
+    }
+    @keyframes kdfPulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    .live-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .live-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.55;
+      border-top: 1px dashed rgba(196, 154, 69, 0.24);
+      padding-top: 6px;
+    }
+    .inbox-card {
+      background: linear-gradient(180deg, rgba(245, 185, 66, 0.09) 0%, var(--surface) 100%);
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .inbox-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .inbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+    .notif-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .notif-item.unread {
+      border-color: var(--gold);
+      background: rgba(245, 185, 66, 0.11);
+    }
   </style>
 </head>
 <body>
@@ -435,6 +617,7 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <button type="button" id="installAppBtn" class="btn btn-gold" title="ایڈمن ایپ ہوم اسکرین پر انسٹال کریں">📲 ایپ انسٹال کریں</button>
       <a href="./" class="btn" title="اصل ایپ کھولیں">🏠 مرکزی ایپ</a>
       <button type="button" id="signOutBtn" class="btn btn-danger hidden">🚪 لاگ آؤٹ</button>
     </div>
@@ -445,50 +628,46 @@
     <section id="loadingSection" class="card lock-wrap">
       <div class="lock-icon">⏳</div>
       <h2 style="margin:0 0 6px;font-size:16px;color:var(--gold);">براہِ کرم انتظار فرمائیں...</h2>
-      <p style="margin:0;font-size:12.5px;color:var(--muted);">فائربیس تصدیق چیک کی جا رہی ہے</p>
+      <p id="loadingSubText" style="margin:0;font-size:12.5px;color:var(--muted);">فائربیس تصدیق چیک کی جا رہی ہے</p>
+      <div id="loadingRetryWrap" class="hidden" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+        <button type="button" onclick="window.location.reload()" class="btn btn-gold" style="width:100%;padding:10px;">
+          🔄 صفحہ دوبارہ لوڈ کریں
+        </button>
+      </div>
     </section>
+    <script>
+      setTimeout(function () {
+        var el = document.getElementById('loadingSection');
+        if (el && !el.classList.contains('hidden')) {
+          var sub = document.getElementById('loadingSubText');
+          var retry = document.getElementById('loadingRetryWrap');
+          if (sub) sub.textContent = 'انٹرنیٹ سست ہونے یا کنکشن رکاوٹ کی وجہ سے تاخیر ہو رہی ہے۔ نیچے بٹن دبا کر دوبارہ کوشش کریں۔';
+          if (retry) retry.classList.remove('hidden');
+        }
+      }, 6000);
+    </script>
 
     <!-- Strict Admin Lock Gate -->
     <section id="lockSection" class="card lock-wrap hidden">
       <div class="lock-icon">🔒</div>
       <h2 style="margin:0 0 8px;font-size:18px;color:var(--gold);">مقفل ایڈمن پورٹل</h2>
-      <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.7;">
-        یہ علیحدہ ایڈمن لسٹ صرف خانقاہ دارالفلاح کے مجاز منتظم کے لیے ہے اور اصل عوامی ایپ سے بالکل الگ رکھی گئی ہے۔ آگے بڑھنے کے لیے اپنا مجاز ایڈمن جی میل درج کر کے گوگل سے تصدیق کریں۔
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.7;">
+        یہ علیحدہ ایڈمن لسٹ صرف خانقاہ دارالفلاح کے مجاز منتظم کے لیے ہے۔ کوئی بھی پاس ورڈ یا ای میل ٹائپ کرنے کی ضرورت نہیں — بس نیچے بٹن دبا کر اپنے گوگل اکاؤنٹ سے 1 کلک میں کھولیں (ایک بار لاگ ان کے بعد خودکار کھلتی رہے گی)۔
       </p>
 
-      <form id="loginForm" autocomplete="off">
-        <div class="input-wrap">
-          <input
-            id="adminEmailInput"
-            class="input"
-            type="password"
-            dir="ltr"
-            name="kdf_private_admin_gate"
-            autocomplete="new-password"
-            autocorrect="off"
-            autocapitalize="none"
-            spellcheck="false"
-            placeholder="Type authorized admin Gmail..."
-            required
-            style="padding-left: 56px;"
-          />
-          <button type="button" id="toggleEyeBtn" class="eye-btn">دکھائیں</button>
-        </div>
+      <div id="authErrorBox" class="alert alert-err hidden"></div>
 
-        <div id="authErrorBox" class="alert alert-err hidden"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+        <button type="button" id="popupLoginBtn" class="btn btn-gold" style="width:100%;padding:12px;font-size:13.5px;">
+          🛡️ 1 کلک میں گوگل سے کھولیں (mirakhel2023@gmail.com)
+        </button>
+        <button type="button" id="redirectLoginBtn" class="btn" style="width:100%;padding:9px;">
+          🌐 متبادل موبائل گوگل لاگ ان (Redirect)
+        </button>
+      </div>
 
-        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-          <button type="submit" id="popupLoginBtn" class="btn btn-gold" style="width:100%;padding:11px;">
-            🛡️ جی میل تصدیق و گوگل سائن ان کریں
-          </button>
-          <button type="button" id="redirectLoginBtn" class="btn" style="width:100%;padding:9px;">
-            🌐 متبادل محفوظ گوگل لاگ ان (Mobile Redirect)
-          </button>
-        </div>
-      </form>
-
-      <p style="margin:14px 0 0;font-size:11px;color:var(--muted);">
-        ٹپ: اس صفحے کو کروم مینیو سے <strong>Add to Home screen</strong> کر کے اپنے فون پر علیحدہ ایپ کی طرح محفوظ کر سکتے ہیں۔
+      <p style="margin:14px 0 0;font-size:11px;color:var(--muted);line-height:1.6;">
+        ٹپ: اگر انسٹال شدہ ایپ میں گوگل ونڈو نہ کھلے تو اوپر <strong>⋮ → Open in Chrome</strong> میں کھول کر لاگ ان کریں یا <strong>Create shortcut</strong> بنا لیں۔
       </p>
     </section>
 
@@ -496,32 +675,95 @@
     <section id="dashboardSection" class="hidden">
       <div id="globalErrorBox" class="alert alert-err hidden"></div>
 
-      <!-- KPI Cards -->
+      <!-- Live Notifications & Screen Push Bar -->
+      <div class="live-bar">
+        <div class="live-bar-top">
+          <div class="live-status">
+            <span id="livePulseDot" class="pulse-dot connecting"></span>
+            <span id="liveStatusText">لائیو مانیٹرنگ شروع کی جا رہی ہے...</span>
+          </div>
+          <div class="live-actions">
+            <button type="button" id="enableNotifBtn" class="btn btn-gold" style="padding:6px 10px;font-size:11.5px;">
+              🔔 اسکرین نوٹیفکیشن آن کریں
+            </button>
+            <button type="button" id="toggleSoundBtn" class="btn" style="padding:6px 10px;font-size:11.5px;">
+              🔊 آواز: آن
+            </button>
+            <button type="button" id="wakeLockBtn" class="btn" style="padding:6px 10px;font-size:11.5px;" title="ایڈمن مانیٹر کے لیے اسکرین جاگتی رکھیں">
+              🔆 اسکرین آن رکھیں
+            </button>
+            <button type="button" id="testNotifBtn" class="btn" style="padding:6px 10px;font-size:11.5px;">
+              ⚡ ٹیسٹ الرٹ
+            </button>
+            <button type="button" id="toggleInboxBtn" class="btn" style="padding:6px 10px;font-size:11.5px;">
+              📩 ان باکس <span id="inboxCountBadge" class="badge hidden">0</span>
+            </button>
+          </div>
+        </div>
+        <div id="notifPermHint" class="live-note">
+          💡 <strong>فوری اسکرین پیغام گائیڈ:</strong> "اسکرین نوٹیفکیشن آن کریں" دبا دیں اور اس صفحے کو کروم میں "Add to Home screen" کر کے کھلا یا منیمائز (Background) رکھیں — کوئی بھی نیا عطیہ، رجسٹریشن یا کمنٹ آتے ہی آپ کے فون کی اسکرین پر فوراً میسج اور آواز آ جائے گی۔ اگر ایپ مکمل بند (Force Close) رہی تو دوبارہ کھولتے ہی بند رہنے کے دوران آنے والے تمام نئے پیغامات نیچے ان باکس میں فوراً موصول ہو جائیں گے۔
+        </div>
+      </div>
+
+      <!-- Real-Time & Missed Notifications Inbox -->
+      <div id="notifInboxCard" class="inbox-card hidden">
+        <div class="inbox-head">
+          <div style="font-size:13.5px;font-weight:900;color:var(--gold);">
+            📩 موصول شدہ اطلاعات و فوری پیغامات
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="markAllReadBtn" class="btn btn-green" style="padding:5px 10px;font-size:11px;">
+              ✓ سب پڑھے ہوئے قرار دیں
+            </button>
+            <button type="button" id="clearNotifLogBtn" class="btn" style="padding:5px 10px;font-size:11px;">
+              🧹 فہرست صاف کریں
+            </button>
+            <button type="button" id="closeInboxBtn" class="btn" style="padding:5px 10px;font-size:11px;">
+              چھپائیں
+            </button>
+          </div>
+        </div>
+        <div id="notifInboxList" class="inbox-list"></div>
+      </div>
+
+      <!-- Interactive KPI Cards (Click any box directly to open its list) -->
       <div class="kpi-grid">
-        <div class="kpi">
+        <button type="button" class="kpi kpi-btn" data-tab="registrations">
           <div id="kpiRegistered" class="kpi-val">0</div>
-          <div class="kpi-lbl">رجسٹرڈ افراد</div>
-        </div>
-        <div class="kpi">
+          <div class="kpi-lbl">👤 رجسٹرڈ افراد</div>
+          <div class="kpi-hint">فہرست کھولیں ▾</div>
+        </button>
+
+        <button type="button" class="kpi kpi-btn active" data-tab="donations">
+          <span id="newDonationsBadge" class="kpi-badge-corner hidden">0 نیا</span>
           <div id="kpiDonations" class="kpi-val">0</div>
-          <div class="kpi-lbl">کل عطیات (<span id="kpiDonationsTotalPkr">0</span> روپے)</div>
-        </div>
-        <div class="kpi">
+          <div class="kpi-lbl">💛 کل عطیات (<span id="kpiDonationsTotalPkr">0</span> روپے)</div>
+          <div class="kpi-hint">فہرست کھولیں ▾</div>
+        </button>
+
+        <button type="button" class="kpi kpi-btn" data-tab="devices" data-dev-filter="all">
           <div id="kpiInstalled" class="kpi-val">0</div>
-          <div class="kpi-lbl">انسٹال شدہ ڈیوائسز</div>
-        </div>
-        <div class="kpi">
+          <div class="kpi-lbl">📱 انسٹال شدہ ڈیوائسز</div>
+          <div class="kpi-hint">فہرست کھولیں ▾</div>
+        </button>
+
+        <button type="button" class="kpi kpi-btn" data-tab="devices" data-dev-filter="active7d">
           <div id="kpiActive7d" class="kpi-val">0</div>
-          <div class="kpi-lbl">فعال (گزشتہ 7 دن)</div>
-        </div>
-        <div class="kpi">
+          <div class="kpi-lbl">⚡ فعال (گزشتہ 7 دن)</div>
+          <div class="kpi-hint">فہرست کھولیں ▾</div>
+        </button>
+
+        <button type="button" class="kpi kpi-btn" data-tab="devices" data-dev-filter="apk">
           <div id="kpiArchiveAll" class="kpi-val">—</div>
-          <div class="kpi-lbl">آرکائیو APK ڈاؤنلوڈز</div>
-        </div>
-        <div class="kpi">
+          <div class="kpi-lbl">⬇️ آرکائیو APK ڈاؤنلوڈز</div>
+          <div class="kpi-hint">تفصیل دیکھیں ▾</div>
+        </button>
+
+        <button type="button" class="kpi kpi-btn" data-tab="comments">
           <div id="kpiComments" class="kpi-val">0</div>
-          <div class="kpi-lbl">تازہ کمنٹس</div>
-        </div>
+          <div class="kpi-lbl">💬 تازہ کمنٹس</div>
+          <div class="kpi-hint">فہرست کھولیں ▾</div>
+        </button>
       </div>
 
       <!-- Toolbar -->
@@ -532,28 +774,13 @@
           class="input search-box"
           placeholder="نام، نمبر، شہر، ڈیوائس آئی ڈی یا کمنٹ تلاش کریں..."
         />
+        <button type="button" id="scheduleTabBtn" class="btn" data-tab="schedule">🕌 اوقاتِ نماز</button>
         <button type="button" id="refreshAllBtn" class="btn">🔄 ریفریش کریں</button>
         <button type="button" id="exportCsvBtn" class="btn btn-gold">📥 CSV ڈاؤنلوڈ</button>
       </div>
 
-      <!-- Navigation Tabs -->
-      <div class="tabs">
-        <button type="button" class="tab-btn active" data-tab="donations">
-          <span>💛 عطیات و صدقات</span>
-          <span id="newDonationsBadge" class="badge hidden">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="registrations">
-          <span>👤 رجسٹرڈ افراد (<span id="tabRegCount">0</span>)</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="devices">
-          <span>📱 ڈیوائسز (<span id="tabDevCount">0</span>)</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="comments">
-          <span>💬 کمنٹس (<span id="tabComCount">0</span>)</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="schedule">
-          <span>🕌 اوقاتِ نماز</span>
-        </button>
+      <div id="activeListHeader" class="section-heading">
+        <span>💛 عطیات و صدقات کی فہرست</span>
       </div>
 
       <!-- Tab Panels -->
@@ -572,6 +799,35 @@
       <div style="display:flex;justify-content:center;gap:8px;margin-top:12px;">
         <a id="receiptDownloadLink" download="receipt.jpg" class="btn btn-gold">📥 تصویر محفوظ کریں</a>
         <button type="button" id="closeReceiptModalBtn" class="btn">بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal -->
+  <div id="installGuideModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="text-align:right;max-width:440px;" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 8px;color:var(--gold);font-size:16px;">📲 ایڈمن ایپ انسٹال / ہوم اسکرین پر لگائیں</h3>
+      <div id="installDevNotice" class="alert alert-info hidden" style="line-height:1.65;">
+        <strong>اہم وجہ:</strong> آپ اس وقت پرائیویٹ پریویو لنک (<code>ais-dev</code>) پر ہیں، جس پر اینڈرائڈ کروم ایپ انسٹال پیکج ڈاؤنلوڈ نہیں کر پاتا۔ پبلک لنک پر کھول کر انسٹال کریں:
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          <a
+            id="openPublicAdminLink"
+            href="https://ais-pre-rfjat2f3azuedfywazyxky-333755380292.asia-northeast1.run.app/khanqah-admin.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-gold"
+            style="font-size:11.5px;padding:6px 10px;"
+          >🌐 پبلک لنک کروم میں کھولیں</a>
+        </div>
+      </div>
+      <div style="font-size:12.5px;color:var(--text);line-height:1.75;">
+        <div>1️⃣ اگر اوپر بائیں کونے میں <strong>✕</strong> نظر آ رہا ہے، تو پہلے تین نقطے (<strong>⋮</strong>) دبا کر <strong>Open in Chrome</strong> منتخب کریں۔</div>
+        <div>2️⃣ کروم میں اوپر <strong>"📲 ایڈمن ایپ انسٹال کریں"</strong> بٹن دبائیں یا <strong>⋮ → Add to Home screen</strong> کھولیں۔</div>
+        <div>3️⃣ اگر <strong>Install</strong> کام نہ کرے تو <strong>Create shortcut</strong> منتخب کر لیں — اس سے بھی آپ کے موبائل کی ہوم اسکرین پر ایڈمن ایپ کا آئیکن فوراً بن جائے گا۔</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" id="copyAdminUrlBtn" class="btn btn-green">📋 لنک کاپی کریں</button>
+        <button type="button" id="closeInstallModalBtn" class="btn">بند کریں</button>
       </div>
     </div>
   </div>
@@ -596,6 +852,7 @@
       getDoc,
       getDocFromServer,
       getDocs,
+      onSnapshot,
       setDoc,
       updateDoc,
       deleteDoc,
@@ -608,6 +865,9 @@
 
     const AUTHORIZED_ADMIN_EMAIL = 'mirakhel2023@gmail.com';
     const ARCHIVE_APK_VIEWS_API = 'https://be-api.us.archive.org/views/v1/short/KhanqahDarulFalahApp';
+    const LAST_SEEN_KEY = 'kdf_admin_last_seen_ms_v1';
+    const SOUND_ENABLED_KEY = 'kdf_admin_sound_enabled_v1';
+    const NOTIF_LOG_KEY = 'kdf_admin_notif_log_v1';
 
     // Public Firebase Web Client Config matching firebase-applet-config.json
     const FALLBACK_FIREBASE_CONFIG = {
@@ -687,9 +947,6 @@
     const dashboardSection = document.getElementById('dashboardSection');
     const signOutBtn = document.getElementById('signOutBtn');
     const adminSubTitle = document.getElementById('adminSubTitle');
-    const loginForm = document.getElementById('loginForm');
-    const adminEmailInput = document.getElementById('adminEmailInput');
-    const toggleEyeBtn = document.getElementById('toggleEyeBtn');
     const authErrorBox = document.getElementById('authErrorBox');
     const popupLoginBtn = document.getElementById('popupLoginBtn');
     const redirectLoginBtn = document.getElementById('redirectLoginBtn');
@@ -709,10 +966,74 @@
     const receiptDownloadLink = document.getElementById('receiptDownloadLink');
     const closeReceiptModalBtn = document.getElementById('closeReceiptModalBtn');
 
+    const livePulseDot = document.getElementById('livePulseDot');
+    const liveStatusText = document.getElementById('liveStatusText');
+    const enableNotifBtn = document.getElementById('enableNotifBtn');
+    const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+    const wakeLockBtn = document.getElementById('wakeLockBtn');
+    const testNotifBtn = document.getElementById('testNotifBtn');
+    const toggleInboxBtn = document.getElementById('toggleInboxBtn');
+    const inboxCountBadge = document.getElementById('inboxCountBadge');
+    const notifInboxCard = document.getElementById('notifInboxCard');
+    const notifInboxList = document.getElementById('notifInboxList');
+    const markAllReadBtn = document.getElementById('markAllReadBtn');
+    const clearNotifLogBtn = document.getElementById('clearNotifLogBtn');
+    const closeInboxBtn = document.getElementById('closeInboxBtn');
+
+    let adminSwReg = null;
+    let wakeLockSentinel = null;
+    let wakeLockWanted = false;
+    let audioCtx = null;
+    let activeUnsubs = [];
+    let listenerState = {
+      donationsLoaded: false,
+      registrationsLoaded: false,
+      commentsLoaded: false,
+      knownDonationIds: new Set(),
+      knownRegistrationIds: new Set(),
+      knownCommentIds: new Set(),
+      missedBuffer: [],
+      missedSummaryTimer: null,
+    };
+
+    function loadSavedSoundPref() {
+      try {
+        return localStorage.getItem(SOUND_ENABLED_KEY) !== '0';
+      } catch {
+        return true;
+      }
+    }
+
+    function loadSavedNotifLog() {
+      try {
+        const raw = localStorage.getItem(NOTIF_LOG_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.slice(0, 40) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function getOrInitLastSeenMs() {
+      try {
+        const raw = localStorage.getItem(LAST_SEEN_KEY);
+        if (raw && Number.isFinite(Number(raw))) {
+          return Number(raw);
+        }
+        const now = Date.now();
+        localStorage.setItem(LAST_SEEN_KEY, String(now));
+        return now;
+      } catch {
+        return Date.now();
+      }
+    }
+
     let state = {
       authReady: false,
       user: null,
       activeTab: 'donations',
+      deviceFilter: 'all',
       search: '',
       registrations: [],
       donations: [],
@@ -722,6 +1043,10 @@
       archiveStats: null,
       officialSchedule: null,
       confirmDeleteKey: null,
+      soundEnabled: loadSavedSoundPref(),
+      notifications: loadSavedNotifLog(),
+      inboxOpen: false,
+      lastSeenMs: getOrInitLastSeenMs(),
     };
 
     function showToast(msg) {
@@ -795,12 +1120,6 @@
       );
     }
 
-    toggleEyeBtn.addEventListener('click', () => {
-      const isPass = adminEmailInput.type === 'password';
-      adminEmailInput.type = isPass ? 'text' : 'password';
-      toggleEyeBtn.textContent = isPass ? 'چھپائیں' : 'دکھائیں';
-    });
-
     function showAuthError(msg) {
       authErrorBox.textContent = msg;
       authErrorBox.classList.remove('hidden');
@@ -820,29 +1139,30 @@
       return provider;
     }
 
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    popupLoginBtn.addEventListener('click', async () => {
       clearAuthError();
-      const typed = adminEmailInput.value.trim().toLowerCase();
-      if (typed !== AUTHORIZED_ADMIN_EMAIL) {
-        await signOut(auth).catch(() => {});
-        showAuthError('رسائی مسترد: یہ جی میل ایڈمن کے طور پر مجاز نہیں ہے۔');
-        return;
-      }
       popupLoginBtn.disabled = true;
       redirectLoginBtn.disabled = true;
       try {
-        const res = await signInWithPopup(auth, createGoogleProvider(typed));
+        const res = await signInWithPopup(auth, createGoogleProvider(AUTHORIZED_ADMIN_EMAIL));
         if (!isAuthorizedUser(res.user)) {
           await signOut(auth).catch(() => {});
-          showAuthError('رسائی مسترد: صرف مقررہ ایڈمن گوگل اکاؤنٹ سے سائن ان کریں۔');
+          showAuthError('رسائی مسترد: صرف مقررہ ایڈمن گوگل اکاؤنٹ (' + AUTHORIZED_ADMIN_EMAIL + ') سے سائن ان کریں۔');
         }
       } catch (err) {
         const code = err?.code || '';
-        if (code === 'auth/popup-blocked') {
-          showAuthError('پاپ اپ بلاک ہو گیا ہے؛ براہِ کرم نیچے "متبادل محفوظ گوگل لاگ ان" بٹن استعمال کریں۔');
-        } else if (code === 'auth/popup-closed-by-user') {
-          showAuthError('لاگ ان ونڈو بند کر دی گئی۔ اگر موبائل پر پاپ اپ مسئلہ کرے تو متبادل گوگل لاگ ان بٹن دبائیں۔');
+        if (
+          code === 'auth/popup-blocked' ||
+          code === 'auth/operation-not-supported-in-this-environment' ||
+          code === 'auth/internal-error'
+        ) {
+          try {
+            await signInWithRedirect(auth, createGoogleProvider(AUTHORIZED_ADMIN_EMAIL));
+            return;
+          } catch {}
+        }
+        if (code === 'auth/popup-closed-by-user') {
+          showAuthError('لاگ ان ونڈو بند کر دی گئی۔ اگر موبائل پر پاپ اپ مسئلہ کرے تو نیچے "متبادل موبائل گوگل لاگ ان" بٹن دبائیں۔');
         } else {
           showAuthError('گوگل لاگ ان مکمل نہ ہو سکا (' + (code || 'error') + ')۔ نیچے متبادل بٹن استعمال کریں۔');
         }
@@ -854,23 +1174,20 @@
 
     redirectLoginBtn.addEventListener('click', async () => {
       clearAuthError();
-      const typed = adminEmailInput.value.trim().toLowerCase();
-      if (typed !== AUTHORIZED_ADMIN_EMAIL) {
-        showAuthError('پہلے اوپر والے خانے میں مجاز ایڈمن جی میل درج کریں۔');
-        return;
-      }
       popupLoginBtn.disabled = true;
       redirectLoginBtn.disabled = true;
       try {
-        await signInWithRedirect(auth, createGoogleProvider(typed));
-      } catch {
+        await signInWithRedirect(auth, createGoogleProvider(AUTHORIZED_ADMIN_EMAIL));
+      } catch (err) {
         popupLoginBtn.disabled = false;
         redirectLoginBtn.disabled = false;
-        showAuthError('ری ڈائریکٹ لاگ ان شروع نہ ہو سکا۔');
+        showAuthError('ری ڈائریکٹ لاگ ان شروع نہ ہو سکا (' + (err?.code || 'error') + ')۔');
       }
     });
 
     signOutBtn.addEventListener('click', async () => {
+      stopRealtimeListeners();
+      releaseWakeLock();
       await signOut(auth).catch(() => {});
       state.registrations = [];
       state.donations = [];
@@ -883,14 +1200,721 @@
     closeReceiptModalBtn.addEventListener('click', () => receiptModal.classList.add('hidden'));
     receiptModal.addEventListener('click', () => receiptModal.classList.add('hidden'));
 
-    // Handle redirect result silently on startup
-    getRedirectResult(auth).catch(() => {});
+    const installAppBtn = document.getElementById('installAppBtn');
+    const installGuideModal = document.getElementById('installGuideModal');
+    const installDevNotice = document.getElementById('installDevNotice');
+    const copyAdminUrlBtn = document.getElementById('copyAdminUrlBtn');
+    const closeInstallModalBtn = document.getElementById('closeInstallModalBtn');
+
+    function isRunningStandalone() {
+      const standaloneMatch =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+      if (!standaloneMatch) return false;
+      // On Android, Chrome Custom Tabs can sometimes match standalone when opened from another app;
+      // only report installed when launched via the manifest start_url (?source=pwa) or on non-Android standalone.
+      const isAndroid = /android/i.test(navigator.userAgent || '');
+      if (isAndroid) {
+        return window.location.search.includes('source=pwa');
+      }
+      return true;
+    }
+
+    function syncInstallBtnUi() {
+      if (!installAppBtn) return;
+      if (isRunningStandalone()) {
+        installAppBtn.textContent = '✓ ایپ انسٹال ہے';
+        installAppBtn.className = 'btn btn-green';
+        return;
+      }
+      if (window.__kdfAdminDeferredPrompt) {
+        installAppBtn.textContent = '📲 ایڈمن ایپ انسٹال کریں';
+        installAppBtn.className = 'btn btn-gold';
+      } else {
+        installAppBtn.textContent = '📲 ہوم اسکرین پر لگائیں';
+        installAppBtn.className = 'btn btn-gold';
+      }
+    }
+
+    window.addEventListener('kdf-admin-installable', syncInstallBtnUi);
+    window.addEventListener('appinstalled', () => {
+      window.__kdfAdminDeferredPrompt = null;
+      syncInstallBtnUi();
+      showToast('✓ خانقاہ ایڈمن ایپ کامیابی سے انسٹال ہو گئی');
+    });
+    syncInstallBtnUi();
+
+    installAppBtn.addEventListener('click', async () => {
+      if (isRunningStandalone()) {
+        showToast('✓ ایڈمن ایپ پہلے ہی انسٹال شدہ موڈ میں چل رہی ہے');
+        return;
+      }
+      const promptEv = window.__kdfAdminDeferredPrompt;
+      if (promptEv) {
+        try {
+          await promptEv.prompt();
+          const choice = await promptEv.userChoice;
+          if (choice?.outcome === 'accepted') {
+            window.__kdfAdminDeferredPrompt = null;
+            syncInstallBtnUi();
+            return;
+          }
+        } catch {}
+      }
+      if (window.location.hostname.startsWith('ais-dev-')) {
+        installDevNotice.classList.remove('hidden');
+      } else {
+        installDevNotice.classList.add('hidden');
+      }
+      installGuideModal.classList.remove('hidden');
+    });
+
+    closeInstallModalBtn.addEventListener('click', () => installGuideModal.classList.add('hidden'));
+    installGuideModal.addEventListener('click', () => installGuideModal.classList.add('hidden'));
+    copyAdminUrlBtn.addEventListener('click', async () => {
+      const targetUrl = window.location.hostname.startsWith('ais-dev-')
+        ? 'https://ais-pre-rfjat2f3azuedfywazyxky-333755380292.asia-northeast1.run.app/khanqah-admin.html'
+        : window.location.href.split('#')[0];
+      try {
+        await navigator.clipboard.writeText(targetUrl);
+        showToast('✓ لنک کاپی ہو گیا — اب کروم میں پیسٹ کر کے کھولیں');
+      } catch {
+        showToast('لنک کاپی نہ ہو سکا');
+      }
+    });
+
+    // Register isolated Admin SW strictly scoped to ./khanqah-admin.html
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('./khanqah-admin-sw.js', { scope: './khanqah-admin.html', updateViaCache: 'none' })
+        .then((reg) => {
+          adminSwReg = reg;
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data?.type === 'KDF_ADMIN_OPEN_TAB' && typeof event.data.tab === 'string') {
+          switchTab(event.data.tab);
+        }
+      });
+    }
+
+    // Support opening specific tab from notification click URL
+    try {
+      const urlTab = new URLSearchParams(window.location.search).get('tab');
+      if (urlTab && ['donations', 'registrations', 'devices', 'comments', 'schedule'].includes(urlTab)) {
+        state.activeTab = urlTab;
+        document.querySelectorAll('.kpi-btn[data-tab]').forEach((b) => {
+          const bTab = b.getAttribute('data-tab');
+          const bFilter = b.getAttribute('data-dev-filter') || 'all';
+          b.classList.toggle('active', bTab === urlTab && (urlTab !== 'devices' || bFilter === 'all'));
+        });
+        const schedBtn = document.getElementById('scheduleTabBtn');
+        if (schedBtn) schedBtn.classList.toggle('active-tool', urlTab === 'schedule');
+      }
+    } catch {}
+
+    function saveNotifLog() {
+      try {
+        localStorage.setItem(NOTIF_LOG_KEY, JSON.stringify(state.notifications.slice(0, 40)));
+      } catch {}
+    }
+
+    function unlockAudio() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch {
+        return null;
+      }
+    }
+
+    function playAlertTone() {
+      if (!state.soundEnabled) return;
+      const ctx = unlockAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const notes = [587.33, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.26);
+        });
+      } catch {}
+    }
+
+    async function dispatchDeviceNotification(title, body, tab, tag) {
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+      const options = {
+        body,
+        icon: './kdf-icon-192-v4.png?v=6',
+        badge: './kdf-icon-192-v4.png?v=6',
+        tag: tag || 'kdf-admin-alert',
+        renotify: true,
+        requireInteraction: true,
+        vibrate: [200, 100, 200],
+        data: { tab: tab || 'donations' },
+      };
+
+      try {
+        const reg =
+          adminSwReg ||
+          (navigator.serviceWorker
+            ? await navigator.serviceWorker.getRegistration('./khanqah-admin.html').catch(() => null)
+            : null);
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(title, options);
+          return true;
+        }
+      } catch {}
+
+      try {
+        const n = new Notification(title, options);
+        n.onclick = () => {
+          window.focus();
+          if (tab) switchTab(tab);
+          n.close();
+        };
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function updateNotifControlUi() {
+      if (typeof Notification === 'undefined') {
+        enableNotifBtn.textContent = '🔕 اسکرین نوٹیفکیشن دستیاب نہیں';
+        enableNotifBtn.disabled = true;
+      } else if (Notification.permission === 'granted') {
+        enableNotifBtn.textContent = '✓ اسکرین نوٹیفکیشن فعال ہے';
+        enableNotifBtn.className = 'btn btn-green';
+      } else if (Notification.permission === 'denied') {
+        enableNotifBtn.textContent = '⚠️ براؤزر سیٹنگ سے اجازت دیں';
+        enableNotifBtn.className = 'btn btn-danger';
+      } else {
+        enableNotifBtn.textContent = '🔔 اسکرین نوٹیفکیشن آن کریں';
+        enableNotifBtn.className = 'btn btn-gold';
+      }
+
+      toggleSoundBtn.textContent = state.soundEnabled ? '🔊 آواز: آن' : '🔇 آواز: بند';
+      toggleSoundBtn.className = state.soundEnabled ? 'btn btn-green' : 'btn';
+
+      const unreadCount = state.notifications.filter((n) => !n.read).length;
+      if (unreadCount > 0) {
+        inboxCountBadge.textContent = String(unreadCount);
+        inboxCountBadge.classList.remove('hidden');
+        document.title = '(' + unreadCount + ') نیا پیغام — خانقاہ ایڈمن پینل';
+        if (typeof navigator.setAppBadge === 'function') {
+          navigator.setAppBadge(unreadCount).catch(() => {});
+        }
+      } else {
+        inboxCountBadge.classList.add('hidden');
+        document.title = 'خانقاہ دارالفلاح — پرائیویٹ ایڈمن پینل';
+        if (typeof navigator.clearAppBadge === 'function') {
+          navigator.clearAppBadge().catch(() => {});
+        }
+      }
+    }
+
+    function renderNotifInbox() {
+      updateNotifControlUi();
+      const unreadCount = state.notifications.filter((n) => !n.read).length;
+      const shouldShow = state.inboxOpen || unreadCount > 0;
+      notifInboxCard.classList.toggle('hidden', !shouldShow);
+
+      if (!state.notifications.length) {
+        notifInboxList.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px;">ابھی کوئی نیا پیغام یا اطلاع موجود نہیں ہے۔</div>';
+        return;
+      }
+
+      notifInboxList.innerHTML = state.notifications.slice(0, 30).map((n) => `
+        <div class="notif-item ${n.read ? '' : 'unread'}">
+          <div style="flex:1 1 220px;min-width:0;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:900;">
+              <span>${esc(n.title)}</span>
+              ${!n.read ? '<span class="pill" style="background:rgba(245,185,66,0.24);">نیا</span>' : ''}
+              ${n.wasOffline ? '<span class="pill">بند رہنے کے دوران</span>' : ''}
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(n.body)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:3px;" dir="ltr">🕒 ${esc(fmtDate(n.createdAtMs))}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button type="button" data-open-notif="${esc(n.id)}" data-notif-tab="${esc(n.tab)}" class="btn btn-gold" style="padding:5px 10px;font-size:11px;">
+              دیکھیں
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function pushNotifItems(newItems, isLiveArrival) {
+      if (!newItems.length) return;
+      const existingIds = new Set(state.notifications.map((n) => n.id));
+      const fresh = newItems.filter((n) => !existingIds.has(n.id));
+      if (!fresh.length) return;
+
+      state.notifications = [...fresh, ...state.notifications]
+        .sort((a, b) => b.createdAtMs - a.createdAtMs)
+        .slice(0, 40);
+      saveNotifLog();
+      renderNotifInbox();
+
+      playAlertTone();
+      try {
+        if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+      } catch {}
+
+      if (isLiveArrival) {
+        const first = fresh[0];
+        showToast('🔔 ' + first.title + ' — ' + first.body);
+        dispatchDeviceNotification(
+          fresh.length > 1 ? 'خانقاہ ایڈمن: ' + fresh.length + ' نئے پیغامات' : first.title,
+          first.body,
+          first.tab,
+          'kdf-live-' + first.id
+        );
+      } else {
+        const count = fresh.length;
+        const first = fresh[0];
+        showToast('📩 ' + count + ' نئے پیغامات (بند رہنے کے دوران موصول ہوئے)');
+        dispatchDeviceNotification(
+          'خانقاہ ایڈمن: ' + count + ' نئے پیغامات موصول ہوئے',
+          first.title + ' — ' + first.body,
+          first.tab,
+          'kdf-missed-summary'
+        );
+      }
+    }
+
+    function markAllNotifsRead() {
+      const now = Date.now();
+      state.lastSeenMs = now;
+      try { localStorage.setItem(LAST_SEEN_KEY, String(now)); } catch {}
+      state.notifications = state.notifications.map((n) => ({ ...n, read: true }));
+      saveNotifLog();
+      state.inboxOpen = false;
+      renderNotifInbox();
+      showToast('✓ تمام پیغامات پڑھے ہوئے قرار دے دیے گئے');
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        showToast('اس براؤزر میں اسکرین جاگتی رکھنے کی سہولت دستیاب نہیں');
+        return;
+      }
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockWanted = true;
+        wakeLockBtn.textContent = '🔆 اسکرین جاگتی ہے (فعال)';
+        wakeLockBtn.className = 'btn btn-green';
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+          if (!wakeLockWanted) {
+            wakeLockBtn.textContent = '🔆 اسکرین آن رکھیں';
+            wakeLockBtn.className = 'btn';
+          }
+        });
+        showToast('✓ مانیٹرنگ کے لیے اسکرین جاگتی رکھی گئی ہے');
+      } catch {
+        showToast('اسکرین آن رکھنے کی اجازت نہیں ملی');
+      }
+    }
+
+    function releaseWakeLock() {
+      wakeLockWanted = false;
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+      wakeLockBtn.textContent = '🔆 اسکرین آن رکھیں';
+      wakeLockBtn.className = 'btn';
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && wakeLockWanted && !wakeLockSentinel) {
+        requestWakeLock();
+      }
+    });
+
+    enableNotifBtn.addEventListener('click', async () => {
+      unlockAudio();
+      if (typeof Notification === 'undefined') {
+        showToast('یہ براؤزر اسکرین نوٹیفکیشن سپورٹ نہیں کرتا');
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updateNotifControlUi();
+        if (perm === 'granted') {
+          playAlertTone();
+          await dispatchDeviceNotification(
+            'خانقاہ دارالفلاح ایڈمن نوٹیفکیشن آن',
+            'اب نیا عطیہ یا صارف رجسٹر ہوتے ہی آپ کو اسکرین پر فوری پیغام ملے گا۔',
+            'donations',
+            'kdf-notif-enabled'
+          );
+          showToast('✓ اسکرین نوٹیفکیشن کامیابی سے آن ہو گیا');
+        } else {
+          showToast('براؤزر میں نوٹیفکیشن کی اجازت نہیں دی گئی');
+        }
+      } catch {
+        showToast('نوٹیفکیشن فعال کرنے میں دشواری پیش آئی');
+      }
+    });
+
+    toggleSoundBtn.addEventListener('click', () => {
+      unlockAudio();
+      state.soundEnabled = !state.soundEnabled;
+      try { localStorage.setItem(SOUND_ENABLED_KEY, state.soundEnabled ? '1' : '0'); } catch {}
+      updateNotifControlUi();
+      if (state.soundEnabled) playAlertTone();
+    });
+
+    wakeLockBtn.addEventListener('click', () => {
+      unlockAudio();
+      if (wakeLockWanted) releaseWakeLock();
+      else requestWakeLock();
+    });
+
+    testNotifBtn.addEventListener('click', async () => {
+      unlockAudio();
+      playAlertTone();
+      const sent = await dispatchDeviceNotification(
+        '🔔 ٹیسٹ اطلاع — خانقاہ دارالفلاح ایڈمن',
+        'اسکرین نوٹیفکیشن اور آواز بالکل درست کام کر رہے ہیں۔',
+        'donations',
+        'kdf-test-' + Date.now()
+      );
+      if (!sent && Notification?.permission !== 'granted') {
+        showToast('آواز چل گئی؛ اسکرین میسج کے لیے پہلے "اسکرین نوٹیفکیشن آن کریں" دبائیں');
+      } else {
+        showToast('✓ ٹیسٹ الرٹ اسکرین پر بھیج دیا گیا');
+      }
+    });
+
+    toggleInboxBtn.addEventListener('click', () => {
+      unlockAudio();
+      state.inboxOpen = !state.inboxOpen;
+      renderNotifInbox();
+    });
+
+    markAllReadBtn.addEventListener('click', markAllNotifsRead);
+
+    clearNotifLogBtn.addEventListener('click', () => {
+      const now = Date.now();
+      state.lastSeenMs = now;
+      try { localStorage.setItem(LAST_SEEN_KEY, String(now)); } catch {}
+      state.notifications = [];
+      saveNotifLog();
+      state.inboxOpen = false;
+      renderNotifInbox();
+      showToast('پیغامات کی فہرست صاف کر دی گئی');
+    });
+
+    closeInboxBtn.addEventListener('click', () => {
+      state.inboxOpen = false;
+      renderNotifInbox();
+    });
+
+    // Unlock audio smoothly on first user interaction anywhere in dashboard
+    document.addEventListener('pointerdown', () => unlockAudio(), { once: true, passive: true });
+
+    // Handle redirect result on startup and show diagnostic message if redirect sign-in failed
+    getRedirectResult(auth).catch((err) => {
+      if (err && err.code) {
+        showAuthError('گوگل لاگ ان مکمل نہ ہو سکا (' + err.code + ')۔ براہِ کرم دوبارہ کوشش کریں۔');
+      }
+    });
+
+    function stopRealtimeListeners() {
+      while (activeUnsubs.length) {
+        const unsub = activeUnsubs.pop();
+        try { if (typeof unsub === 'function') unsub(); } catch {}
+      }
+      if (listenerState.missedSummaryTimer) {
+        clearTimeout(listenerState.missedSummaryTimer);
+        listenerState.missedSummaryTimer = null;
+      }
+      listenerState = {
+        donationsLoaded: false,
+        registrationsLoaded: false,
+        commentsLoaded: false,
+        knownDonationIds: new Set(),
+        knownRegistrationIds: new Set(),
+        knownCommentIds: new Set(),
+        missedBuffer: [],
+        missedSummaryTimer: null,
+      };
+      livePulseDot.classList.add('connecting');
+      liveStatusText.textContent = 'لائیو مانیٹرنگ بند ہے';
+    }
+
+    window.addEventListener('beforeunload', stopRealtimeListeners);
+
+    function flushMissedBufferSoon() {
+      if (listenerState.missedSummaryTimer) clearTimeout(listenerState.missedSummaryTimer);
+      listenerState.missedSummaryTimer = setTimeout(() => {
+        if (listenerState.missedBuffer.length > 0) {
+          const items = listenerState.missedBuffer.splice(0);
+          pushNotifItems(items, false);
+        }
+      }, 650);
+    }
+
+    function updateLiveStatusBanner() {
+      if (listenerState.donationsLoaded && listenerState.registrationsLoaded && listenerState.commentsLoaded) {
+        livePulseDot.classList.remove('connecting');
+        liveStatusText.textContent = 'لائیو مانیٹرنگ فعال ہے — نیا عطیہ، رجسٹریشن یا کمنٹ فوراً اسکرین پر آئے گا';
+      } else {
+        livePulseDot.classList.add('connecting');
+        liveStatusText.textContent = 'لائیو مانیٹرنگ کنیکٹ ہو رہی ہے...';
+      }
+    }
+
+    function startRealtimeListeners() {
+      if (!state.authReady || !isAuthorizedUser(state.user)) return;
+      stopRealtimeListeners();
+      updateLiveStatusBanner();
+
+      // 1) Live Donations Listener
+      const donQ = query(collection(db, 'donations'), orderBy('createdAt', 'desc'), limit(150));
+      const unsubDon = onSnapshot(
+        donQ,
+        (snap) => {
+          const mapped = snap.docs.map((d) => {
+            const v = d.data();
+            return {
+              donationId: String(v.donationId || d.id),
+              donorName: String(v.donorName || ''),
+              cityVillage: String(v.cityVillage || ''),
+              pledgeRelation: String(v.pledgeRelation || ''),
+              otherSheikhName: v.otherSheikhName ? String(v.otherSheikhName) : '',
+              phoneNumber: String(v.phoneNumber || ''),
+              helpType: String(v.helpType || ''),
+              amountPkr: Number(v.amountPkr) || 0,
+              receiptFileName: v.receiptFileName ? String(v.receiptFileName) : '',
+              receiptDataUrl: isSafeReceiptDataUrl(v.receiptDataUrl) ? v.receiptDataUrl : '',
+              deviceId: String(v.deviceId || ''),
+              platform: String(v.platform || 'android'),
+              installMode: String(v.installMode || 'web_browser'),
+              status: v.status === 'verified' ? 'verified' : 'new',
+              createdAtMs: tsToMs(v.createdAt),
+              verifiedAtMs: tsToMs(v.verifiedAt),
+            };
+          });
+
+          if (!listenerState.donationsLoaded) {
+            mapped.forEach((d) => {
+              listenerState.knownDonationIds.add(d.donationId);
+              if (d.createdAtMs && d.createdAtMs > state.lastSeenMs) {
+                listenerState.missedBuffer.push({
+                  id: 'don:' + d.donationId,
+                  tab: 'donations',
+                  title: '💛 نیا عطیہ: ' + d.donorName,
+                  body: d.amountPkr.toLocaleString('en-PK') + ' روپے (' + d.helpType + ') — ' + d.cityVillage,
+                  createdAtMs: d.createdAtMs,
+                  read: false,
+                  wasOffline: true,
+                });
+              }
+            });
+            listenerState.donationsLoaded = true;
+            flushMissedBufferSoon();
+          } else {
+            const arrived = [];
+            mapped.forEach((d) => {
+              if (!listenerState.knownDonationIds.has(d.donationId)) {
+                listenerState.knownDonationIds.add(d.donationId);
+                arrived.push({
+                  id: 'don:' + d.donationId,
+                  tab: 'donations',
+                  title: '💛 نیا عطیہ موصول ہوا: ' + d.donorName,
+                  body: d.amountPkr.toLocaleString('en-PK') + ' روپے (' + d.helpType + ') — ' + d.cityVillage,
+                  createdAtMs: d.createdAtMs || Date.now(),
+                  read: false,
+                  wasOffline: false,
+                });
+              }
+            });
+            if (arrived.length) pushNotifItems(arrived, true);
+          }
+
+          state.donations = mapped;
+          updateLiveStatusBanner();
+          renderKpis();
+          if (state.activeTab === 'donations') renderDonations();
+        },
+        (err) => {
+          globalErrorBox.textContent = 'عطیات کے لائیو کنکشن میں دشواری پیش آئی۔';
+          globalErrorBox.classList.remove('hidden');
+          handleFirestoreError(err, OperationType.LIST, 'donations');
+        }
+      );
+
+      // 2) Live New Registrations Listener (ordered by createdAt so active heartbeats don't spam alerts)
+      const regQ = query(collection(db, 'registrations'), orderBy('createdAt', 'desc'), limit(200));
+      const unsubReg = onSnapshot(
+        regQ,
+        (snap) => {
+          const mapped = snap.docs.map((d) => {
+            const v = d.data();
+            return {
+              deviceId: String(v.deviceId || d.id),
+              fullName: String(v.fullName || ''),
+              phoneNumber: String(v.phoneNumber || ''),
+              platform: String(v.platform || 'android'),
+              installMode: String(v.installMode || 'web_browser'),
+              installed: Boolean(v.installed),
+              appVersion: String(v.appVersion || '1.0.0'),
+              createdAtMs: tsToMs(v.createdAt),
+              updatedAtMs: tsToMs(v.updatedAt),
+              lastActiveAtMs: tsToMs(v.lastActiveAt) || tsToMs(v.updatedAt),
+            };
+          });
+
+          if (!listenerState.registrationsLoaded) {
+            mapped.forEach((r) => {
+              listenerState.knownRegistrationIds.add(r.deviceId);
+              if (r.createdAtMs && r.createdAtMs > state.lastSeenMs) {
+                listenerState.missedBuffer.push({
+                  id: 'reg:' + r.deviceId,
+                  tab: 'registrations',
+                  title: '👤 نیا صارف رجسٹر ہوا: ' + r.fullName,
+                  body: 'نمبر: ' + r.phoneNumber + ' (' + fmtMode(r.installMode) + ')',
+                  createdAtMs: r.createdAtMs,
+                  read: false,
+                  wasOffline: true,
+                });
+              }
+            });
+            listenerState.registrationsLoaded = true;
+            flushMissedBufferSoon();
+          } else {
+            const arrived = [];
+            mapped.forEach((r) => {
+              if (!listenerState.knownRegistrationIds.has(r.deviceId)) {
+                listenerState.knownRegistrationIds.add(r.deviceId);
+                arrived.push({
+                  id: 'reg:' + r.deviceId,
+                  tab: 'registrations',
+                  title: '👤 نیا صارف رجسٹر ہو گیا: ' + r.fullName,
+                  body: 'فون: ' + r.phoneNumber + ' (' + fmtMode(r.installMode) + ')',
+                  createdAtMs: r.createdAtMs || Date.now(),
+                  read: false,
+                  wasOffline: false,
+                });
+              }
+            });
+            if (arrived.length) pushNotifItems(arrived, true);
+          }
+
+          state.registrations = mapped;
+          updateLiveStatusBanner();
+          renderKpis();
+          if (state.activeTab === 'registrations') renderRegistrations();
+        },
+        (err) => {
+          globalErrorBox.textContent = 'رجسٹریشن کے لائیو کنکشن میں دشواری پیش آئی۔';
+          globalErrorBox.classList.remove('hidden');
+          handleFirestoreError(err, OperationType.LIST, 'registrations');
+        }
+      );
+
+      // 3) Live Devotee Comments Listener
+      const comQ = query(collection(db, 'comments'), orderBy('createdAt', 'desc'), limit(100));
+      const unsubCom = onSnapshot(
+        comQ,
+        (snap) => {
+          const mapped = snap.docs.map((d) => {
+            const v = d.data();
+            return {
+              id: d.id,
+              targetId: String(v.targetId || ''),
+              targetType: String(v.targetType || 'general'),
+              targetTitle: String(v.targetTitle || ''),
+              authorName: String(v.authorName || ''),
+              text: String(v.text || ''),
+              deviceId: String(v.deviceId || ''),
+              isAdminReply: Boolean(v.isAdminReply),
+              createdAtMs: tsToMs(v.createdAt),
+            };
+          });
+
+          if (!listenerState.commentsLoaded) {
+            mapped.forEach((c) => {
+              listenerState.knownCommentIds.add(c.id);
+              if (!c.isAdminReply && c.createdAtMs && c.createdAtMs > state.lastSeenMs) {
+                listenerState.missedBuffer.push({
+                  id: 'com:' + c.id,
+                  tab: 'comments',
+                  title: '💬 نیا کمنٹ: ' + c.authorName,
+                  body: c.text.slice(0, 90),
+                  createdAtMs: c.createdAtMs,
+                  read: false,
+                  wasOffline: true,
+                });
+              }
+            });
+            listenerState.commentsLoaded = true;
+            flushMissedBufferSoon();
+          } else {
+            const arrived = [];
+            mapped.forEach((c) => {
+              if (!listenerState.knownCommentIds.has(c.id)) {
+                listenerState.knownCommentIds.add(c.id);
+                if (!c.isAdminReply) {
+                  arrived.push({
+                    id: 'com:' + c.id,
+                    tab: 'comments',
+                    title: '💬 نیا پیغام / کمنٹ: ' + c.authorName,
+                    body: c.text.slice(0, 90),
+                    createdAtMs: c.createdAtMs || Date.now(),
+                    read: false,
+                    wasOffline: false,
+                  });
+                }
+              }
+            });
+            if (arrived.length) pushNotifItems(arrived, true);
+          }
+
+          state.comments = mapped;
+          updateLiveStatusBanner();
+          renderKpis();
+          if (state.activeTab === 'comments') renderComments();
+        },
+        (err) => {
+          globalErrorBox.textContent = 'کمنٹس کے لائیو کنکشن میں دشواری پیش آئی۔';
+          globalErrorBox.classList.remove('hidden');
+          handleFirestoreError(err, OperationType.LIST, 'comments');
+        }
+      );
+
+      activeUnsubs = [unsubDon, unsubReg, unsubCom];
+    }
 
     onAuthStateChanged(auth, async (user) => {
       state.authReady = true;
       loadingSection.classList.add('hidden');
 
       if (!user) {
+        stopRealtimeListeners();
+        releaseWakeLock();
         state.user = null;
         lockSection.classList.remove('hidden');
         dashboardSection.classList.add('hidden');
@@ -900,6 +1924,8 @@
       }
 
       if (!isAuthorizedUser(user)) {
+        stopRealtimeListeners();
+        releaseWakeLock();
         await signOut(auth).catch(() => {});
         state.user = null;
         lockSection.classList.remove('hidden');
@@ -915,6 +1941,8 @@
       dashboardSection.classList.remove('hidden');
       signOutBtn.classList.remove('hidden');
       adminSubTitle.textContent = 'تصدیق شدہ منتظم: ' + user.email;
+      renderNotifInbox();
+      startRealtimeListeners();
       await loadAllAdminData();
     });
 
@@ -926,66 +1954,19 @@
 
       try {
         const [
-          donRes,
-          regRes,
           devRes,
-          comRes,
           statsRes,
           schedRes,
           archiveRes,
         ] = await Promise.all([
-          getDocs(query(collection(db, 'donations'), orderBy('createdAt', 'desc'), limit(200)))
-            .catch((e) => handleFirestoreError(e, OperationType.LIST, 'donations')),
-          getDocs(query(collection(db, 'registrations'), orderBy('updatedAt', 'desc'), limit(300)))
-            .catch((e) => handleFirestoreError(e, OperationType.LIST, 'registrations')),
           getDocs(query(collection(db, 'appDevices'), orderBy('updatedAt', 'desc'), limit(300)))
             .catch((e) => handleFirestoreError(e, OperationType.LIST, 'appDevices')),
-          getDocs(query(collection(db, 'comments'), orderBy('createdAt', 'desc'), limit(150)))
-            .catch((e) => handleFirestoreError(e, OperationType.LIST, 'comments')),
           getDoc(doc(db, 'appStats', 'summary')).catch(() => null),
           getDoc(doc(db, 'khanqahSchedule', 'official')).catch(() => null),
           fetch(ARCHIVE_APK_VIEWS_API + '?_t=' + Date.now(), { cache: 'no-store' })
             .then((r) => (r.ok ? r.json() : null))
             .catch(() => null),
         ]);
-
-        state.donations = donRes.docs.map((d) => {
-          const v = d.data();
-          return {
-            donationId: String(v.donationId || d.id),
-            donorName: String(v.donorName || ''),
-            cityVillage: String(v.cityVillage || ''),
-            pledgeRelation: String(v.pledgeRelation || ''),
-            otherSheikhName: v.otherSheikhName ? String(v.otherSheikhName) : '',
-            phoneNumber: String(v.phoneNumber || ''),
-            helpType: String(v.helpType || ''),
-            amountPkr: Number(v.amountPkr) || 0,
-            receiptFileName: v.receiptFileName ? String(v.receiptFileName) : '',
-            receiptDataUrl: isSafeReceiptDataUrl(v.receiptDataUrl) ? v.receiptDataUrl : '',
-            deviceId: String(v.deviceId || ''),
-            platform: String(v.platform || 'android'),
-            installMode: String(v.installMode || 'web_browser'),
-            status: v.status === 'verified' ? 'verified' : 'new',
-            createdAtMs: tsToMs(v.createdAt),
-            verifiedAtMs: tsToMs(v.verifiedAt),
-          };
-        });
-
-        state.registrations = regRes.docs.map((d) => {
-          const v = d.data();
-          return {
-            deviceId: String(v.deviceId || d.id),
-            fullName: String(v.fullName || ''),
-            phoneNumber: String(v.phoneNumber || ''),
-            platform: String(v.platform || 'android'),
-            installMode: String(v.installMode || 'web_browser'),
-            installed: Boolean(v.installed),
-            appVersion: String(v.appVersion || '1.0.0'),
-            createdAtMs: tsToMs(v.createdAt),
-            updatedAtMs: tsToMs(v.updatedAt),
-            lastActiveAtMs: tsToMs(v.lastActiveAt) || tsToMs(v.updatedAt),
-          };
-        });
 
         state.devices = devRes.docs.map((d) => {
           const v = d.data();
@@ -999,21 +1980,6 @@
             createdAtMs: tsToMs(v.createdAt),
             updatedAtMs: tsToMs(v.updatedAt),
             lastActiveAtMs: tsToMs(v.lastActiveAt) || tsToMs(v.updatedAt),
-          };
-        });
-
-        state.comments = comRes.docs.map((d) => {
-          const v = d.data();
-          return {
-            id: d.id,
-            targetId: String(v.targetId || ''),
-            targetType: String(v.targetType || 'general'),
-            targetTitle: String(v.targetTitle || ''),
-            authorName: String(v.authorName || ''),
-            text: String(v.text || ''),
-            deviceId: String(v.deviceId || ''),
-            isAdminReply: Boolean(v.isAdminReply),
-            createdAtMs: tsToMs(v.createdAt),
           };
         });
 
@@ -1051,17 +2017,14 @@
           : '—';
       document.getElementById('kpiComments').textContent = String(state.comments.length);
 
-      document.getElementById('tabRegCount').textContent = String(state.registrations.length);
-      document.getElementById('tabDevCount').textContent = String(state.devices.length);
-      document.getElementById('tabComCount').textContent = String(state.comments.length);
-
       const badge = document.getElementById('newDonationsBadge');
       if (newDonCount > 0) {
-        badge.textContent = String(newDonCount);
+        badge.textContent = String(newDonCount) + ' نیا';
         badge.classList.remove('hidden');
       } else {
         badge.classList.add('hidden');
       }
+      updateActiveListHeader();
     }
 
     function getFilteredList(kind) {
@@ -1085,8 +2048,15 @@
         );
       }
       if (kind === 'devices') {
-        if (!q) return state.devices;
-        return state.devices.filter((d) =>
+        let base = state.devices;
+        if (state.deviceFilter === 'active7d') {
+          const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+          base = base.filter((d) => d.lastActiveAtMs && d.lastActiveAtMs >= cutoff);
+        } else if (state.deviceFilter === 'apk') {
+          base = base.filter((d) => d.apkDownloaded || d.installMode === 'apk_webview');
+        }
+        if (!q) return base;
+        return base.filter((d) =>
           d.deviceId.toLowerCase().includes(q) ||
           d.platform.toLowerCase().includes(q) ||
           d.installMode.toLowerCase().includes(q)
@@ -1197,12 +2167,13 @@
     function renderDevices() {
       const items = getFilteredList('devices');
       const summary = state.statsSummary;
-      const summaryHtml = summary ? `
+      const summaryHtml = summary || state.archiveStats ? `
         <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-around;text-align:center;">
-          <div><div class="kpi-val" style="font-size:18px;">${Number(summary.totalInstalledDevices || 0)}</div><div class="kpi-lbl">مجموعی انسٹال</div></div>
-          <div><div class="kpi-val" style="font-size:18px;">${Number(summary.totalPwaInstalls || 0)}</div><div class="kpi-lbl">PWA انسٹال</div></div>
-          <div><div class="kpi-val" style="font-size:18px;">${Number(summary.totalApkClicks || 0)}</div><div class="kpi-lbl">APK کلکس</div></div>
-          <div><div class="kpi-val" style="font-size:18px;">${Number(summary.totalWebUsers || 0)}</div><div class="kpi-lbl">ویب صارفین</div></div>
+          <div><div class="kpi-val" style="font-size:18px;">${Number(summary?.totalInstalledDevices || 0)}</div><div class="kpi-lbl">مجموعی انسٹال</div></div>
+          <div><div class="kpi-val" style="font-size:18px;">${Number(summary?.totalPwaInstalls || 0)}</div><div class="kpi-lbl">PWA انسٹال</div></div>
+          <div><div class="kpi-val" style="font-size:18px;">${Number(summary?.totalApkClicks || 0)}</div><div class="kpi-lbl">APK کلکس</div></div>
+          <div><div class="kpi-val" style="font-size:18px;">${Number(summary?.totalWebUsers || 0)}</div><div class="kpi-lbl">ویب صارفین</div></div>
+          <div><div class="kpi-val" style="font-size:18px;">${typeof state.archiveStats?.all_time === 'number' ? state.archiveStats.all_time.toLocaleString('en-PK') : '—'}</div><div class="kpi-lbl">آرکائیو ڈاؤنلوڈز</div></div>
         </div>
       ` : '';
 
@@ -1233,6 +2204,10 @@
 
     function renderComments() {
       const items = getFilteredList('comments');
+      const prevType = document.getElementById('replyTargetType')?.value || 'general';
+      const prevTitle = document.getElementById('replyTargetTitle')?.value || 'خانقاہ دارالفلاح پیغام';
+      const prevBody = document.getElementById('replyBodyText')?.value || '';
+
       const replyFormHtml = `
         <form id="adminReplyForm" class="card" style="margin-bottom:12px;">
           <div style="font-size:13px;font-weight:900;color:var(--gold);margin-bottom:8px;">
@@ -1240,16 +2215,16 @@
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px;">
             <select id="replyTargetType" class="input">
-              <option value="general">عمومی اعلان (General)</option>
-              <option value="prayer_timings">اوقاتِ نماز</option>
-              <option value="auto_silent">آٹو سائلنٹ</option>
-              <option value="audio_folder">آڈیو فولڈر</option>
-              <option value="book">کتب</option>
+              <option value="general" ${prevType === 'general' ? 'selected' : ''}>عمومی اعلان (General)</option>
+              <option value="prayer_timings" ${prevType === 'prayer_timings' ? 'selected' : ''}>اوقاتِ نماز</option>
+              <option value="auto_silent" ${prevType === 'auto_silent' ? 'selected' : ''}>آٹو سائلنٹ</option>
+              <option value="audio_folder" ${prevType === 'audio_folder' ? 'selected' : ''}>آڈیو فولڈر</option>
+              <option value="book" ${prevType === 'book' ? 'selected' : ''}>کتب</option>
             </select>
-            <input id="replyTargetTitle" class="input" type="text" maxlength="120" value="خانقاہ دارالفلاح پیغام" placeholder="عنوان" required />
+            <input id="replyTargetTitle" class="input" type="text" maxlength="120" value="${esc(prevTitle)}" placeholder="عنوان" required />
           </div>
           <div style="display:flex;gap:8px;">
-            <input id="replyBodyText" class="input" type="text" minlength="2" maxlength="550" placeholder="ایڈمن کا سرکاری پیغام یا جواب لکھیں..." required />
+            <input id="replyBodyText" class="input" type="text" minlength="2" maxlength="550" value="${esc(prevBody)}" placeholder="ایڈمن کا سرکاری پیغام یا جواب لکھیں..." required />
             <button type="submit" class="btn btn-gold" style="flex-shrink:0;">ارسال کریں</button>
           </div>
         </form>
@@ -1292,7 +2267,8 @@
           e.preventDefault();
           const tType = document.getElementById('replyTargetType').value;
           const tTitle = document.getElementById('replyTargetTitle').value.trim() || 'خانقاہ دارالفلاح';
-          const text = document.getElementById('replyBodyText').value.trim();
+          const textInput = document.getElementById('replyBodyText');
+          const text = textInput.value.trim();
           if (text.length < 2) return;
           const commentId = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
           try {
@@ -1306,8 +2282,8 @@
               isAdminReply: true,
               createdAt: serverTimestamp(),
             });
+            textInput.value = '';
             showToast('✓ سرکاری ایڈمن پیغام محفوظ ہو گیا');
-            await loadAllAdminData();
           } catch (err) {
             try { handleFirestoreError(err, OperationType.CREATE, 'comments/' + commentId); } catch {}
             showToast('کمنٹ محفوظ نہ ہو سکا');
@@ -1418,7 +2394,41 @@
       });
     }
 
+    function updateActiveListHeader() {
+      const headerEl = document.getElementById('activeListHeader');
+      if (!headerEl) return;
+      const devFilter = state.deviceFilter || 'all';
+      if (state.activeTab === 'donations') {
+        headerEl.innerHTML = '<span>💛 عطیات و صدقات کی فہرست (' + state.donations.length + ')</span>';
+      } else if (state.activeTab === 'registrations') {
+        headerEl.innerHTML = '<span>👤 رجسٹرڈ افراد کی فہرست (' + state.registrations.length + ')</span>';
+      } else if (state.activeTab === 'devices') {
+        const label =
+          devFilter === 'active7d'
+            ? '⚡ فعال ڈیوائسز (گزشتہ 7 دن)'
+            : devFilter === 'apk'
+              ? '⬇️ آرکائیو APK و ڈیوائس تفصیلات'
+              : '📱 تمام ڈیوائسز کی فہرست (' + state.devices.length + ')';
+        headerEl.innerHTML =
+          '<span>' + label + '</span>' +
+          (devFilter !== 'all'
+            ? '<button type="button" id="showAllDevicesBtn" class="btn" style="padding:4px 10px;font-size:11px;">تمام ڈیوائسز دکھائیں</button>'
+            : '');
+        const allDevBtn = document.getElementById('showAllDevicesBtn');
+        if (allDevBtn) {
+          allDevBtn.addEventListener('click', () => {
+            switchTab('devices', 'all', false);
+          });
+        }
+      } else if (state.activeTab === 'comments') {
+        headerEl.innerHTML = '<span>💬 صارفین کے کمنٹس اور سرکاری پیغامات (' + state.comments.length + ')</span>';
+      } else if (state.activeTab === 'schedule') {
+        headerEl.innerHTML = '<span>🕌 خانقاہ دارالفلاح — سرکاری اوقاتِ نماز کی ترتیبات</span>';
+      }
+    }
+
     function renderActiveTabPanels() {
+      updateActiveListHeader();
       panelDonations.classList.toggle('hidden', state.activeTab !== 'donations');
       panelRegistrations.classList.toggle('hidden', state.activeTab !== 'registrations');
       panelDevices.classList.toggle('hidden', state.activeTab !== 'devices');
@@ -1437,13 +2447,34 @@
       renderActiveTabPanels();
     }
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    function switchTab(tabName, deviceFilter = 'all', scrollToList = false) {
+      if (!['donations', 'registrations', 'devices', 'comments', 'schedule'].includes(tabName)) return;
+      state.activeTab = tabName;
+      state.deviceFilter = tabName === 'devices' ? deviceFilter : 'all';
+      state.confirmDeleteKey = null;
+
+      document.querySelectorAll('.kpi-btn[data-tab]').forEach((b) => {
+        const bTab = b.getAttribute('data-tab');
+        const bFilter = b.getAttribute('data-dev-filter') || 'all';
+        const isMatch = bTab === tabName && (tabName !== 'devices' || bFilter === state.deviceFilter);
+        b.classList.toggle('active', isMatch);
+      });
+      const schedBtn = document.getElementById('scheduleTabBtn');
+      if (schedBtn) schedBtn.classList.toggle('active-tool', tabName === 'schedule');
+
+      renderActiveTabPanels();
+
+      if (scrollToList) {
+        const hdr = document.getElementById('activeListHeader');
+        if (hdr) hdr.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.activeTab = btn.getAttribute('data-tab') || 'donations';
-        state.confirmDeleteKey = null;
-        renderActiveTabPanels();
+        const tab = btn.getAttribute('data-tab') || 'donations';
+        const devFilter = btn.getAttribute('data-dev-filter') || 'all';
+        switchTab(tab, devFilter, true);
       });
     });
 
@@ -1454,10 +2485,23 @@
 
     refreshAllBtn.addEventListener('click', loadAllAdminData);
 
-    // Event delegation for buttons inside lists
+    // Event delegation for buttons inside lists & notification inbox
     dashboardSection.addEventListener('click', async (e) => {
-      const target = e.target instanceof Element ? e.target.closest('[data-preview-don],[data-toggle-don],[data-ask-del],[data-cancel-del],[data-confirm-del-don],[data-confirm-del-reg],[data-confirm-del-com]') : null;
+      const target = e.target instanceof Element ? e.target.closest('[data-open-notif],[data-preview-don],[data-toggle-don],[data-ask-del],[data-cancel-del],[data-confirm-del-don],[data-confirm-del-reg],[data-confirm-del-com]') : null;
       if (!target) return;
+
+      const openNotifId = target.getAttribute('data-open-notif');
+      if (openNotifId) {
+        const targetTab = target.getAttribute('data-notif-tab') || 'donations';
+        state.notifications = state.notifications.map((n) => (n.id === openNotifId ? { ...n, read: true } : n));
+        const now = Date.now();
+        state.lastSeenMs = now;
+        try { localStorage.setItem(LAST_SEEN_KEY, String(now)); } catch {}
+        saveNotifLog();
+        renderNotifInbox();
+        switchTab(targetTab);
+        return;
+      }
 
       const previewId = target.getAttribute('data-preview-don');
       if (previewId) {
