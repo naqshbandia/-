@@ -50,6 +50,11 @@ export const ARCHIVE_APK_VIEWS_API = "https://be-api.us.archive.org/views/v1/sho
 export const ARCHIVE_APK_SEARCH_API =
   "https://archive.org/advancedsearch.php?q=identifier:khanqah-darul-falah&fl[]=identifier,downloads,week,month&output=json";
 
+// More Apps Archive.org Collection Item (Abu-Hamad Grfx Apps Repository)
+export const MORE_APPS_ARCHIVE_IDENTIFIER = "abu-hamad-area-calculator_202612";
+export const MORE_APPS_ARCHIVE_METADATA_URL = `https://archive.org/metadata/${MORE_APPS_ARCHIVE_IDENTIFIER}`;
+export const MORE_APPS_ARCHIVE_DOWNLOAD_BASE = `https://archive.org/download/${MORE_APPS_ARCHIVE_IDENTIFIER}`;
+
 // Blogger Official Website
 export const BLOGGER_HOME_URL = "https://khanqahdarulfalah.blogspot.com/";
 export const BLOGGER_FEED_URL = "https://khanqahdarulfalah.blogspot.com/feeds/posts/default?alt=json";

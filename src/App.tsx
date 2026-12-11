@@ -31,6 +31,8 @@ import {
   PrivacyPolicyModal,
   ExitAppConfirmModal,
 } from './components/Modals';
+import { MoreAppsModal } from './components/MoreAppsModal';
+import { AppFeaturesModal } from './components/AppFeaturesModal';
 import { OFFICIAL_WEBSITE_URL, HAFTAWAR_BAYANAT_URL } from './data/appConfig';
 import { BayanItem } from './data/bayanatData';
 import {
@@ -156,6 +158,8 @@ export function App() {
   const [isWhatsAppGroupsOpen, setIsWhatsAppGroupsOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [isAppFeaturesOpen, setIsAppFeaturesOpen] = useState(false);
+  const [isMoreAppsOpen, setIsMoreAppsOpen] = useState(false);
   const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [isDonationOpen, setIsDonationOpen] = useState(false);
@@ -470,6 +474,14 @@ export function App() {
       setIsAboutOpen(false);
       return;
     }
+    if (isAppFeaturesOpen) {
+      setIsAppFeaturesOpen(false);
+      return;
+    }
+    if (isMoreAppsOpen) {
+      setIsMoreAppsOpen(false);
+      return;
+    }
     if (isTermsOpen) {
       setIsTermsOpen(false);
       return;
@@ -513,6 +525,8 @@ export function App() {
     isWhatsAppGroupsOpen,
     isContactOpen,
     isAboutOpen,
+    isAppFeaturesOpen,
+    isMoreAppsOpen,
     isTermsOpen,
     isPrivacyOpen,
     isDonationOpen,
@@ -554,6 +568,8 @@ export function App() {
     isWhatsAppGroupsOpen ||
     isContactOpen ||
     isAboutOpen ||
+    isAppFeaturesOpen ||
+    isMoreAppsOpen ||
     isTermsOpen ||
     isPrivacyOpen ||
     isDonationOpen ||
@@ -681,6 +697,10 @@ export function App() {
         onOpenTerms={() => setIsTermsOpen(true)}
         onOpenPrivacy={() => setIsPrivacyOpen(true)}
         onOpenAbout={() => setIsAboutOpen(true)}
+        onOpenAppFeatures={() => setIsAppFeaturesOpen(true)}
+        onOpenMoreApps={() => setIsMoreAppsOpen(true)}
+        onChangeLang={handleChangeLang}
+        onNotify={showNotification}
         isDark={isDark}
         displayMode={displayMode}
         onSelectDisplayMode={handleSelectDisplayMode}
@@ -847,6 +867,19 @@ export function App() {
         isDark={isDark}
         lang={lang}
         installStats={installStats}
+      />
+      <AppFeaturesModal
+        isOpen={isAppFeaturesOpen}
+        onClose={() => setIsAppFeaturesOpen(false)}
+        isDark={isDark}
+        lang={lang}
+      />
+      <MoreAppsModal
+        isOpen={isMoreAppsOpen}
+        onClose={() => setIsMoreAppsOpen(false)}
+        isDark={isDark}
+        lang={lang}
+        onNotify={showNotification}
       />
       <TermsModal
         isOpen={isTermsOpen}

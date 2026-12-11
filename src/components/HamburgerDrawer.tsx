@@ -31,16 +31,23 @@ import {
   BellOff,
   SunMoon,
   WifiOff,
+  Languages,
+  Sparkles,
+  LayoutGrid,
+  Share2,
+  ChevronDown,
 } from 'lucide-react';
 import {
   OFFICIAL_APK_URL,
   URDU_BOOKS_URL,
   NEWS_UPDATES_URL,
   DEVELOPER_WHATSAPP_URL,
+  getAppGiftWhatsAppShareUrl,
 } from '../data/appConfig';
 import {
   AppLanguage,
   DEFAULT_LANGUAGE,
+  LANGUAGE_OPTIONS,
   UI_STRINGS,
   getDir,
   getDonationLabels,
@@ -77,6 +84,10 @@ interface Props {
   onOpenTerms?: () => void;
   onOpenPrivacy?: () => void;
   onOpenAbout: () => void;
+  onOpenAppFeatures?: () => void;
+  onOpenMoreApps?: () => void;
+  onChangeLang?: (lang: AppLanguage) => void;
+  onNotify?: (msg: string) => void;
   isDark: boolean;
   displayMode?: DisplayModePreference;
   onSelectDisplayMode?: (mode: DisplayModePreference) => void;
@@ -111,6 +122,10 @@ export const HamburgerDrawer: React.FC<Props> = ({
   onOpenTerms,
   onOpenPrivacy,
   onOpenAbout,
+  onOpenAppFeatures,
+  onOpenMoreApps,
+  onChangeLang,
+  onNotify,
   isDark,
   displayMode = 'auto',
   onSelectDisplayMode,
@@ -128,6 +143,7 @@ export const HamburgerDrawer: React.FC<Props> = ({
   const [notifGranted, setNotifGranted] = React.useState<boolean>(() =>
     inNativeApk ? getNativeNotificationGranted() : false
   );
+  const [showAllLanguages, setShowAllLanguages] = React.useState(false);
 
   React.useEffect(() => {
     if (!isOpen || !inNativeApk) return;
@@ -213,6 +229,212 @@ export const HamburgerDrawer: React.FC<Props> = ({
 
           {/* Scrollable Listed Menu */}
           <div className="flex-1 overflow-y-auto px-2 pb-4 divide-y divide-[#C49A45]/15">
+            {/* Primary Quick Cards: Language, About App, App Features, More Apps, Share App Link */}
+            <div className="py-2.5 px-1 space-y-2">
+              {/* Language Selector Card (Urdu / English + All 14 Languages) */}
+              {onChangeLang && (
+                <div
+                  className={`p-2.5 rounded-2xl border space-y-2 ${
+                    isDark
+                      ? 'bg-[#0c2317] border-[#C49A45]/40'
+                      : 'bg-white border-[#C49A45]/35 shadow-2xs'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 px-0.5">
+                    <span className="flex items-center gap-1.5 text-xs font-extrabold text-[#064326] dark:text-[#F5B942]">
+                      <Languages className="w-4 h-4 text-[#047857] dark:text-[#6ee7b7]" />
+                      <span>{pickLocalizedText(lang, 'زبان (Language)', 'Language')}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowAllLanguages((prev) => !prev)}
+                      className="text-[10.5px] font-bold inline-flex items-center gap-0.5 text-[#065f46] dark:text-[#F5B942]/90 hover:underline cursor-pointer"
+                    >
+                      <span>
+                        {pickLocalizedText(
+                          lang,
+                          showAllLanguages ? 'کم زبانیں' : 'مزید زبانیں (14)',
+                          showAllLanguages ? 'Less' : 'More (14)'
+                        )}
+                      </span>
+                      <ChevronDown
+                        className={`w-3 h-3 transition-transform ${
+                          showAllLanguages ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Quick 2-Button Segmented Toggle: Urdu | English */}
+                  <div
+                    className={`grid grid-cols-2 gap-1 p-1 rounded-xl border ${
+                      isDark
+                        ? 'bg-[#09150f] border-[#C49A45]/30'
+                        : 'bg-[#f4f7f6] border-[#C49A45]/25'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onChangeLang('ur')}
+                      className={`py-2 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                        lang === 'ur'
+                          ? 'bg-[#047857] text-white shadow-xs'
+                          : isDark
+                          ? 'text-[#f0faf4]/80 hover:bg-white/5'
+                          : 'text-[#064326] hover:bg-white'
+                      }`}
+                    >
+                      اردو
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onChangeLang('en')}
+                      className={`py-2 px-2 rounded-lg text-xs font-extrabold font-dm transition-all cursor-pointer ${
+                        lang === 'en'
+                          ? 'bg-[#047857] text-white shadow-xs'
+                          : isDark
+                          ? 'text-[#f0faf4]/80 hover:bg-white/5'
+                          : 'text-[#064326] hover:bg-white'
+                      }`}
+                    >
+                      English
+                    </button>
+                  </div>
+
+                  {/* Expandable Full 14-Language Grid */}
+                  {showAllLanguages && (
+                    <div className="grid grid-cols-2 gap-1 pt-1 max-h-44 overflow-y-auto">
+                      {LANGUAGE_OPTIONS.map((option) => {
+                        const isActive = lang === option.code;
+                        return (
+                          <button
+                            key={option.code}
+                            type="button"
+                            onClick={() => {
+                              onChangeLang(option.code);
+                              setShowAllLanguages(false);
+                            }}
+                            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-between gap-1 border transition-colors cursor-pointer ${
+                              isActive
+                                ? 'bg-[#064326] text-[#F5B942] border-[#F5B942]/70'
+                                : isDark
+                                ? 'bg-[#09150f]/70 border-white/10 text-[#f0faf4] hover:border-[#C49A45]/45'
+                                : 'bg-[#f0faf4] border-[#C49A45]/20 text-[#064326] hover:bg-[#e2f2e9]'
+                            }`}
+                          >
+                            <span className="truncate">{option.nativeLabel}</span>
+                            {isActive && <Check className="w-3 h-3 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* About App (Introduction) */}
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenAbout();
+                }}
+                className={`w-full flex items-center gap-3 p-2.5 rounded-2xl border transition-all active:scale-[0.99] cursor-pointer ${
+                  dir === 'ltr' ? 'text-left' : 'text-right'
+                } ${
+                  isDark
+                    ? 'bg-[#0c2317] border-[#C49A45]/35 hover:border-[#F5B942]/70 text-[#f0faf4]'
+                    : 'bg-white border-[#C49A45]/30 hover:border-[#047857]/50 text-[#064326] shadow-2xs'
+                }`}
+              >
+                <span className="w-9 h-9 rounded-xl bg-emerald-500/15 text-[#047857] dark:text-[#6ee7b7] flex items-center justify-center shrink-0">
+                  <Info className="w-4 h-4" />
+                </span>
+                <span className="text-xs sm:text-[13px] font-extrabold truncate">
+                  {pickLocalizedText(lang, 'تعارف (ایپ کا تعارف)', 'About App (Introduction)')}
+                </span>
+              </button>
+
+              {/* App Features */}
+              {onOpenAppFeatures && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenAppFeatures();
+                  }}
+                  className={`w-full flex items-center gap-3 p-2.5 rounded-2xl border transition-all active:scale-[0.99] cursor-pointer ${
+                    dir === 'ltr' ? 'text-left' : 'text-right'
+                  } ${
+                    isDark
+                      ? 'bg-[#0c2317] border-[#C49A45]/35 hover:border-[#F5B942]/70 text-[#f0faf4]'
+                      : 'bg-white border-[#C49A45]/30 hover:border-[#047857]/50 text-[#064326] shadow-2xs'
+                  }`}
+                >
+                  <span className="w-9 h-9 rounded-xl bg-teal-500/15 text-[#047857] dark:text-[#5eead4] flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </span>
+                  <span className="text-xs sm:text-[13px] font-extrabold truncate">
+                    {pickLocalizedText(lang, 'ایپ کی خصوصیات', 'App Features')}
+                  </span>
+                </button>
+              )}
+
+              {/* More Apps (Highlighted Emerald Card matching Screenshot 1) */}
+              {onOpenMoreApps && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenMoreApps();
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 p-2.5 rounded-2xl border transition-all active:scale-[0.99] cursor-pointer ${
+                    dir === 'ltr' ? 'text-left' : 'text-right'
+                  } ${
+                    isDark
+                      ? 'bg-emerald-950/65 border-emerald-500/50 hover:bg-emerald-900/60 text-[#ecfdf5]'
+                      : 'bg-[#ecfdf5] border-emerald-500/45 hover:bg-[#d1fae5] text-[#064326] shadow-2xs'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-9 h-9 rounded-xl bg-[#047857] text-white flex items-center justify-center shrink-0 shadow-xs">
+                      <LayoutGrid className="w-4 h-4" />
+                    </span>
+                    <span className="text-xs sm:text-[13px] font-extrabold truncate">
+                      {pickLocalizedText(lang, 'مزید ایپس (More Apps)', 'More Apps')}
+                    </span>
+                  </div>
+                  <ChevronLeft
+                    className={`w-4 h-4 opacity-60 shrink-0 ${dir === 'ltr' ? 'rotate-180' : ''}`}
+                  />
+                </button>
+              )}
+
+              {/* Share App Link (Warm Gold Card matching Screenshot 1) */}
+              <a
+                href={getAppGiftWhatsAppShareUrl()}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => {
+                  if (onNotify) onNotify(t.giftShareToast);
+                }}
+                className={`w-full flex items-center gap-3 p-2.5 rounded-2xl border transition-all active:scale-[0.99] ${
+                  dir === 'ltr' ? 'text-left' : 'text-right'
+                } ${
+                  isDark
+                    ? 'bg-[#2a2110]/85 border-[#F5B942]/55 hover:bg-[#3a2e16] text-[#FDE68A]'
+                    : 'bg-[#FFFBEA] border-[#F5B942]/75 hover:bg-[#FEF3C7] text-[#78350F] shadow-2xs'
+                }`}
+              >
+                <span className="w-9 h-9 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <Share2 className="w-4 h-4" />
+                </span>
+                <span className="text-xs sm:text-[13px] font-extrabold truncate">
+                  {pickLocalizedText(lang, 'ایپ لنک شیئر کریں', 'Share App Link')}
+                </span>
+              </a>
+            </div>
+
             {/* Quick Controls Bar */}
             <div className="py-2.5 px-1 space-y-2">
               {/* 3-Way Smart Display Mode Selector (Auto / Light Normal / Dark) */}
