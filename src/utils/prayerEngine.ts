@@ -5,6 +5,7 @@ import {
   getBannuEntryForDate,
 } from '../data/bannuPermanentCalendar';
 import { computeAstronomicalTimingsForDate } from './solarPrayerMath';
+import { formatHijriDate } from './hijriCalendar';
 
 export type FarzKey = 'Fajr' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
 export type JamaatKey = FarzKey | 'Jummah';
@@ -185,7 +186,7 @@ export function parseAladhanPayload(
     : undefined;
 
   return {
-    hijriDate: `${h.day} ${h.month?.ar || ''} ${h.year}ھ`,
+    hijriDate: formatHijriDate(new Date()),
     gregorianDate: g?.date || '',
     sunrise24: sunrise,
     sunset24: sunset,
@@ -290,23 +291,7 @@ export function getNextFarzKey(prayers: FarzTiming[], now: Date): FarzKey | null
 }
 
 function computeOfflineHijriDate(now: Date): string {
-  try {
-    const formatted = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(now);
-    if (formatted && formatted.trim().length > 0) {
-      return formatted.replace(/هـ/g, 'ھ');
-    }
-  } catch {
-    // Fallback below if Intl islamic calendar is unavailable
-  }
-  return now.toLocaleDateString('ur-PK', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+  return formatHijriDate(now);
 }
 
 // Build today's exact PrayerCache from the Official Permanent 12-Month Bannu Chart

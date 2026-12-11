@@ -26,9 +26,17 @@ import {
   ChevronRight,
   Maximize2,
   LayoutGrid,
+  Moon,
 } from 'lucide-react';
 import { BannuTimetableModal } from './BannuTimetableModal';
+import { HijriCalendarModal } from './HijriCalendarModal';
 import { LocationPickerModal } from './LocationPickerModal';
+import {
+  formatHijriDate,
+  getHijriPartsForDate,
+  HIJRI_OFFSET_EVENT,
+  loadHijriOffsetDays,
+} from '../utils/hijriCalendar';
 import { CommentsBox, CommentsModal, AllCommentsModal } from './CommentsBox';
 import { CompactSignInBar } from './UserAuthAndAdminList';
 import { ScrollRevealItem } from './ScrollRevealItem';
@@ -199,8 +207,10 @@ const LiveClockCrystalBox: React.FC<{
   locationLabel?: string;
   lang: AppLanguage;
   onLocationClick?: () => void;
-}> = React.memo(({ hijriDate, hijriLoading, locationLabel, lang, onLocationClick }) => {
+  onHijriClick?: () => void;
+}> = React.memo(({ hijriLoading, locationLabel, lang, onLocationClick, onHijriClick }) => {
   const [now, setNow] = useState<Date>(() => new Date());
+  const [hijriOffset, setHijriOffset] = useState<number>(() => loadHijriOffsetDays());
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -208,6 +218,14 @@ const LiveClockCrystalBox: React.FC<{
     }, 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const handleOffsetUpdate = () => setHijriOffset(loadHijriOffsetDays());
+    window.addEventListener(HIJRI_OFFSET_EVENT, handleOffsetUpdate);
+    return () => window.removeEventListener(HIJRI_OFFSET_EVENT, handleOffsetUpdate);
+  }, []);
+
+  const liveHijriDate = formatHijriDate(now, lang, hijriOffset);
 
   const formattedClock = now.toLocaleTimeString('en-US', {
     hour12: true,
@@ -236,8 +254,16 @@ const LiveClockCrystalBox: React.FC<{
         >
           {formattedClock}
         </div>
-        <div className="text-sm sm:text-base font-bold text-[#F5B942] font-arabic mt-1 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]">
-          {hijriDate || hijriLoading}
+        <div className="mt-1 flex items-center justify-center">
+          <button
+            type="button"
+            onClick={onHijriClick}
+            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full hover:bg-[#F5B942]/15 text-sm sm:text-base font-bold text-[#F5B942] font-arabic drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)] transition-colors cursor-pointer"
+            title={pickLocalizedText(lang, '12 اسلامی مہینوں کا شیڈول دیکھیں', 'Open 12-Month Islamic Calendar')}
+          >
+            <Moon className="w-3.5 h-3.5 text-[#F5B942] shrink-0" />
+            <span>{liveHijriDate || hijriLoading}</span>
+          </button>
         </div>
         <div className="text-[11.5px] sm:text-xs font-semibold text-[#e0f2fe] mt-0.5 tabular-nums drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
           {now.toLocaleDateString(getDateLocale(lang), {
@@ -656,6 +682,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
   );
   const [isLocatingGps, setIsLocatingGps] = useState(false);
   const [isBannuChartOpen, setIsBannuChartOpen] = useState(false);
+  const [isHijriCalendarOpen, setIsHijriCalendarOpen] = useState(false);
   const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(false);
   const [locationFailureReason, setLocationFailureReason] =
     useState<LocationFailureReason | null>(null);
@@ -676,13 +703,10 @@ export const SmartDashboardHome: React.FC<Props> = ({
         const parsed = JSON.parse(savedRaw) as PrayerCache;
         if (loc.mode === 'auto') {
           return parsed.fetchedDateKey === todayKey
-            ? parsed
+            ? { ...parsed, hijriDate: formatHijriDate(new Date()) }
             : computeOfflineFallbackPrayerCache();
         }
-        return getBannuDayPrayerCache(
-          new Date(),
-          parsed.fetchedDateKey === todayKey ? parsed.hijriDate : undefined
-        );
+        return getBannuDayPrayerCache(new Date());
       }
     } catch {
       // Ignore parse error
@@ -884,23 +908,10 @@ export const SmartDashboardHome: React.FC<Props> = ({
     window.dispatchEvent(new CustomEvent('kdf-prayers-updated'));
   };
 
-  // Sync Hijri date & exact Official Permanent Bannu Schedule
+  // Sync exact Official Permanent Bannu Schedule with Pakistan Ruet-e-Hilal Hijri Date
   const syncBannuSchedule = async () => {
-    const baseBannu = getBannuDayPrayerCache(new Date(), prayerData?.hijriDate);
+    const baseBannu = getBannuDayPrayerCache(new Date());
     persistPrayerCache(baseBannu);
-    try {
-      const res = await fetch(
-        'https://api.aladhan.com/v1/timingsByCity?city=Bannu&country=Pakistan&method=1&school=1'
-      );
-      if (!res.ok) return;
-      const json = await res.json();
-      const parsed = parseAladhanPayload(json);
-      if (parsed?.hijriDate) {
-        persistPrayerCache(getBannuDayPrayerCache(new Date(), parsed.hijriDate));
-      }
-    } catch {
-      // Offline: exact printed 366-day Bannu calendar remains intact
-    }
   };
 
   // Refresh coordinate-based prayer timings for a given lat/lng
@@ -1244,45 +1255,63 @@ export const SmartDashboardHome: React.FC<Props> = ({
               setLocationFailureReason(null);
               setIsLocationPickerOpen(true);
             }}
+            onHijriClick={() => setIsHijriCalendarOpen(true)}
           />
 
-          {/* Interactive Location Auto-Detect & Official Bannu 12-Month Chart Action Row */}
-          <div className="grid grid-cols-2 gap-2 pt-0.5">
-            <button
-              type="button"
-              onClick={() => handleDetectGpsLocation(true)}
-              disabled={isLocatingGps}
-              className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-65 ${
-                userLocation.mode === 'auto'
-                  ? 'bg-[#F5B942]/18 border-[#F5B942] text-[#F5B942] shadow-[0_0_12px_rgba(245,185,66,0.25)]'
-                  : 'bg-white/[0.08] hover:bg-white/[0.15] border-[#C49A45]/60 text-[#f0faf4]'
-              }`}
-            >
-              {isLocatingGps ? (
-                <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#F5B942]" />
-              ) : (
-                <LocateFixed className="w-4 h-4 shrink-0 text-[#F5B942]" />
-              )}
-              <span className="truncate">
-                {isLocatingGps
-                  ? t.loadingLabel
-                  : userLocation.mode === 'auto'
-                  ? ex.dashboardLocationChange
-                  : ex.locationAutoGpsBtn}
-              </span>
-            </button>
+          {/* Interactive Location Auto-Detect, 12-Month Gregorian Chart & 12-Month Islamic Hijri Schedule */}
+          <div className="space-y-2 pt-0.5">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleDetectGpsLocation(true)}
+                disabled={isLocatingGps}
+                className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-65 ${
+                  userLocation.mode === 'auto'
+                    ? 'bg-[#F5B942]/18 border-[#F5B942] text-[#F5B942] shadow-[0_0_12px_rgba(245,185,66,0.25)]'
+                    : 'bg-white/[0.08] hover:bg-white/[0.15] border-[#C49A45]/60 text-[#f0faf4]'
+                }`}
+              >
+                {isLocatingGps ? (
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0 text-[#F5B942]" />
+                ) : (
+                  <LocateFixed className="w-4 h-4 shrink-0 text-[#F5B942]" />
+                )}
+                <span className="truncate">
+                  {isLocatingGps
+                    ? t.loadingLabel
+                    : userLocation.mode === 'auto'
+                    ? ex.dashboardLocationChange
+                    : ex.locationAutoGpsBtn}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsBannuChartOpen(true)}
+                className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer ${
+                  userLocation.mode === 'bannu'
+                    ? 'bg-gradient-to-r from-[#C49A45]/35 via-[#F5B942]/30 to-[#C49A45]/35 border-[#F5B942] text-[#f0faf4] shadow-[0_0_14px_rgba(245,185,66,0.28)]'
+                    : 'bg-white/[0.08] hover:bg-white/[0.15] border-[#C49A45]/60 text-[#f0faf4]'
+                }`}
+              >
+                <CalendarDays className="w-4 h-4 shrink-0 text-[#F5B942]" />
+                <span className="truncate">{ex.dashboardPermanentChartBtn}</span>
+              </button>
+            </div>
 
             <button
               type="button"
-              onClick={() => setIsBannuChartOpen(true)}
-              className={`min-h-[42px] px-2.5 py-2 rounded-xl border text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer ${
-                userLocation.mode === 'bannu'
-                  ? 'bg-gradient-to-r from-[#C49A45]/35 via-[#F5B942]/30 to-[#C49A45]/35 border-[#F5B942] text-[#f0faf4] shadow-[0_0_14px_rgba(245,185,66,0.28)]'
-                  : 'bg-white/[0.08] hover:bg-white/[0.15] border-[#C49A45]/60 text-[#f0faf4]'
-              }`}
+              onClick={() => setIsHijriCalendarOpen(true)}
+              className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-[#F5B942]/65 bg-[#071529]/55 hover:bg-[#0e2a4d]/75 text-[#F5B942] text-[11.5px] sm:text-xs font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-xs cursor-pointer"
             >
-              <CalendarDays className="w-4 h-4 shrink-0 text-[#F5B942]" />
-              <span className="truncate">{ex.dashboardPermanentChartBtn}</span>
+              <Moon className="w-4 h-4 text-[#F5B942] shrink-0" />
+              <span className="truncate">
+                {pickLocalizedText(
+                  lang,
+                  `12 اسلامی (قمری) مہینوں کا شیڈول (${getHijriPartsForDate(new Date()).year}ھ)`,
+                  `12-Month Islamic (Hijri) Calendar (${getHijriPartsForDate(new Date()).year} AH)`
+                )}
+              </span>
             </button>
           </div>
 
@@ -2385,8 +2414,16 @@ export const SmartDashboardHome: React.FC<Props> = ({
           handleUseBannuOnHome();
           setIsBannuChartOpen(false);
         }}
-        hijriDate={prayerData?.hijriDate}
+        hijriDate={formatHijriDate(new Date(), lang)}
         lang={lang}
+      />
+
+      {/* Interactive 12-Month Islamic (Hijri) Lunar Calendar Schedule */}
+      <HijriCalendarModal
+        isOpen={isHijriCalendarOpen}
+        onClose={() => setIsHijriCalendarOpen(false)}
+        lang={lang}
+        onNotify={onNotify}
       />
 
       {/* Smart Location Fallback & Worldwide City Selector */}
