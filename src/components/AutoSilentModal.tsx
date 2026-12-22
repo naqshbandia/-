@@ -3,7 +3,7 @@ import {
   Share2,
   ExternalLink,
   ShieldCheck,
-  VolumeX,
+  Vibrate,
   CheckCircle2,
 } from 'lucide-react';
 import { OFFICIAL_APK_URL } from '../data/appConfig';
@@ -124,10 +124,25 @@ export const AutoSilentModal: React.FC<Props> = ({
 
   const slots = config.slots;
 
+  const handlePreviewVibrate = () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate([120, 70, 120]);
+      } catch {
+        // Ignore vibration API errors on unsupported devices
+      }
+    }
+    onNotify?.(
+      isUrFamily
+        ? '📳 وائبریشن موڈ فعال ہے! نماز کے وقت موبائل صرف وائبریٹ کرے گا۔'
+        : '📳 Vibrate Mode active! Phone will vibrate only during prayer.'
+    );
+  };
+
   const handleToggleMaster = () => {
     const next = {
       ...config,
-      silentMode: 'silent' as const,
+      silentMode: 'vibrate' as const,
       masterEnabled: !config.masterEnabled,
     };
     setConfig(next);
@@ -143,15 +158,15 @@ export const AutoSilentModal: React.FC<Props> = ({
         maybePromptBatteryExemptionOnce(updated);
         onNotify?.(
           isUrFamily
-            ? 'خودکار نماز ڈونٹ ڈسٹرب (آٹو سائلنٹ) آن کر دیا گیا!'
-            : 'Auto Prayer Do Not Disturb enabled!'
+            ? 'خودکار نماز وائبریشن موڈ آن کر دیا گیا!'
+            : 'Auto Prayer Vibrate mode enabled!'
         );
       }
     } else {
       onNotify?.(
         isUrFamily
-          ? 'آٹو سائلنٹ شیڈول عارضی طور پر بند کر دیا گیا۔'
-          : 'Auto Silent schedule paused.'
+          ? 'آٹو وائبریشن شیڈول عارضی طور پر بند کر دیا گیا۔'
+          : 'Auto Vibrate schedule paused.'
       );
     }
   };
@@ -162,7 +177,6 @@ export const AutoSilentModal: React.FC<Props> = ({
     );
     const next = {
       ...config,
-      silentMode: 'silent' as const,
       customized: true,
       slots: nextSlots,
     };
@@ -183,7 +197,6 @@ export const AutoSilentModal: React.FC<Props> = ({
     );
     const next = {
       ...config,
-      silentMode: 'silent' as const,
       customized: true,
       slots: nextSlots,
     };
@@ -196,8 +209,8 @@ export const AutoSilentModal: React.FC<Props> = ({
   const handleSaveCustomSlots = () => {
     const next = {
       ...config,
+      silentMode: 'vibrate' as const,
       masterEnabled: true,
-      silentMode: 'silent' as const,
       customized: true,
     };
     setConfig(next);
@@ -218,8 +231,8 @@ export const AutoSilentModal: React.FC<Props> = ({
       setSavedConfirmOpen(true);
       onNotify?.(
         isUrFamily
-          ? 'آپ کے سائلنٹ موڈ کے اوقات آٹومیٹکلی سیٹ ہو گئے، آپ بے فکر رہیں ✓'
-          : 'Your Prayer Auto-Silent times have been saved automatically ✓'
+          ? 'آپ کے وائبریشن موڈ کے اوقات آٹومیٹکلی سیٹ ہو گئے، آپ بے فکر رہیں ✓'
+          : 'Your Prayer Auto-Vibrate times have been saved automatically ✓'
       );
     }
   };
@@ -238,9 +251,9 @@ export const AutoSilentModal: React.FC<Props> = ({
 
   const appShareMessage = useMemo(() => {
     return [
-      '🔕 *نماز آٹو سائلنٹ موڈ — خانقاہ دارالفلاح ایپ (صدقۂ جاریہ)*',
+      '📳 *نماز آٹو وائبریشن موڈ — خانقاہ دارالفلاح ایپ (صدقۂ جاریہ)*',
       '',
-      'مسجد میں نماز کے دوران موبائل کی گھنٹی سے بچنے کے لیے نیچے دیے گئے لنک سے خانقاہ دارالفلاح ایپ انسٹال کریں، اور ایپ کھول کر *"آٹو سائلنٹ موڈ"* میں اپنی نمازوں کا وقت آن کر لیں — موبائل خودکار خاموش ہو کر وقت پر خود نارمل ہو جائے گا:',
+      'مسجد میں نماز کے دوران موبائل کی گھنٹی سے بچنے کے لیے نیچے دیے گئے لنک سے خانقاہ دارالفلاح ایپ انسٹال کریں، اور ایپ کھول کر *"آٹو وائبریشن موڈ"* میں اپنی نمازوں کا وقت آن کر لیں — موبائل خودکار وائبریشن موڈ پر جا کر وقت پر خود نارمل ہو جائے گا:',
       '',
       '📲 *ایپ ڈاؤنلوڈ لنک (APK):*',
       OFFICIAL_APK_URL,
@@ -277,7 +290,7 @@ export const AutoSilentModal: React.FC<Props> = ({
     <BaseModal
       isOpen={isOpen}
       onClose={onClose}
-      title={`🔕 ${autoLabels.folderTitle} (Do Not Disturb)`}
+      title={`📳 ${isUrFamily ? 'نماز آٹو وائبریشن موڈ' : 'Prayer Auto Vibrate'} (${autoLabels.folderTitle})`}
       isDark={isDark}
       lang={lang}
       compact
@@ -295,7 +308,7 @@ export const AutoSilentModal: React.FC<Props> = ({
             <>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <VolumeX
+                  <Vibrate
                     className={`w-4 h-4 shrink-0 ${
                       nativeStatus.dndGranted ? 'text-[#25D366]' : 'text-[#F5B942]'
                     }`}
@@ -303,9 +316,9 @@ export const AutoSilentModal: React.FC<Props> = ({
                   <span className="font-extrabold text-xs sm:text-[13px] truncate">
                     {nativeStatus.dndGranted
                       ? config.masterEnabled
-                        ? isUrFamily ? 'آٹو سائلنٹ (DND) فعال ہے ✅' : 'Auto Silent (DND) Active ✅'
-                        : isUrFamily ? 'آٹو سائلنٹ عارضی طور پر بند ہے' : 'Auto Silent Paused'
-                      : isUrFamily ? 'ایک بار خودکار سائلنٹ کی اجازت دیں' : 'Grant One-Time DND Permission'}
+                        ? isUrFamily ? 'آٹو وائبریشن موڈ فعال ہے ✅' : 'Auto Vibrate Active ✅'
+                        : isUrFamily ? 'آٹو وائبریشن عارضی طور پر بند ہے' : 'Auto Vibrate Paused'
+                      : isUrFamily ? 'ایک بار خودکار وائبریشن کی اجازت دیں' : 'Grant One-Time DND Permission'}
                   </span>
                 </div>
 
@@ -355,15 +368,9 @@ export const AutoSilentModal: React.FC<Props> = ({
               ) : (
                 <div className="space-y-2">
                   <p className="text-[11.5px] leading-relaxed opacity-90">
-                    {isUrFamily ? (
-                      <>
-                        ہر نماز کا وقت شروع ہوتے ہی ہلکی بیپ اور پیغام (کہ اب موبائل سائلنٹ پر ہے اور مقررہ وقت پر خودکار سائلنٹ سے نکل جائے گا) کے ساتھ موبائل آف لائن بھی خودکار <strong>🔕 Do Not Disturb</strong> ہو کر وقت پر واپس <strong>🔊 نارمل موڈ</strong> پر آ جائے گا۔
-                      </>
-                    ) : (
-                      <>
-                        At each prayer start, a gentle chime sounds and your phone automatically enters <strong>🔕 Do Not Disturb</strong> (even offline), returning to normal volume when the prayer window ends.
-                      </>
-                    )}
+                    {isUrFamily
+                      ? <>ہر نماز کا وقت شروع ہوتے ہی ہلکی وائبریشن اور پیغام کے ساتھ موبائل آف لائن بھی خودکار <strong>📳 وائبریشن موڈ</strong> پر چلا جائے گا (رنگ ٹون بند) اور وقت پر واپس <strong>🔊 نارمل موڈ</strong> پر آ جائے گا۔</>
+                      : <>At each prayer start, your phone automatically switches to <strong>📳 Vibrate Only</strong> mode (even offline), returning to normal volume when the prayer window ends.</>}
                   </p>
 
                   {!nativeStatus.exactAlarmGranted && (
@@ -384,16 +391,42 @@ export const AutoSilentModal: React.FC<Props> = ({
             <div className="space-y-1 text-center py-0.5">
               <p className="font-extrabold text-[#064326] dark:text-[#F5B942] text-xs">
                 {isUrFamily
-                  ? '🔕 مسجد میں نماز کے دوران خودکار Do Not Disturb'
-                  : '🔕 Automatic Do Not Disturb During Prayer in Mosque'}
+                  ? '📳 مسجد میں نماز کے دوران خودکار وائبریشن موڈ'
+                  : '📳 Automatic Vibrate Mode in Mosque'}
               </p>
               <p className="text-[11px] opacity-90 leading-relaxed">
                 {isUrFamily
-                  ? 'آفیشل اینڈرائڈ ایپ میں نماز کے وقت موبائل خودکار خاموش (DND) ہو جاتا ہے اور نماز کے بعد خودکار نارمل موڈ پر واپس آ جاتا ہے۔'
-                  : 'In the official Android app, your phone automatically activates Do Not Disturb during prayer and restores volume afterwards.'}
+                  ? 'آفیشل اینڈرائڈ ایپ میں نماز کے وقت موبائل خودکار صرف وائبریشن موڈ (رنگ ٹون بند) پر چلا جاتا ہے اور نماز کے بعد واپس نارمل ہو جاتا ہے۔'
+                  : 'In the official Android app, your phone automatically switches to Vibrate Only mode (ringtone muted) during prayer and restores volume afterwards.'}
               </p>
             </div>
           )}
+        </div>
+
+        {/* VIBRATION-ONLY SYSTEM CARD */}
+        <div
+          className={`p-3 rounded-2xl border-2 border-[#C49A45]/60 space-y-2 shadow-sm ${
+            isDark ? 'bg-[#09150f] text-[#f0faf4]' : 'bg-white text-[#064326]'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={handlePreviewVibrate}
+            className="w-full p-3 rounded-xl border-2 border-[#F5B942] bg-[#064326] text-[#F5B942] shadow-md flex flex-col items-center justify-center gap-1 transition-all active:scale-[0.98] cursor-pointer"
+          >
+            <Vibrate className="w-6 h-6 shrink-0" />
+            <span className="font-extrabold text-sm">
+              {isUrFamily ? 'وائبریشن موڈ' : 'Vibrate Mode'}
+            </span>
+            <span className="text-[11px] opacity-90 font-semibold leading-tight text-center">
+              {isUrFamily ? 'رنگ بند، صرف وائبریشن' : 'Silent ring, vibrate only'}
+            </span>
+          </button>
+          <p className="text-[10.5px] text-center opacity-85 leading-snug pt-0.5">
+            {isUrFamily
+              ? '✓ اہم کالز کے لیے صرف وائبریشن آن رہے گی جبکہ گھنٹی (Ringtone) مکمل خاموش رہے گی۔'
+              : '✓ Ringtone stays muted while vibration alerts remain active for important calls.'}
+          </p>
         </div>
 
         {/* 6-PRAYER SCHEDULE */}
@@ -404,7 +437,7 @@ export const AutoSilentModal: React.FC<Props> = ({
         >
           <div className="pb-1.5 border-b border-[#C49A45]/30 text-center">
             <span className="font-extrabold text-sm text-[#064326] dark:text-[#F5B942]">
-              {isUrFamily ? '🕌 تمام 6 نمازوں کے خودکار سائلنٹ اوقات' : '🕌 Auto-Silent Windows for All 6 Prayers'}
+              {isUrFamily ? '🕌 تمام 6 نمازوں کے خودکار وائبریشن اوقات' : '🕌 Auto-Vibrate Windows for All 6 Prayers'}
             </span>
           </div>
 
@@ -469,7 +502,7 @@ export const AutoSilentModal: React.FC<Props> = ({
             onClick={handleSaveCustomSlots}
             className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] font-extrabold text-xs sm:text-sm border border-[#f0faf4]/40 shadow-sm active:scale-95 transition-all cursor-pointer"
           >
-            {isUrFamily ? '✓ شیڈول محفوظ کریں' : '✓ Save Auto-Silent Schedule'}
+            {isUrFamily ? '✓ وائبریشن شیڈول محفوظ کریں' : '✓ Save Auto-Vibrate Schedule'}
           </button>
         </div>
 
@@ -501,8 +534,8 @@ export const AutoSilentModal: React.FC<Props> = ({
         >
           <p className="text-[11px] opacity-85 text-center leading-relaxed">
             {isUrFamily
-              ? '🤲 ثواب کی نیت سے اپنے دوست احباب کے ساتھ شیئر کریں تاکہ وہ بھی ایپ انسٹال کر کے نمازوں کے دوران خودکار سائلنٹ موڈ آن کر سکیں۔'
-              : '🤲 Share with friends & family as Sadaqah Jariyah so they can install the app and keep their phones silent in the mosque.'}
+              ? '🤲 ثواب کی نیت سے اپنے دوست احباب کے ساتھ شیئر کریں تاکہ وہ بھی ایپ انسٹال کر کے نمازوں کے دوران خودکار وائبریشن موڈ آن کر سکیں۔'
+              : '🤲 Share with friends & family as Sadaqah Jariyah so they can install the app and enable Auto-Vibrate in the mosque.'}
           </p>
           <button
             type="button"
@@ -550,15 +583,15 @@ export const AutoSilentModal: React.FC<Props> = ({
               </h3>
               <p className="text-xs sm:text-sm font-bold leading-relaxed text-[#064326] dark:text-[#f0faf4]">
                 {isUrFamily
-                  ? 'ماشاءاللہ! آپ کے سائلنٹ موڈ کے اوقات آٹومیٹکلی سیٹ ہو گئے، آپ بے فکر رہیں ✓'
-                  : 'Your prayer silent mode timings are set automatically ✓'}
+                  ? 'ماشاءاللہ! آپ کے وائبریشن موڈ کے اوقات آٹومیٹکلی سیٹ ہو گئے، آپ بے فکر رہیں ✓'
+                  : 'Your prayer vibrate mode timings are set automatically ✓'}
               </p>
             </div>
 
             <p className="text-[11px] leading-relaxed opacity-85">
               {isUrFamily
-                ? 'ان شاء اللہ مقررہ نماز کا وقت شروع ہوتے ہی ہلکی بیپ اور سائلنٹ پیغام ظاہر ہو کر موبائل خودکار خاموش (Do Not Disturb) ہو جائے گا اور وقت پورا ہونے پر خود نارمل موڈ پر واپس آ جائے گا۔'
-                : 'InshaAllah your phone will chime gently and automatically enter Do Not Disturb at prayer start, returning to normal when the window completes.'}
+                ? 'ان شاء اللہ مقررہ نماز کا وقت شروع ہوتے ہی موبائل خودکار وائبریشن موڈ پر چلا جائے گا اور وقت پورا ہونے پر خود نارمل موڈ پر واپس آ جائے گا۔'
+                : 'InshaAllah your phone will automatically switch to Vibrate mode at prayer start and return to normal when the window completes.'}
             </p>
 
             <button

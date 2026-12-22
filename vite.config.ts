@@ -21,8 +21,8 @@ export default defineConfig(() => {
     short_name: 'دارالفلاح',
     description:
       'خانقاہ دارالفلاح - حضرت مولانا پیر محمد جمشید نقشبندی مجددی (دامت برکاتہم العالیہ)',
-    theme_color: '#252525',
-    background_color: '#252525',
+    theme_color: '#064326',
+    background_color: '#09150f',
     display: 'standalone' as const,
     orientation: 'portrait-primary' as const,
     start_url: base,
@@ -117,6 +117,7 @@ export default defineConfig(() => {
           'khanqah-blogger-template.html',
           'khanqah-auto-silent.html',
           'khanqah-jamaat.html',
+          'khanqah-message.html',
         ],
         manifest: pwaManifest,
         workbox: {
@@ -129,6 +130,20 @@ export default defineConfig(() => {
           navigateFallback: isCapacitorBuild ? undefined : `${base}index.html`,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           runtimeCaching: [
+            {
+              urlPattern: ({ url }) =>
+                /\/khanqah-(jamaat|message|theme)\.html$/i.test(url.pathname),
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'kdf-live-config-html',
+                networkTimeoutSeconds: 3,
+                expiration: {
+                  maxEntries: 12,
+                  maxAgeSeconds: 30 * 24 * 60 * 60,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
             {
               urlPattern: ({ request }) => request.mode === 'navigate',
               handler: 'NetworkFirst',

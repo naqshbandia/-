@@ -20,6 +20,7 @@ import {
   ADMIN_EMAILS,
   OperationType,
   handleFirestoreError,
+  isFirestoreOfflineError,
 } from '../firebase';
 import { isRunningInNativeApk } from './nativeAutoSilent';
 import {
@@ -35,7 +36,7 @@ import {
   clean24,
 } from './prayerEngine';
 
-const KHANQAH_OFFICIAL_CACHE_KEY = 'khanqah_official_jamaat_cache_v2';
+const KHANQAH_OFFICIAL_CACHE_KEY = 'khanqah_official_jamaat_cache_v3';
 const KHANQAH_TICKER_CACHE_KEY = 'khanqah_ticker_message_v1';
 const DEFAULT_TICKER_MESSAGE =
   'خانقاہ دارالفلاح نزد ملک اڈہ میراخیل بنوں — حضرت اقدس دامت برکاتہم کے تازہ بیانات، کتب اور اوقاتِ نماز ایپ میں ملاحظہ فرمائیں۔';
@@ -155,8 +156,8 @@ export function parseKhanqahScheduleHtml(
 
     const result: Record<JamaatKey, JamaatScheduleItem> = {
       Fajr: { ...DEFAULT_JAMAAT_SCHEDULE.Fajr, mode: 'custom', customTime24: '06:00' },
-      Dhuhr: { ...DEFAULT_JAMAAT_SCHEDULE.Dhuhr, mode: 'custom', customTime24: '13:30' },
-      Asr: { ...DEFAULT_JAMAAT_SCHEDULE.Asr, mode: 'custom', customTime24: '16:00' },
+      Dhuhr: { ...DEFAULT_JAMAAT_SCHEDULE.Dhuhr, mode: 'custom', customTime24: '13:45' },
+      Asr: { ...DEFAULT_JAMAAT_SCHEDULE.Asr, mode: 'custom', customTime24: '16:15' },
       Maghrib: { ...DEFAULT_JAMAAT_SCHEDULE.Maghrib, mode: 'auto', offsetMinutes: 5 },
       Isha: { ...DEFAULT_JAMAAT_SCHEDULE.Isha, mode: 'custom', customTime24: '19:00' },
       Jummah: { ...DEFAULT_JAMAAT_SCHEDULE.Jummah, mode: 'custom', customTime24: '13:30' },
@@ -203,8 +204,8 @@ export async function fetchKhanqahScheduleFromGitHubHtml(): Promise<Record<
   JamaatScheduleItem
 > | null> {
   const candidateUrls = [
-    `${KHANQAH_JAMAAT_HTML_URL}?_t=${Date.now()}`,
     `${import.meta.env.BASE_URL}khanqah-jamaat.html?_t=${Date.now()}`,
+    `${KHANQAH_JAMAAT_HTML_URL}?_t=${Date.now()}`,
     `${KHANQAH_CLOCK_HTML_URL}?_t=${Date.now()}`,
   ];
 
@@ -321,12 +322,12 @@ export function loadCachedKhanqahSchedule(): Record<JamaatKey, JamaatScheduleIte
       return { ...DEFAULT_JAMAAT_SCHEDULE, ...JSON.parse(raw) };
     }
   } catch {}
-  // Default aligned with current khanqah-darul-falah-clock.html values until live HTML loads
+  // Default aligned with live public/khanqah-jamaat.html schedule
   return {
     ...DEFAULT_JAMAAT_SCHEDULE,
     Fajr: { ...DEFAULT_JAMAAT_SCHEDULE.Fajr, mode: 'custom', customTime24: '06:00' },
-    Dhuhr: { ...DEFAULT_JAMAAT_SCHEDULE.Dhuhr, mode: 'custom', customTime24: '13:30' },
-    Asr: { ...DEFAULT_JAMAAT_SCHEDULE.Asr, mode: 'custom', customTime24: '16:00' },
+    Dhuhr: { ...DEFAULT_JAMAAT_SCHEDULE.Dhuhr, mode: 'custom', customTime24: '13:45' },
+    Asr: { ...DEFAULT_JAMAAT_SCHEDULE.Asr, mode: 'custom', customTime24: '16:15' },
     Maghrib: { ...DEFAULT_JAMAAT_SCHEDULE.Maghrib, mode: 'auto', offsetMinutes: 5 },
     Isha: { ...DEFAULT_JAMAAT_SCHEDULE.Isha, mode: 'custom', customTime24: '19:00' },
     Jummah: { ...DEFAULT_JAMAAT_SCHEDULE.Jummah, mode: 'custom', customTime24: '13:30' },
@@ -405,6 +406,9 @@ export function subscribeKhanqahSchedule(
       }
     },
     (error) => {
+      if (isFirestoreOfflineError(error)) {
+        return;
+      }
       try {
         handleFirestoreError(error, OperationType.GET, SCHEDULE_PATH);
       } catch {
@@ -576,21 +580,21 @@ export async function saveKhanqahOfficialSchedule(
   }
 
   const payload = {
-    fajrMode: sanitizeMode(schedule.Fajr.mode, 'auto'),
+    fajrMode: sanitizeMode(schedule.Fajr.mode, 'custom'),
     fajrOffset: clampOffset(schedule.Fajr.offsetMinutes, 30),
-    fajrTime: sanitizeTime24(schedule.Fajr.customTime24, '05:45'),
+    fajrTime: sanitizeTime24(schedule.Fajr.customTime24, '06:00'),
     dhuhrMode: sanitizeMode(schedule.Dhuhr.mode, 'custom'),
     dhuhrOffset: clampOffset(schedule.Dhuhr.offsetMinutes, 45),
-    dhuhrTime: sanitizeTime24(schedule.Dhuhr.customTime24, '13:30'),
-    asrMode: sanitizeMode(schedule.Asr.mode, 'auto'),
+    dhuhrTime: sanitizeTime24(schedule.Dhuhr.customTime24, '13:45'),
+    asrMode: sanitizeMode(schedule.Asr.mode, 'custom'),
     asrOffset: clampOffset(schedule.Asr.offsetMinutes, 20),
     asrTime: sanitizeTime24(schedule.Asr.customTime24, '16:15'),
     maghribMode: sanitizeMode(schedule.Maghrib.mode, 'auto'),
     maghribOffset: clampOffset(schedule.Maghrib.offsetMinutes, 5),
     maghribTime: sanitizeTime24(schedule.Maghrib.customTime24, '17:45'),
-    ishaMode: sanitizeMode(schedule.Isha.mode, 'auto'),
+    ishaMode: sanitizeMode(schedule.Isha.mode, 'custom'),
     ishaOffset: clampOffset(schedule.Isha.offsetMinutes, 25),
-    ishaTime: sanitizeTime24(schedule.Isha.customTime24, '19:45'),
+    ishaTime: sanitizeTime24(schedule.Isha.customTime24, '19:00'),
     jummahTime: sanitizeTime24(schedule.Jummah.customTime24, '13:30'),
     updatedByUid: user.uid,
     updatedAt: serverTimestamp(),

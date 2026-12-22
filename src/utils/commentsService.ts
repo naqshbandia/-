@@ -12,7 +12,7 @@ import {
   Timestamp,
 } from 'firebase/firestore';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { db, auth, ADMIN_EMAILS, OperationType, handleFirestoreError } from '../firebase';
+import { db, auth, ADMIN_EMAILS, OperationType, handleFirestoreError, isFirestoreOfflineError } from '../firebase';
 import { getOrCreateDeviceId } from './installStatsService';
 
 export type CommentTargetType =
@@ -240,10 +240,12 @@ export function subscribeTargetComments(
       onData(list);
     },
     (error) => {
-      try {
-        handleFirestoreError(error, OperationType.LIST, COMMENTS_COLLECTION);
-      } catch {
-        // Structured JSON already logged by handleFirestoreError
+      if (!isFirestoreOfflineError(error)) {
+        try {
+          handleFirestoreError(error, OperationType.LIST, COMMENTS_COLLECTION);
+        } catch {
+          // Structured JSON already logged by handleFirestoreError
+        }
       }
       onError?.('کمنٹس لوڈ کرنے میں عارضی مسئلہ پیش آیا');
     }
@@ -281,10 +283,12 @@ export function subscribeAllRecentComments(
       onData(list);
     },
     (error) => {
-      try {
-        handleFirestoreError(error, OperationType.LIST, COMMENTS_COLLECTION);
-      } catch {
-        // Structured JSON already logged by handleFirestoreError
+      if (!isFirestoreOfflineError(error)) {
+        try {
+          handleFirestoreError(error, OperationType.LIST, COMMENTS_COLLECTION);
+        } catch {
+          // Structured JSON already logged by handleFirestoreError
+        }
       }
       onError?.('تازہ کمنٹس لوڈ کرنے میں عارضی مسئلہ پیش آیا');
     }

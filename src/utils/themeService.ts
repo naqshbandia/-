@@ -209,7 +209,7 @@ export const ISLAMIC_THEMES: IslamicThemePalette[] = [
   },
 ];
 
-export const THEME_REMOTE_CACHE_KEY = 'khanqah_remote_theme_cache_v2';
+export const THEME_REMOTE_CACHE_KEY = 'khanqah_remote_theme_cache_v3';
 export const THEME_LOCAL_OVERRIDE_KEY = 'khanqah_local_theme_override_v2';
 
 export function getThemePaletteById(themeId?: string | null): IslamicThemePalette {
@@ -294,7 +294,7 @@ export function parseKhanqahThemeHtml(html: string): IslamicThemePalette | null 
 }
 
 export async function fetchKhanqahRemoteTheme(): Promise<IslamicThemePalette | null> {
-  // 1. Primary: Official GitHub Pages HTML (https://naqshbandia.github.io/index.html/khanqah-theme.html)
+  // 1. Primary: Official GitHub Pages HTML (https://naqshbandia.github.io/-/khanqah-theme.html)
   try {
     const res = await fetch(`${KHANQAH_THEME_HTML_URL}?_t=${Date.now()}`, {
       cache: 'no-store',

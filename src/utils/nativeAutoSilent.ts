@@ -13,7 +13,7 @@ export interface AutoSilentSlot {
   enabled: boolean;
 }
 
-export type PrayerSilentMode = 'silent' | 'vibrate';
+export type PrayerSilentMode = 'vibrate';
 
 export interface StoredAutoSilentConfig {
   masterEnabled: boolean;
@@ -160,7 +160,7 @@ export function getNativeAutoSilentStatus(): NativeAutoSilentStatus {
     exactAlarmGranted: true,
     batteryOptIgnored: true,
     enabled: false,
-    silentMode: 'silent',
+    silentMode: 'vibrate',
     activeCount: 0,
     currentlySilent: false,
   };
@@ -168,8 +168,7 @@ export function getNativeAutoSilentStatus(): NativeAutoSilentStatus {
   try {
     if (typeof bridge.getAutoSilentStatus === 'function') {
       const parsed = JSON.parse(bridge.getAutoSilentStatus());
-      const silentMode: PrayerSilentMode =
-        parsed?.silentMode === 'vibrate' ? 'vibrate' : 'silent';
+      const silentMode: PrayerSilentMode = 'vibrate';
       return {
         isNative: Boolean(parsed?.isNative ?? true),
         dndGranted: Boolean(parsed?.dndGranted),
@@ -268,8 +267,10 @@ export function loadAutoSilentConfig(
         const nativeObj = JSON.parse(nativeRaw) as {
           hasSaved?: boolean;
           enabled?: boolean;
+          silentMode?: string;
           slots?: AutoSilentSlot[];
         };
+        const nativeMode: PrayerSilentMode = 'vibrate';
         if (nativeObj?.hasSaved && Array.isArray(nativeObj.slots) && nativeObj.slots.length > 0) {
           const byKey = new Map<string, AutoSilentSlot>();
           for (const s of nativeObj.slots) {
@@ -289,7 +290,7 @@ export function loadAutoSilentConfig(
           const resolved: StoredAutoSilentConfig = {
             masterEnabled: nativeObj.enabled !== false,
             customized: true,
-            silentMode: 'silent',
+            silentMode: nativeMode,
             slots: mergedFromNative,
           };
           try {
@@ -310,13 +311,13 @@ export function loadAutoSilentConfig(
       return {
         masterEnabled: true,
         customized: false,
-        silentMode: 'silent',
+        silentMode: 'vibrate',
         slots: defaults,
       };
     }
     const masterEnabled = localParsed.masterEnabled !== false;
     const customized = Boolean(localParsed.customized);
-    const silentMode: PrayerSilentMode = 'silent';
+    const silentMode: PrayerSilentMode = 'vibrate';
     if (!customized || !Array.isArray(localParsed.slots) || localParsed.slots.length === 0) {
       return {
         masterEnabled,
@@ -351,7 +352,7 @@ export function loadAutoSilentConfig(
     return {
       masterEnabled: true,
       customized: false,
-      silentMode: 'silent',
+      silentMode: 'vibrate',
       slots: defaults,
     };
   }
@@ -360,9 +361,10 @@ export function loadAutoSilentConfig(
 export function saveAndSyncAutoSilentConfig(
   config: StoredAutoSilentConfig
 ): { saved: boolean; nativeResult: string } {
+  const silentMode: PrayerSilentMode = 'vibrate';
   const normalized: StoredAutoSilentConfig = {
     ...config,
-    silentMode: 'silent',
+    silentMode,
   };
   try {
     localStorage.setItem(AUTO_SILENT_STORAGE_KEY, JSON.stringify(normalized));
@@ -378,7 +380,7 @@ export function saveAndSyncAutoSilentConfig(
   try {
     const payload = JSON.stringify({
       enabled: normalized.masterEnabled,
-      silentMode: 'silent',
+      silentMode: normalized.silentMode,
       slots: normalized.slots,
     });
     const res = bridge.saveAutoSilentSchedule(payload) || 'OK';

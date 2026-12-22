@@ -30,32 +30,32 @@ export const KDF_BRAND_IDENTITY = {
  * 1. Chocolate Brown + Gold Color Palette & Design Tokens
  */
 export const KDF_BRAND_COLORS = {
-  // Primary Charcoal, Deep Brown + Gold Identity Colors
-  deepChocolate: '#252525', // ڈارک چارکول بیک گراؤنڈ
-  royalMocha: '#453022',    // گہرا براؤن
+  // Primary Emerald Green & Royal Gold Identity Colors
+  deepChocolate: '#09150f', // گہرا زمرد بیک گراؤنڈ
+  royalMocha: '#064326',    // اسلامی سبز
   royalGold: '#F5B942',     // شاہی سنہری
   lightGold: '#F4A944',     // اورنج گولڈ
-  warmCream: '#FFF8EC',     // ہلکا کریم
+  warmCream: '#f0faf4',     // ہلکا سبز کریم
 
   // Semantic Surface & Contrast Pairings
   antiqueGold: '#C49A45',   // اینٹیک گولڈ
-  espressoShadow: '#1A1614',
-  creamSurface: '#FFF8EC',
-  creamBorder: '#E5D3B3',
-  inkOnCream: '#453022',
-  mutedInkOnCream: '#5C4433',
+  espressoShadow: '#03150c',
+  creamSurface: '#f0faf4',
+  creamBorder: 'rgba(6, 67, 38, 0.25)',
+  inkOnCream: '#064326',
+  mutedInkOnCream: '#095c34',
   inkOnChocolate: '#FFFFFF',
-  mutedInkOnChocolate: '#FFF8EC',
-  inkOnGold: '#252525',
+  mutedInkOnChocolate: '#f0faf4',
+  inkOnGold: '#09150f',
 
   // Backward-compatible aliases
   premiumGold: '#F5B942',
   deepGold: '#C49A45',
-  cream: '#FFF8EC',
-  islamicCream: '#FFF8EC',
-  royalGreen: '#453022',
-  islamicGreen: '#453022',
-  deepEmerald: '#252525',
+  cream: '#f0faf4',
+  islamicCream: '#f0faf4',
+  royalGreen: '#064326',
+  islamicGreen: '#064326',
+  deepEmerald: '#09150f',
 } as const;
 
 export const KDF_CHOCOLATE_GOLD_COLOR_RULES = {

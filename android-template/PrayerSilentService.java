@@ -259,10 +259,10 @@ public class PrayerSilentService extends Service {
         }
 
         String endStr = formatEndTimeUrdu(targetEndMillis);
-        String title = "🔔 " + activeSlotLabel + " کا وقت — موبائل اب سائلنٹ پر ہے";
+        String title = "📳 " + activeSlotLabel + " کا وقت — موبائل اب وائبریشن موڈ پر ہے";
         String body = endStr.isEmpty()
-            ? "نماز کے بعد خودکار سائلنٹ سے نکل جائے گا ✓"
-            : endStr + " پر خودکار سائلنٹ سے نکل کر نارمل ہو جائے گا ✓";
+            ? "نماز کے بعد خودکار نارمل موڈ پر آ جائے گا ✓"
+            : endStr + " پر خودکار وائبریشن سے نکل کر نارمل ہو جائے گا ✓";
 
         Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
             ? new Notification.Builder(this, KhanqahNotificationHelper.CHANNEL_SILENT_STATUS_ID)
@@ -271,7 +271,7 @@ public class PrayerSilentService extends Service {
         builder.setSmallIcon(iconRes)
             .setContentTitle(title)
             .setContentText(body)
-            .setSubText("آٹو سائلنٹ موڈ فعال")
+            .setSubText("آٹو وائبریشن موڈ فعال")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(contentPi);

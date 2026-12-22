@@ -66,11 +66,11 @@ export const USER_LOCATION_STORAGE_KEY = 'khanqah_user_location_v1';
 export const JAMAAT_STORAGE_KEY = 'khanqah_jamaat_schedule_v1';
 
 export const DEFAULT_JAMAAT_SCHEDULE: Record<JamaatKey, JamaatScheduleItem> = {
-  Fajr: { key: 'Fajr', name: 'فجر جماعت', mode: 'auto', offsetMinutes: 30, customTime24: '05:45' },
-  Dhuhr: { key: 'Dhuhr', name: 'ظہر جماعت', mode: 'custom', offsetMinutes: 45, customTime24: '13:30' },
-  Asr: { key: 'Asr', name: 'عصر جماعت', mode: 'auto', offsetMinutes: 20, customTime24: '16:15' },
+  Fajr: { key: 'Fajr', name: 'فجر جماعت', mode: 'custom', offsetMinutes: 30, customTime24: '06:00' },
+  Dhuhr: { key: 'Dhuhr', name: 'ظہر جماعت', mode: 'custom', offsetMinutes: 45, customTime24: '13:45' },
+  Asr: { key: 'Asr', name: 'عصر جماعت', mode: 'custom', offsetMinutes: 20, customTime24: '16:15' },
   Maghrib: { key: 'Maghrib', name: 'مغرب جماعت', mode: 'auto', offsetMinutes: 5, customTime24: '17:45' },
-  Isha: { key: 'Isha', name: 'عشاء جماعت', mode: 'auto', offsetMinutes: 25, customTime24: '19:45' },
+  Isha: { key: 'Isha', name: 'عشاء جماعت', mode: 'custom', offsetMinutes: 25, customTime24: '19:00' },
   Jummah: { key: 'Jummah', name: 'جمعہ جماعت', mode: 'custom', offsetMinutes: 0, customTime24: '13:30' },
 };
 

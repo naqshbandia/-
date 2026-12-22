@@ -16,7 +16,7 @@ import {
   getDocs,
   Timestamp,
 } from 'firebase/firestore';
-import { auth, db, OperationType, handleFirestoreError } from '../firebase';
+import { auth, db, OperationType, handleFirestoreError, isFirestoreOfflineError } from '../firebase';
 import { verifyUserIsAdmin } from './khanqahScheduleService';
 import {
   ARCHIVE_APK_IDENTIFIER,
@@ -316,6 +316,9 @@ export async function syncDeviceInstallState(options?: {
     try {
       [deviceSnap, summarySnap] = await Promise.all([getDoc(deviceRef), getDoc(summaryRef)]);
     } catch (error) {
+      if (isFirestoreOfflineError(error)) {
+        return;
+      }
       try {
         handleFirestoreError(error, OperationType.GET, `appDevices/${deviceId}`);
       } catch {
@@ -365,6 +368,9 @@ export async function syncDeviceInstallState(options?: {
           localStorage.setItem(HEARTBEAT_MS_KEY, String(Date.now()));
         } catch {}
       } catch (error) {
+        if (isFirestoreOfflineError(error)) {
+          return;
+        }
         try {
           handleFirestoreError(error, OperationType.WRITE, `appDevices/${deviceId}`);
         } catch {}
@@ -461,6 +467,9 @@ export async function syncDeviceInstallState(options?: {
         localStorage.setItem(HEARTBEAT_MS_KEY, String(Date.now()));
       } catch {}
     } catch (error) {
+      if (isFirestoreOfflineError(error)) {
+        return;
+      }
       try {
         handleFirestoreError(error, OperationType.UPDATE, `appDevices/${deviceId}`);
       } catch {}
@@ -760,9 +769,11 @@ export function useAppInstallStats(): CombinedInstallStats & { refreshStats: () 
         setIsLoading(false);
       },
       (error) => {
-        try {
-          handleFirestoreError(error, OperationType.GET, 'appStats/summary');
-        } catch {}
+        if (!isFirestoreOfflineError(error)) {
+          try {
+            handleFirestoreError(error, OperationType.GET, 'appStats/summary');
+          } catch {}
+        }
         setIsLoading(false);
       }
     );

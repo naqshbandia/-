@@ -37,11 +37,11 @@ export const URDU_BOOKS_URL = "https://naqshbandia.github.io/index.html/Urdu-Boo
 export const HAFTAWAR_BAYANAT_URL = "https://naqshbandia.github.io/index.html/Haftawar-Bayanat.html";
 export const ISLAMI_MAJALIS_URL = "https://naqshbandia.github.io/index.html/ISLAMI_MAJALIS.html";
 export const TELAWAT_HAMD_NAAT_URL = "https://naqshbandia.github.io/index.html/telawat-Hamd-naat.html";
-export const KHANQAH_JAMAAT_HTML_URL = "https://naqshbandia.github.io/index.html/khanqah-jamaat.html";
+export const KHANQAH_JAMAAT_HTML_URL = "https://naqshbandia.github.io/-/khanqah-jamaat.html";
 export const KHANQAH_CLOCK_HTML_URL = "https://naqshbandia.github.io/index.html/khanqah-darul-falah-clock.html";
-export const KHANQAH_MESSAGE_HTML_URL = "https://naqshbandia.github.io/index.html/khanqah-message.html";
+export const KHANQAH_MESSAGE_HTML_URL = "https://naqshbandia.github.io/-/khanqah-message.html";
 export const KHANQAH_LATEST_UPDATE_TXT_URL = "https://naqshbandia.github.io/index.html/latest_update.txt";
-export const KHANQAH_THEME_HTML_URL = "https://naqshbandia.github.io/index.html/khanqah-theme.html";
+export const KHANQAH_THEME_HTML_URL = "https://naqshbandia.github.io/-/khanqah-theme.html";
 
 // Archive.org APK Analytics & Item Page (ID: khanqah-darul-falah)
 export const ARCHIVE_APK_IDENTIFIER = "khanqah-darul-falah";

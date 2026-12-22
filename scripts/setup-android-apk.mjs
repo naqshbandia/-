@@ -59,6 +59,7 @@ if (fs.existsSync(manifestPath)) {
     'android.permission.REQUEST_INSTALL_PACKAGES',
     'android.permission.SCHEDULE_EXACT_ALARM',
     'android.permission.USE_EXACT_ALARM',
+    'android.permission.VIBRATE',
     'android.permission.WAKE_LOCK',
   ];
 

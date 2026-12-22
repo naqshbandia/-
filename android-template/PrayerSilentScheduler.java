@@ -15,6 +15,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -94,9 +96,7 @@ public class PrayerSilentScheduler {
     }
 
     public static String getSilentMode(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        String mode = prefs.getString(KEY_SILENT_MODE, "silent");
-        return "vibrate".equalsIgnoreCase(mode) ? "vibrate" : "silent";
+        return "vibrate";
     }
 
     public static boolean isBeepEnabled(Context context) {
@@ -178,12 +178,12 @@ public class PrayerSilentScheduler {
         try {
             JSONObject obj = new JSONObject(jsonConfig);
             boolean enabled = obj.optBoolean("enabled", true);
-            String silentMode = "vibrate".equalsIgnoreCase(obj.optString("silentMode", "silent"))
-                ? "vibrate"
-                : "silent";
+            String silentMode = "vibrate";
             JSONArray slots = obj.optJSONArray("slots");
             String nextSlotsJson = slots != null ? slots.toString() : null;
             String prevSlotsJson = prefs.getString(KEY_SLOTS_JSON, "");
+            String prevSilentMode = prefs.getString(KEY_SILENT_MODE, "vibrate");
+            boolean modeChanged = !silentMode.equalsIgnoreCase(prevSilentMode);
             SharedPreferences.Editor editor = prefs.edit();
             editor.putBoolean(KEY_ENABLED, enabled);
             editor.putString(KEY_SILENT_MODE, silentMode);
@@ -194,6 +194,12 @@ public class PrayerSilentScheduler {
                 }
             }
             editor.commit();
+            if (modeChanged && enabled && hasDndPermission(context)) {
+                ActiveWindowInfo activeNow = getActiveWindowInfo(context, System.currentTimeMillis());
+                if (activeNow.active) {
+                    applySilentState(context, true);
+                }
+            }
         } catch (Exception ignored) {
         }
         reconcileAndScheduleAll(context, true);
@@ -1116,6 +1122,18 @@ public class PrayerSilentScheduler {
                             am.setRingerMode(AudioManager.RINGER_MODE_VIBRATE);
                         } catch (SecurityException ignored) {
                         }
+                    }
+                    try {
+                        Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+                        if (vibrator != null && vibrator.hasVibrator()) {
+                            long[] pattern = new long[]{0, 120, 70, 120};
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
+                            } else {
+                                vibrator.vibrate(pattern, -1);
+                            }
+                        }
+                    } catch (Throwable ignored) {
                     }
                 } else {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

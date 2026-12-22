@@ -27,6 +27,7 @@ import {
   Maximize2,
   LayoutGrid,
   Moon,
+  Vibrate,
 } from 'lucide-react';
 import { BannuTimetableModal } from './BannuTimetableModal';
 import { HijriCalendarModal } from './HijriCalendarModal';
@@ -105,6 +106,7 @@ import {
 } from '../utils/prayerEngine';
 import {
   AutoSilentSlot,
+  PrayerSilentMode,
   getAndroidBridge,
   getNativeAutoSilentStatus,
   loadAutoSilentConfig,
@@ -643,6 +645,438 @@ const InlineNewsPostersShowcase: React.FC<{
   );
 });
 
+const InlineBooksShowcase: React.FC<{
+  books: BookItem[];
+  isDark: boolean;
+  lang: AppLanguage;
+  activeDownloadIds: Set<string>;
+  onNotify: (msg: string) => void;
+  onOpenBookReader?: (book: BookItem) => void;
+  onOpenAllBooks?: () => void;
+}> = React.memo(
+  ({
+    books,
+    isDark,
+    lang,
+    activeDownloadIds,
+    onNotify,
+    onOpenBookReader,
+    onOpenAllBooks,
+  }) => {
+    const t = UI_STRINGS[lang];
+    const ex = getAppExtraStrings(lang);
+    const dir = getDir(lang);
+    const isUrFamily = lang === 'ur' || lang === 'ps' || lang === 'fa' || lang === 'ar';
+
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [exitingSlide, setExitingSlide] = useState<{
+      book: BookItem;
+      seq: number;
+    } | null>(null);
+    const [fullscreenBook, setFullscreenBook] = useState<BookItem | null>(null);
+    const [failedCoverIds, setFailedCoverIds] = useState<Set<string>>(() => new Set());
+    const pauseAutoUntilRef = useRef(0);
+    const touchStartXRef = useRef(0);
+    const slideSeqRef = useRef(0);
+    const exitTimerRef = useRef<number | null>(null);
+
+    useEffect(() => {
+      setActiveIndex((prev) => (books.length > 0 ? prev % books.length : 0));
+    }, [books.length]);
+
+    useEffect(() => {
+      return () => {
+        if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
+      };
+    }, []);
+
+    const transitionToSlide = (computeNext: (prev: number) => number) => {
+      setActiveIndex((prev) => {
+        const next = computeNext(prev);
+        if (next !== prev && books[prev]) {
+          const seq = slideSeqRef.current + 1;
+          slideSeqRef.current = seq;
+          setExitingSlide({ book: books[prev], seq });
+          if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
+          exitTimerRef.current = window.setTimeout(() => {
+            setExitingSlide(null);
+          }, 900);
+        }
+        return next;
+      });
+    };
+
+    // Auto-slide every 2.8 seconds with smooth Zoom-In/Zoom-Out
+    useEffect(() => {
+      if (books.length <= 1 || fullscreenBook) return;
+      const timer = window.setInterval(() => {
+        if (document.hidden || Date.now() < pauseAutoUntilRef.current) return;
+        transitionToSlide((prev) => (prev + 1) % books.length);
+      }, 2800);
+      return () => window.clearInterval(timer);
+    }, [books, fullscreenBook]);
+
+    // Android back button closes fullscreen preview cleanly
+    useEffect(() => {
+      if (!fullscreenBook) return;
+      const handleBackIntercept = (e: Event) => {
+        e.preventDefault();
+        setFullscreenBook(null);
+      };
+      window.addEventListener('kdf-back-intercept', handleBackIntercept);
+      return () => window.removeEventListener('kdf-back-intercept', handleBackIntercept);
+    }, [fullscreenBook]);
+
+    const currentBook = books[activeIndex] || books[0];
+    if (!currentBook) return null;
+
+    const markCoverFailed = (bookId: string) => {
+      setFailedCoverIds((prev) => {
+        if (prev.has(bookId)) return prev;
+        const next = new Set(prev);
+        next.add(bookId);
+        return next;
+      });
+    };
+
+    const handleNext = () => {
+      if (books.length <= 1) return;
+      pauseAutoUntilRef.current = Date.now() + 6500;
+      transitionToSlide((prev) => (prev + 1) % books.length);
+    };
+
+    const handlePrev = () => {
+      if (books.length <= 1) return;
+      pauseAutoUntilRef.current = Date.now() + 6500;
+      transitionToSlide((prev) => (prev - 1 + books.length) % books.length);
+    };
+
+    const openBook = (book: BookItem) => {
+      if (onOpenBookReader) {
+        onOpenBookReader(book);
+      } else if (onOpenAllBooks) {
+        onOpenAllBooks();
+      }
+    };
+
+    const renderCoverContent = (
+      book: BookItem,
+      extraClass: string,
+      onClick?: () => void,
+      isHidden = false
+    ) => {
+      const bookTitle = pickLocalizedText(lang, book.urduTitle, book.title);
+      const collectionLabel = pickLocalizedText(lang, book.collectionUrdu, book.collectionTitle);
+      const hasCover = Boolean(book.coverUrl) && !failedCoverIds.has(book.id);
+
+      if (hasCover) {
+        return (
+          <img
+            src={book.coverUrl}
+            alt={bookTitle}
+            onClick={onClick}
+            decoding="async"
+            aria-hidden={isHidden || undefined}
+            onError={() => markCoverFailed(book.id)}
+            className={`${extraClass} object-contain`}
+          />
+        );
+      }
+
+      return (
+        <div
+          onClick={onClick}
+          aria-hidden={isHidden || undefined}
+          className={`${extraClass} flex items-center justify-center`}
+        >
+          <div className="h-[92%] aspect-[3/4] max-w-[82%] rounded-xl overflow-hidden border-2 border-[#C49A45] shadow-xl bg-gradient-to-br from-[#064326] via-[#0c2f1d] to-[#09150f] p-4 flex flex-col items-center justify-between text-center">
+            <div className="w-full h-px bg-gradient-to-r from-transparent via-[#F5B942]/80 to-transparent" />
+            <div className="space-y-2.5 flex flex-col items-center">
+              <ColorfulBooksLibraryIcon className="w-16 h-16 shrink-0" />
+              <h4 className="text-sm sm:text-base font-extrabold text-[#F5B942] leading-snug line-clamp-3">
+                {bookTitle}
+              </h4>
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-black/35 border border-[#C49A45]/55 text-[10px] font-bold text-[#f0faf4] line-clamp-1">
+                {collectionLabel}
+              </span>
+            </div>
+            <div className="w-full h-px bg-gradient-to-r from-transparent via-[#F5B942]/80 to-transparent" />
+          </div>
+        </div>
+      );
+    };
+
+    const currentTitle = pickLocalizedText(lang, currentBook.urduTitle, currentBook.title);
+    const isDownloading = activeDownloadIds.has(currentBook.id);
+
+    return (
+      <>
+        <div
+          className={`rounded-2xl border-2 border-[#C49A45]/80 overflow-hidden shadow-lg transition-colors ${
+            isDark ? 'bg-[#0c2317] text-[#f0faf4]' : 'bg-white text-[#064326]'
+          }`}
+        >
+          {/* Top Royal Header Bar */}
+          <div className="bg-gradient-to-l from-[#09150f] via-[#064326] to-[#09150f] text-white px-3 py-2.5 border-b-[2px] border-[#F5B942] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <ColorfulBooksLibraryIcon className="w-8 h-8 shrink-0" />
+              <div className="min-w-0 text-start">
+                <h3 className="text-xs sm:text-sm font-extrabold text-[#F5B942] truncate">
+                  {ex.dashboardLatestBooksTitle}
+                </h3>
+                <p className="text-[10px] text-[#f0faf4]/85 truncate font-medium">
+                  {currentTitle}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span
+                className="px-2 py-0.5 rounded-full bg-black/45 border border-[#C49A45] text-[#f0faf4] text-[10px] font-bold tabular-nums font-dm"
+                dir="ltr"
+              >
+                {activeIndex + 1} / {books.length}
+              </span>
+              {onOpenAllBooks && (
+                <button
+                  type="button"
+                  onClick={onOpenAllBooks}
+                  className="px-2 py-1 rounded-lg bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] text-[10px] font-extrabold cursor-pointer transition-all active:scale-95 whitespace-nowrap"
+                >
+                  {isUrFamily ? 'تمام +' : 'View All +'}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Open Auto-Sliding Book Cover Stage (Pure White Stage matching Announcements) */}
+          <div
+            className="relative w-full h-[320px] sm:h-[400px] bg-white flex items-center justify-center overflow-hidden select-none"
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              const endX = e.changedTouches[0].clientX;
+              if (touchStartXRef.current - endX > 45) handleNext();
+              if (endX - touchStartXRef.current > 45) handlePrev();
+            }}
+          >
+            {exitingSlide && (
+              <React.Fragment key={`dash-book-exit-${exitingSlide.book.id}-${exitingSlide.seq}`}>
+                {renderCoverContent(
+                  exitingSlide.book,
+                  'kdf-poster-zoom-out absolute inset-0 w-full h-full p-2 sm:p-3 z-0',
+                  undefined,
+                  true
+                )}
+              </React.Fragment>
+            )}
+            <React.Fragment key={`dash-book-active-${currentBook.id}-${activeIndex}`}>
+              {renderCoverContent(
+                currentBook,
+                'kdf-poster-zoom-in relative z-10 w-full h-full p-2 sm:p-3 cursor-pointer',
+                () => openBook(currentBook)
+              )}
+            </React.Fragment>
+
+            {isBookNew(currentBook) && (
+              <span className="khanqah-new-neon-badge absolute z-20 top-2.5 start-2.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold">
+                {t.newBadge}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setFullscreenBook(currentBook)}
+              className="absolute z-20 top-2.5 end-2.5 px-2.5 py-1 rounded-xl bg-black/70 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center gap-1 text-[10px] font-bold cursor-pointer transition-colors shadow-sm"
+              title={isUrFamily ? 'فل اسکرین دیکھیں' : 'Fullscreen'}
+            >
+              <Maximize2 className="w-3 h-3" />
+              <span>{isUrFamily ? 'فل اسکرین' : 'Fullscreen'}</span>
+            </button>
+
+            {books.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="absolute z-20 start-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/65 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center justify-center cursor-pointer transition-colors shadow-md"
+                  aria-label={pickLocalizedText(lang, 'پچھلی کتاب', 'Previous Book')}
+                >
+                  <ChevronRight className={`w-4 h-4 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="absolute z-20 end-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/65 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45]/75 flex items-center justify-center cursor-pointer transition-colors shadow-md"
+                  aria-label={pickLocalizedText(lang, 'اگلی کتاب', 'Next Book')}
+                >
+                  <ChevronLeft className={`w-4 h-4 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Dot Indicators */}
+          {books.length > 1 && (
+            <div className="flex items-center justify-center gap-1.5 py-1.5 px-3 overflow-x-auto border-t border-[#C49A45]/25">
+              {books.map((b, idx) => (
+                <button
+                  key={`dash-book-dot-${b.id}`}
+                  type="button"
+                  onClick={() => {
+                    pauseAutoUntilRef.current = Date.now() + 6500;
+                    transitionToSlide(() => idx);
+                  }}
+                  className={`h-2 shrink-0 rounded-full transition-all cursor-pointer ${
+                    idx === activeIndex
+                      ? 'w-5 bg-[#F5B942]'
+                      : 'w-2 bg-gray-400/60 hover:bg-[#C49A45]/70'
+                  }`}
+                  aria-label={pickLocalizedText(lang, b.urduTitle, b.title)}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Compact Action Row: Read/View · Download · All Books */}
+          <div className="px-2.5 pb-2.5 pt-1.5 grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              onClick={() => openBook(currentBook)}
+              className="h-9 px-2 rounded-xl bg-gradient-to-r from-[#09150f] to-[#064326] hover:brightness-110 text-[#f0faf4] border border-[#F5B942] text-[10.5px] sm:text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-all whitespace-nowrap"
+            >
+              <Eye className="w-3.5 h-3.5 shrink-0" />
+              <span>{ex.libraryReadBookBtn}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => downloadSingleBook(currentBook, onNotify, lang)}
+              disabled={isDownloading}
+              className="h-9 px-2 rounded-xl bg-gradient-to-r from-[#25d366] to-[#128c7e] hover:brightness-105 text-white border border-[#0e6f63] text-[10.5px] sm:text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60 active:scale-95 transition-all whitespace-nowrap"
+            >
+              {isDownloading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              ) : (
+                <Download className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>{isDownloading ? t.loadingLabel : t.downloadLabel}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => (onOpenAllBooks ? onOpenAllBooks() : openBook(currentBook))}
+              className="h-9 px-1.5 sm:px-2 rounded-xl bg-gradient-to-r from-[#F5B942] to-[#C49A45] hover:brightness-105 text-[#09150f] border border-[#f0faf4]/60 text-[10px] sm:text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition-all whitespace-nowrap shadow-xs overflow-hidden"
+            >
+              <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{isUrFamily ? 'تمام کتب' : 'View All +'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Fullscreen Lightbox directly on Dashboard */}
+        {fullscreenBook && (
+          <div
+            className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-between p-3 sm:p-5 animate-in fade-in duration-150"
+            dir={dir}
+          >
+            <div className="w-full max-w-4xl flex items-center justify-between gap-2 text-white">
+              <h3 className="text-xs sm:text-base font-bold text-[#F5B942] truncate">
+                {pickLocalizedText(lang, fullscreenBook.urduTitle, fullscreenBook.title)}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setFullscreenBook(null)}
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                aria-label={t.closeBtn}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="relative flex-1 w-full max-w-4xl flex items-center justify-center my-2 min-h-0">
+              {renderCoverContent(
+                fullscreenBook,
+                'kdf-poster-zoom-in max-w-full max-h-full w-full h-full rounded-xl shadow-2xl',
+                () => {
+                  const target = fullscreenBook;
+                  setFullscreenBook(null);
+                  openBook(target);
+                }
+              )}
+
+              {books.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const idx = books.findIndex((b) => b.id === fullscreenBook.id);
+                      const prevIdx = ((idx >= 0 ? idx : 0) - 1 + books.length) % books.length;
+                      setFullscreenBook(books[prevIdx]);
+                      setActiveIndex(prevIdx);
+                    }}
+                    className="absolute start-1 sm:start-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/75 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45] flex items-center justify-center cursor-pointer shadow-lg"
+                  >
+                    <ChevronRight className={`w-5 h-5 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const idx = books.findIndex((b) => b.id === fullscreenBook.id);
+                      const nextIdx = (idx >= 0 ? idx + 1 : 0) % books.length;
+                      setFullscreenBook(books[nextIdx]);
+                      setActiveIndex(nextIdx);
+                    }}
+                    className="absolute end-1 sm:end-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/75 hover:bg-[#F5B942] text-white hover:text-[#09150f] border border-[#C49A45] flex items-center justify-center cursor-pointer shadow-lg"
+                  >
+                    <ChevronLeft className={`w-5 h-5 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="w-full max-w-md grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = fullscreenBook;
+                  setFullscreenBook(null);
+                  openBook(target);
+                }}
+                className="h-10 rounded-xl bg-gradient-to-r from-[#09150f] to-[#064326] text-[#f0faf4] border border-[#F5B942] text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5 shrink-0" />
+                <span>{ex.libraryReadBookBtn}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadSingleBook(fullscreenBook, onNotify, lang)}
+                disabled={activeDownloadIds.has(fullscreenBook.id)}
+                className="h-10 rounded-xl bg-gradient-to-r from-[#25d366] to-[#128c7e] text-white border border-[#0e6f63] text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60"
+              >
+                {activeDownloadIds.has(fullscreenBook.id) ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                ) : (
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>{t.downloadLabel}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFullscreenBook(null)}
+                className="h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold flex items-center justify-center cursor-pointer"
+              >
+                {t.closeBtn}
+              </button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+);
+
 export const SmartDashboardHome: React.FC<Props> = ({
   isDark,
   lang = DEFAULT_LANGUAGE,
@@ -743,6 +1177,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
     windowId: string;
     labelUrdu: string;
     end12: string;
+    silentMode: PrayerSilentMode;
   } | null>(null);
   const [dismissedSilentWindowId, setDismissedSilentWindowId] = useState<string | null>(null);
 
@@ -841,6 +1276,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
         windowId: active.windowId,
         labelUrdu: active.slot.labelUrdu,
         end12,
+        silentMode: cfg.silentMode,
       });
 
       const hh = String(now.getHours()).padStart(2, '0');
@@ -856,10 +1292,12 @@ export const SmartDashboardHome: React.FC<Props> = ({
         try {
           sessionStorage.setItem(beepSessionKey, '1');
         } catch {}
-        // Avoid double-beep if native PrayerSilentService already entered DND with native tone
+        // Avoid duplicate vibration if native PrayerSilentService already entered Vibrate mode
         const nativeAlreadySilenced = getNativeAutoSilentStatus().currentlySilent;
         if (!nativeAlreadySilenced) {
-          playPrayerBeep();
+          try {
+            navigator.vibrate?.([150, 80, 150]);
+          } catch {}
         }
       }
     };
@@ -887,9 +1325,27 @@ export const SmartDashboardHome: React.FC<Props> = ({
     }
   };
 
-  // Fetch Official Khanqah Darul Falah Jama'at times from GitHub HTML on mount
+  // Fetch Official Khanqah Darul Falah Jama'at times on mount, app resume, and whenever internet turns on
   useEffect(() => {
     syncKhanqahScheduleFromHtml(false);
+    const onRefreshTrigger = () => {
+      syncKhanqahScheduleFromHtml(false);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncKhanqahScheduleFromHtml(false);
+      }
+    };
+    window.addEventListener('online', onRefreshTrigger);
+    window.addEventListener('kdf-network-online', onRefreshTrigger);
+    window.addEventListener('kdf-native-resume', onRefreshTrigger);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('online', onRefreshTrigger);
+      window.removeEventListener('kdf-network-online', onRefreshTrigger);
+      window.removeEventListener('kdf-native-resume', onRefreshTrigger);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   // Refresh prayer highlights & 7-day NEW window only once per minute (avoids re-rendering full dashboard every second)
@@ -1098,16 +1554,9 @@ export const SmartDashboardHome: React.FC<Props> = ({
     onNotify(t.clearedEmailToast);
   };
 
-  // Native App-Only Utility Cards (Archive.org MP3 Library + Automatic Books Library + News/Ishteharat + WhatsApp + Donations + Auto-Silent)
+  // Native App-Only Utility Cards (Automatic Books Library + News/Ishteharat; all audio folders are already listed below)
   const coreFolders = useMemo(
     () => [
-      {
-        id: 'audio-library',
-        label: t.audioLibraryTitle,
-        subLabel: `${bayanatList.length} ${t.audioLibrarySubSuffix}`,
-        renderIcon: () => <PcFolderIcon variant="primary" className="w-13 h-13 sm:w-15 sm:h-15" />,
-        onClick: onOpenLibrary,
-      },
       ...(onOpenBooks
         ? [
             {
@@ -1132,15 +1581,11 @@ export const SmartDashboardHome: React.FC<Props> = ({
         : []),
     ],
     [
-      bayanatList.length,
       booksCount,
       postersCount,
-      onOpenLibrary,
       onOpenBooks,
       onOpenNews,
       lang,
-      t.audioLibraryTitle,
-      t.audioLibrarySubSuffix,
       ex.dashboardLatestBooksTitle,
       ex.dashboardLatestNewsTitle,
     ]
@@ -1319,18 +1764,18 @@ export const SmartDashboardHome: React.FC<Props> = ({
             <div className="rounded-2xl border-2 border-[#F5B942] bg-gradient-to-r from-[#C49A45]/25 via-[#F4A944]/20 to-[#C49A45]/25 px-3 py-2.5 flex items-center justify-between gap-2 shadow-[0_0_16px_rgba(245,185,66,0.3)] animate-pulse">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="w-8 h-8 rounded-full bg-[#F5B942] text-[#09150f] flex items-center justify-center shrink-0 shadow-xs">
-                  <Bell className="w-4 h-4" />
+                  <Vibrate className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
                   <div className="text-xs font-extrabold text-[#f0faf4] leading-snug">
-                    🔔 {pickLocalizedText(
+                    {`📳 ${pickLocalizedText(
                       lang,
-                      `${activeSilentBanner.labelUrdu} — اب موبائل سائلنٹ موڈ پر ہے`,
-                      `${activeSilentBanner.labelUrdu} — Device Silent Mode Active`
-                    )}
+                      `${activeSilentBanner.labelUrdu} — اب موبائل وائبریشن موڈ پر ہے`,
+                      `${activeSilentBanner.labelUrdu} — Device Vibrate Mode Active`
+                    )}`}
                   </div>
                   <div className="text-[10.5px] text-[#f0faf4]/90 font-bold mt-0.5">
-                    {pickLocalizedText(lang, 'اختتام: ', 'Unmutes at ')}
+                    {pickLocalizedText(lang, 'اختتام: ', 'Restores at ')}
                     <span dir="ltr" className="tabular-nums text-[#F5B942]">{activeSilentBanner.end12}</span>{' '}
                     ✓
                   </div>
@@ -2089,6 +2534,16 @@ export const SmartDashboardHome: React.FC<Props> = ({
                     activeDownloadIds={activeDownloadIds}
                     onNotify={onNotify}
                     onOpenAllNews={onOpenNews}
+                  />
+                ) : item.id === 'books-library' && booksList.length > 0 ? (
+                  <InlineBooksShowcase
+                    books={booksList}
+                    isDark={isDark}
+                    lang={lang}
+                    activeDownloadIds={activeDownloadIds}
+                    onNotify={onNotify}
+                    onOpenBookReader={onOpenBookReader}
+                    onOpenAllBooks={onOpenBooks}
                   />
                 ) : (
                   <button

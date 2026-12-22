@@ -846,6 +846,7 @@
       signOut,
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
     import {
+      initializeFirestore,
       getFirestore,
       collection,
       doc,
@@ -898,7 +899,16 @@
     const firebaseConfig = await loadFirebaseConfig();
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+    let db;
+    try {
+      db = initializeFirestore(
+        app,
+        { experimentalAutoDetectLongPolling: true },
+        firebaseConfig.firestoreDatabaseId
+      );
+    } catch {
+      db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+    }
 
     const OperationType = {
       CREATE: 'create',
@@ -931,10 +941,18 @@
     }
 
     async function testConnection() {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       try {
         await getDocFromServer(doc(db, 'test', 'connection'));
       } catch (err) {
-        if (err instanceof Error && err.message.includes('the client is offline')) {
+        const code = err && typeof err === 'object' ? err.code : '';
+        if (code === 'permission-denied') return;
+        const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+        if (code === 'unavailable' || msg.includes('the client is offline') || msg.includes('could not reach cloud firestore backend')) {
+          console.warn('Firestore backend is currently unreachable; using offline mode.');
+          return;
+        }
+        if (code === 'invalid-argument' || code === 'not-found') {
           console.error('Please check your Firebase configuration.');
         }
       }

@@ -312,19 +312,48 @@ export function App() {
     });
   }, [bayanat.length, books.length, posters.length]);
 
-  // Subscribe to official Khanqah schedule & sync native Auto-Silent
+  // Subscribe to official Khanqah schedule & auto-sync on boot, resume, and internet reconnect
   useEffect(() => {
+    const syncRemoteNow = () => {
+      fetchKhanqahScheduleFromGitHubHtml()
+        .then((sched) => {
+          if (sched) {
+            setCachedKhanqahSchedule(sched);
+          }
+        })
+        .catch(() => {});
+      fetchKhanqahRemoteTheme()
+        .then((remote) => {
+          if (remote && loadLocalThemeOverride() === 'auto') {
+            applyIslamicThemeToDocument(remote, resolveIsDarkForMode(loadDisplayModePreference()));
+          }
+        })
+        .catch(() => {});
+      const bridge = getAndroidBridge();
+      bridge?.checkLiveUpdate?.();
+      bridge?.checkApkUpdate?.();
+    };
+
     const unsub = subscribeKhanqahSchedule((sched) => {
       setCachedKhanqahSchedule(sched);
     });
-    fetchKhanqahScheduleFromGitHubHtml()
-      .then((sched) => {
-        if (sched) {
-          setCachedKhanqahSchedule(sched);
-        }
-      })
-      .catch(() => {});
-    return () => unsub();
+    syncRemoteNow();
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncRemoteNow();
+    };
+    window.addEventListener('online', syncRemoteNow);
+    window.addEventListener('kdf-network-online', syncRemoteNow);
+    window.addEventListener('kdf-native-resume', syncRemoteNow);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      unsub();
+      window.removeEventListener('online', syncRemoteNow);
+      window.removeEventListener('kdf-network-online', syncRemoteNow);
+      window.removeEventListener('kdf-native-resume', syncRemoteNow);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   useEffect(() => {

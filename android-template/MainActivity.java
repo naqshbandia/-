@@ -22,6 +22,7 @@ import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
+import android.net.NetworkRequest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -99,12 +100,15 @@ public class MainActivity extends BridgeActivity {
     private static final int REQ_CODE_LOCATION = 7002;
     private final ConcurrentHashMap<Long, String[]> pendingDownloadMeta = new ConcurrentHashMap<>();
     private BroadcastReceiver downloadCompleteReceiver = null;
+    private ConnectivityManager.NetworkCallback networkCallback = null;
+    private volatile String pendingApkUpdateDetailJson = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         registerDownloadCompleteReceiver();
+        registerNetworkReconnectCallback();
         KhanqahNotificationHelper.ensureChannels(this);
         requestNotificationPermissionIfNeeded();
         KhanqahNotificationHelper.schedulePeriodicChecks(this);
@@ -160,7 +164,12 @@ public class MainActivity extends BridgeActivity {
                         String t = view.getTitle();
                         if (t != null && (t.contains("404") || t.contains("Page not found") || t.contains("Webpage not available"))) {
                             view.loadUrl(LOCAL_BUNDLE_URL);
+                            return;
                         }
+                    }
+                    final String pendingJson = pendingApkUpdateDetailJson;
+                    if (pendingJson != null) {
+                        view.postDelayed(() -> emitJsEvent("kdf-apk-update-available", pendingJson), 1200L);
                     }
                 }
             });
@@ -259,9 +268,7 @@ public class MainActivity extends BridgeActivity {
             String curUrl = wv.getUrl();
             boolean isBrokenPage =
                 (curTitle != null && (curTitle.contains("404") || curTitle.contains("Page not found") || curTitle.contains("Webpage not available")));
-            boolean offlineOnRemote =
-                !isNetworkAvailable() && curUrl != null && !curUrl.startsWith(LOCAL_BUNDLE_URL);
-            if (isBrokenPage || offlineOnRemote) {
+            if (isBrokenPage) {
                 wv.loadUrl(LOCAL_BUNDLE_URL);
             }
             wv.evaluateJavascript(
@@ -485,9 +492,43 @@ public class MainActivity extends BridgeActivity {
             }
         } catch (Exception ignored) {
         }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && networkCallback != null) {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                if (cm != null) {
+                    cm.unregisterNetworkCallback(networkCallback);
+                }
+                networkCallback = null;
+            }
+        } catch (Exception ignored) {
+        }
         otaExecutor.shutdownNow();
         apkUpdateExecutor.shutdownNow();
         super.onDestroy();
+    }
+
+    private void registerNetworkReconnectCallback() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || networkCallback != null) return;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            networkCallback = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        emitJsEvent("kdf-network-online", "{}");
+                        checkAndLoadLiveUpdate(true, false);
+                        checkApkUpdateAsync(false);
+                        KhanqahNotificationHelper.checkRemoteUpdatesAsync(MainActivity.this, false);
+                    });
+                }
+            };
+            cm.registerNetworkCallback(new NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build(), networkCallback);
+        } catch (Exception ignored) {
+        }
     }
 
     private void registerDownloadCompleteReceiver() {
@@ -658,12 +699,17 @@ public class MainActivity extends BridgeActivity {
                         detail.put("versionName", remoteName);
                         detail.put("installedVersionCode", installedCode);
                         detail.put("apkUrl", remoteApkUrl);
-                        emitJsEvent("kdf-apk-update-available", detail.toString());
-                    } else if (isManual) {
+                        final String detailJson = detail.toString();
+                        pendingApkUpdateDetailJson = detailJson;
+                        emitJsEvent("kdf-apk-update-available", detailJson);
+                    } else {
+                        pendingApkUpdateDetailJson = null;
+                        if (isManual) {
                         JSONObject detail = new JSONObject();
                         detail.put("available", false);
                         detail.put("installedVersionCode", installedCode);
                         emitJsEvent("kdf-apk-update-available", detail.toString());
+                        }
                     }
                 }
             } catch (Exception ignored) {
@@ -1053,10 +1099,9 @@ public class MainActivity extends BridgeActivity {
 
                             if (!alreadyOnLive || hasNewVersion || isManualRefresh) {
                                 final String targetLiveUrl = liveUrl + "?_kdf_ota=" + now;
-                                wv.clearCache(true);
                                 if (alreadyOnLive) {
                                     wv.evaluateJavascript(
-                                        "(function(){try{if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if('caches'in window){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){}return '1';})();",
+                                        "(function(){try{if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update();});});}}catch(e){}return '1';})();",
                                         value -> wv.post(() -> wv.loadUrl(targetLiveUrl))
                                     );
                                 } else {
@@ -1380,7 +1425,7 @@ public class MainActivity extends BridgeActivity {
                 obj.put("currentlySilent", PrayerSilentScheduler.isCurrentlySilent(MainActivity.this));
                 return obj.toString();
             } catch (Exception e) {
-                return "{\"isNative\":true,\"dndGranted\":false,\"exactAlarmGranted\":true,\"batteryOptIgnored\":false,\"enabled\":false,\"silentMode\":\"silent\",\"activeCount\":0,\"currentlySilent\":false}";
+                return "{\"isNative\":true,\"dndGranted\":false,\"exactAlarmGranted\":true,\"batteryOptIgnored\":false,\"enabled\":false,\"silentMode\":\"vibrate\",\"activeCount\":0,\"currentlySilent\":false}";
             }
         }
 
