@@ -911,8 +911,7 @@
           title: '🕌 اوقاتِ جماعت میں تبدیلی',
           message:
             'السلام علیکم ورحمۃ اللہ وبرکاتہ!\n' +
-            'خانقاہ دارالفلاح میں نماز کے اوقاتِ جماعت اپڈیٹ ہو چکے ہیں۔ تازہ ترین اوقات دیکھنے کے لیے ایپ کھولیں:\n' +
-            OFFICIAL_APP_URL,
+            'خانقاہ دارالفلاح میں نماز کے اوقاتِ جماعت اپڈیٹ ہو چکے ہیں۔ تازہ ترین اوقات دیکھنے کے لیے نیچے بٹن دبائیں۔',
           targetUrl: OFFICIAL_APP_URL,
         };
       }
@@ -923,8 +922,7 @@
           title: '📚 نئی اسلامی کتاب اپلوڈ ہو گئی',
           message:
             'السلام علیکم ورحمۃ اللہ وبرکاتہ!\n' +
-            'خانقاہ دارالفلاح کی کتب لائبریری میں نئی کتاب شامل کر دی گئی ہے۔ پڑھنے یا ڈاؤنلوڈ کرنے کے لیے ایپ کی کتابوں والی لائبریری کھولیں:\n' +
-            OFFICIAL_APP_URL,
+            'خانقاہ دارالفلاح کی کتب لائبریری میں نئی کتاب شامل کر دی گئی ہے۔ پڑھنے یا ڈاؤنلوڈ کرنے کے لیے نیچے بٹن دبائیں۔',
           targetUrl: OFFICIAL_APP_URL,
         };
       }
@@ -935,8 +933,7 @@
           title: '🖼️ نیا اشتہار و اہم اعلان',
           message:
             'السلام علیکم ورحمۃ اللہ وبرکاتہ!\n' +
-            'خانقاہ دارالفلاح کی جانب سے نیا اشتہار / پروگرام پوسٹر ایپ میں شامل کر دیا گیا ہے۔ تفصیل دیکھنے کے لیے ایپ کھولیں:\n' +
-            OFFICIAL_APP_URL,
+            'خانقاہ دارالفلاح کی جانب سے نیا اشتہار / پروگرام پوسٹر ایپ میں شامل کر دیا گیا ہے۔ تفصیل دیکھنے کے لیے نیچے بٹن دبائیں۔',
           targetUrl: OFFICIAL_APP_URL,
         };
       }
@@ -946,9 +943,7 @@
         title: '🎙️ نیا بیان اپلوڈ: ' + folderName.slice(0, 60),
         message:
           'السلام علیکم ورحمۃ اللہ وبرکاتہ!\n' +
-          'حضرت شیخ صاحب کا نیا بیان فولڈر «' + folderName + '» میں اپلوڈ ہو چکا ہے۔\n' +
-          'سننے یا ڈاؤنلوڈ کرنے کے لیے نیچے کلک کریں:\n' +
-          archiveUrl,
+          'حضرت شیخ صاحب کا نیا بیان فولڈر «' + folderName + '» میں اپلوڈ ہو چکا ہے۔ سننے یا ڈاؤنلوڈ کرنے کے لیے نیچے بٹن دبائیں۔',
         targetUrl: archiveUrl,
       };
     }
@@ -2450,10 +2445,10 @@
                     ${folderTag}
                     <span>${esc(b.title)}</span>
                   </div>
-                  <div style="font-size:12.5px;color:var(--text);white-space:pre-line;line-height:1.65;margin-top:4px;">${esc(b.message)}</div>
+                  <div style="font-size:12.5px;color:var(--text);white-space:pre-line;line-height:1.65;margin-top:4px;">${esc(String(b.message || '').replace(/https?:\/\/\S+/gi, '').trim())}</div>
                   <div class="meta" style="margin-top:6px;">
                     <span>${esc(fmtDate(b.createdAtMs))}</span>
-                    ${b.targetUrl ? `<a href="${esc(b.targetUrl)}" target="_blank" rel="noopener noreferrer" dir="ltr" style="color:var(--gold);word-break:break-all;">${esc(b.targetUrl)}</a>` : ''}
+                    ${b.targetUrl ? `<span class="pill" style="font-size:10px;">واٹس ایپ لنک محفوظ</span>` : ''}
                   </div>
                 </div>
                 <div class="row-actions">
@@ -2583,9 +2578,7 @@
             title: '🎙️ نیا بیان اپلوڈ ہو گیا',
             message:
               'السلام علیکم ورحمۃ اللہ وبرکاتہ!\n' +
-              'خانقاہ دارالفلاح کے آرکائیو فولڈر (' + fid + ') میں نیا بیان اپلوڈ ہو چکا ہے۔\n' +
-              'سننے یا ڈاؤنلوڈ کرنے کے لیے نیچے کلک کریں:\n' +
-              archiveUrl,
+              'خانقاہ دارالفلاح کے آڈیو فولڈر میں نیا بیان اپلوڈ ہو چکا ہے۔ سننے یا ڈاؤنلوڈ کرنے کے لیے نیچے بٹن دبائیں۔',
             targetUrl: archiveUrl,
           };
           renderBroadcasts();
@@ -2603,8 +2596,10 @@
 
       function getCurrentBroadcastText() {
         const t = (titleInput?.value || state.broadcastDraft.title || '').trim();
-        const m = (msgInput?.value || state.broadcastDraft.message || '').trim();
-        return t ? t + '\n\n' + m : m;
+        const m = (msgInput?.value || state.broadcastDraft.message || '').replace(/https?:\/\/\S+/gi, '').trim();
+        const u = (urlInput?.value || state.broadcastDraft.targetUrl || '').trim();
+        const body = t ? t + '\n\n' + m : m;
+        return u ? body + '\n\n' + u : body;
       }
 
       // Copy & Open WhatsApp Channel
@@ -2998,7 +2993,9 @@
       if (copyBcId) {
         const item = state.broadcasts.find((b) => b.broadcastId === copyBcId);
         if (!item) return;
-        const text = item.title ? item.title + '\n\n' + item.message : item.message;
+        const cleanMsg = String(item.message || '').replace(/https?:\/\/\S+/gi, '').trim();
+        const base = item.title ? item.title + '\n\n' + cleanMsg : cleanMsg;
+        const text = item.targetUrl ? base + '\n\n' + item.targetUrl : base;
         try {
           await navigator.clipboard.writeText(text);
           showToast('✓ پیغام کاپی ہو گیا — واٹس ایپ چینل میں پیسٹ کر دیں');

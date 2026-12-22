@@ -1109,13 +1109,16 @@ export const SmartDashboardHome: React.FC<Props> = ({
   const [minuteNowMs, setMinuteNowMs] = useState<number>(() => Date.now());
   const [glassBannerError, setGlassBannerError] = useState(false);
 
-  // Pull-to-Refresh (replaces top Refresh button)
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  // Pull-to-Refresh (replaces top Refresh button) — ref-driven for zero-lag mobile scrolling
+  const pullIndicatorRef = useRef<HTMLDivElement | null>(null);
+  const pullIconRef = useRef<SVGSVGElement | null>(null);
+  const pullLabelRef = useRef<HTMLSpanElement | null>(null);
   const pullStartYRef = useRef<number | null>(null);
+  const pullStartXRef = useRef<number | null>(null);
+  const pullDistanceRef = useRef(0);
   const isPullingRef = useRef(false);
-  const [pullDistance, setPullDistance] = useState(0);
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
-  const PULL_THRESHOLD = 58;
+  const PULL_THRESHOLD = 62;
 
   // Active Prayer Section Tab: Farz | Nawafil
   const [prayerTab, setPrayerTab] = useState<'farz' | 'nawafil'>('farz');
@@ -1607,7 +1610,11 @@ export const SmartDashboardHome: React.FC<Props> = ({
   const triggerPullRefresh = () => {
     if (isPullRefreshing) return;
     setIsPullRefreshing(true);
-    setPullDistance(50);
+    pullDistanceRef.current = 44;
+    if (pullIndicatorRef.current) {
+      pullIndicatorRef.current.style.height = '44px';
+      pullIndicatorRef.current.style.opacity = '1';
+    }
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       try {
         navigator.vibrate(18);
@@ -1621,73 +1628,120 @@ export const SmartDashboardHome: React.FC<Props> = ({
     } finally {
       window.setTimeout(() => {
         setIsPullRefreshing(false);
-        setPullDistance(0);
-      }, 950);
+        pullDistanceRef.current = 0;
+        if (pullIndicatorRef.current) {
+          pullIndicatorRef.current.style.height = '0px';
+          pullIndicatorRef.current.style.opacity = '0';
+        }
+      }, 900);
     }
   };
 
+  const applyPullIndicatorDom = (distance: number) => {
+    const ind = pullIndicatorRef.current;
+    if (ind) {
+      ind.style.height = distance > 4 ? `${Math.max(40, distance)}px` : '0px';
+      ind.style.opacity = distance > 4 ? String(Math.min(1, Math.max(0.25, distance / PULL_THRESHOLD))) : '0';
+    }
+    const ico = pullIconRef.current;
+    if (ico && !isPullRefreshing) {
+      ico.style.transform = `rotate(${Math.min(360, distance * 5)}deg)`;
+    }
+    const lbl = pullLabelRef.current;
+    if (lbl && !isPullRefreshing) {
+      lbl.textContent =
+        distance >= PULL_THRESHOLD
+          ? isUrFamily
+            ? 'چھوڑیں — تازہ کریں'
+            : 'Release to refresh'
+          : isUrFamily
+            ? 'نیچے کھینچ کر تازہ کریں'
+            : 'Pull down to refresh';
+    }
+  };
+
+  const getWindowScrollTop = () => {
+    if (typeof window === 'undefined') return 0;
+    return Math.max(
+      window.scrollY || 0,
+      document.documentElement?.scrollTop || 0,
+      document.body?.scrollTop || 0
+    );
+  };
+
   const handleTouchStartPull = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (isPullRefreshing) return;
-    const scroller = scrollContainerRef.current;
-    if (!scroller || scroller.scrollTop > 1) {
+    if (isPullRefreshing || e.touches.length !== 1) return;
+    if (getWindowScrollTop() > 2) {
       pullStartYRef.current = null;
+      pullStartXRef.current = null;
       return;
     }
     pullStartYRef.current = e.touches[0].clientY;
+    pullStartXRef.current = e.touches[0].clientX;
     isPullingRef.current = false;
   };
 
   const handleTouchMovePull = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (pullStartYRef.current === null || isPullRefreshing) return;
-    const scroller = scrollContainerRef.current;
-    if (!scroller || scroller.scrollTop > 1) {
+    if (pullStartYRef.current === null || isPullRefreshing || e.touches.length !== 1) return;
+    if (getWindowScrollTop() > 2) {
       pullStartYRef.current = null;
-      if (pullDistance !== 0) setPullDistance(0);
+      pullStartXRef.current = null;
+      if (pullDistanceRef.current !== 0) {
+        pullDistanceRef.current = 0;
+        applyPullIndicatorDom(0);
+      }
       return;
     }
     const deltaY = e.touches[0].clientY - pullStartYRef.current;
-    if (deltaY <= 8) {
-      if (pullDistance !== 0) setPullDistance(0);
+    const deltaX = Math.abs(e.touches[0].clientX - (pullStartXRef.current ?? e.touches[0].clientX));
+    // Never hijack upward scrolling or horizontal carousel swipes
+    if (deltaY <= 12 || deltaX > deltaY) {
+      if (pullDistanceRef.current !== 0) {
+        pullDistanceRef.current = 0;
+        applyPullIndicatorDom(0);
+      }
       return;
     }
     isPullingRef.current = true;
-    const damped = Math.min(82, (deltaY - 8) * 0.45);
-    setPullDistance(damped);
+    const damped = Math.min(82, (deltaY - 12) * 0.45);
+    pullDistanceRef.current = damped;
+    applyPullIndicatorDom(damped);
   };
 
   const handleTouchEndPull = () => {
     if (pullStartYRef.current === null) return;
-    const shouldRefresh = isPullingRef.current && pullDistance >= PULL_THRESHOLD;
+    const shouldRefresh = isPullingRef.current && pullDistanceRef.current >= PULL_THRESHOLD;
     pullStartYRef.current = null;
+    pullStartXRef.current = null;
     isPullingRef.current = false;
     if (shouldRefresh) {
       triggerPullRefresh();
-    } else {
-      setPullDistance(0);
+    } else if (pullDistanceRef.current !== 0) {
+      pullDistanceRef.current = 0;
+      applyPullIndicatorDom(0);
     }
   };
 
   const isUrFamily = lang === 'ur' || lang === 'fa' || lang === 'ps' || lang === 'ar';
-  const showPullIndicator = pullDistance > 4 || isPullRefreshing;
   const activeSpin = isPullRefreshing || isRefreshingBlogger;
 
   return (
     <div
-      ref={scrollContainerRef}
       onTouchStart={handleTouchStartPull}
       onTouchMove={handleTouchMovePull}
       onTouchEnd={handleTouchEndPull}
       onTouchCancel={handleTouchEndPull}
-      className="kdf-app-canvas flex-1 w-full h-full overflow-y-auto overscroll-y-contain transition-colors duration-200"
+      className="kdf-app-canvas flex-1 w-full transition-colors duration-200"
       dir={dir}
     >
       {/* Hidden Pull-Down Refresh Indicator (reveals only when pulling down from top) */}
       <div
-        aria-hidden={!showPullIndicator}
-        className="w-full flex items-center justify-center overflow-hidden transition-[height,opacity] duration-200"
+        ref={pullIndicatorRef}
+        aria-hidden={!isPullRefreshing}
+        className="w-full flex items-center justify-center overflow-hidden transition-[height,opacity] duration-150"
         style={{
-          height: showPullIndicator ? `${Math.max(42, pullDistance)}px` : '0px',
-          opacity: showPullIndicator ? Math.min(1, Math.max(0.25, pullDistance / PULL_THRESHOLD)) : 0,
+          height: isPullRefreshing ? '44px' : '0px',
+          opacity: isPullRefreshing ? 1 : 0,
         }}
       >
         <div
@@ -1698,19 +1752,17 @@ export const SmartDashboardHome: React.FC<Props> = ({
           }`}
         >
           <RotateCw
+            ref={pullIconRef}
             className={`w-3.5 h-3.5 text-[#C49A45] ${activeSpin ? 'animate-spin' : ''}`}
-            style={
-              activeSpin
-                ? undefined
-                : { transform: `rotate(${Math.min(360, pullDistance * 5.2)}deg)` }
-            }
           />
-          <span>
+          <span ref={pullLabelRef}>
             {activeSpin
-              ? isUrFamily ? 'تازہ ہو رہا ہے...' : 'Refreshing...'
-              : pullDistance >= PULL_THRESHOLD
-              ? isUrFamily ? 'چھوڑیں — تازہ کریں' : 'Release to refresh'
-              : isUrFamily ? 'نیچے کھینچ کر تازہ کریں' : 'Pull down to refresh'}
+              ? isUrFamily
+                ? 'تازہ ہو رہا ہے...'
+                : 'Refreshing...'
+              : isUrFamily
+                ? 'نیچے کھینچ کر تازہ کریں'
+                : 'Pull down to refresh'}
           </span>
         </div>
       </div>

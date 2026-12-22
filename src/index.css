@@ -48,7 +48,8 @@
 
   html,
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
   }
 
   body {
@@ -635,71 +636,27 @@ html.dark .khanqah-folder-card:focus-visible {
 }
 
 .kdf-sheikh-ambient-aura {
-  animation: kdf-islamic-ambient-pulse 2.4s ease-in-out infinite;
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.25), 0 0 28px rgba(245, 185, 66, 0.22);
 }
 
 .kdf-sheikh-glow-spinner {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 240%;
-  aspect-ratio: 1 / 1;
-  background: conic-gradient(
-    from 0deg,
-    #00d4ff 0deg,
-    #3b82f6 38deg,
-    #00e676 80deg,
-    #ffd700 125deg,
-    #ff9f1c 168deg,
-    #f43f5e 205deg,
-    #2dd4bf 245deg,
-    #10b981 288deg,
-    #7dd3fc 328deg,
-    #00d4ff 360deg
-  );
-  animation: kdf-islamic-border-spin 2.6s linear infinite;
-  will-change: transform;
+  inset: 0;
+  background: linear-gradient(125deg, #00d4ff 0%, #00e676 35%, #ffd700 68%, #2dd4bf 100%);
   pointer-events: none;
 }
 
 .kdf-sheikh-inner-spinner {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 240%;
-  aspect-ratio: 1 / 1;
-  background: conic-gradient(
-    from 180deg,
-    #00d4ff 0deg,
-    #00e676 60deg,
-    #ffd700 120deg,
-    #f43f5e 180deg,
-    #3b82f6 240deg,
-    #2dd4bf 300deg,
-    #00d4ff 360deg
-  );
-  animation: kdf-islamic-border-spin 3.2s linear infinite reverse;
-  will-change: transform;
+  inset: 0;
+  background: linear-gradient(125deg, #00e676 0%, #ffd700 50%, #00d4ff 100%);
   pointer-events: none;
 }
 
 .kdf-header-emblem-spinner {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 220%;
-  aspect-ratio: 1 / 1;
-  background: conic-gradient(
-    from 0deg,
-    #00d4ff 0deg,
-    #00e676 75deg,
-    #ffd700 150deg,
-    #ff9f1c 220deg,
-    #2dd4bf 290deg,
-    #00d4ff 360deg
-  );
-  animation: kdf-islamic-border-spin 2.2s linear infinite;
-  will-change: transform;
+  inset: 0;
+  background: linear-gradient(135deg, #00d4ff 0%, #00e676 45%, #ffd700 100%);
   pointer-events: none;
 }
 

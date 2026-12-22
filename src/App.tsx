@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import {
   CheckCircle2,
   AlertCircle,
@@ -41,6 +41,11 @@ import {
   useArchiveBayanat,
   useArchiveBooks,
   useArchiveNewsPosters,
+  getTimestampMsFromMtime,
+  getBayanTimestampMs,
+  isTimestampNew,
+  isBayanNew,
+  isBookNew,
 } from './utils/archiveService';
 import { useBloggerTabs } from './utils/bloggerService';
 import { useAppInstallStats } from './utils/installStatsService';
@@ -469,10 +474,74 @@ export function App() {
     setActiveBroadcast(null);
   }, [activeBroadcast]);
 
+  const broadcastDisplay = useMemo(() => {
+    if (!activeBroadcast) return null;
+
+    // Strip any raw Archive.org / GitHub / HTTPS links from the in-app notification text
+    const cleanedMessage = activeBroadcast.message
+      .replace(/https?:\/\/\S+/gi, '')
+      .replace(/[:：]\s*$/gm, '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && line !== '/-/')
+      .join('\n')
+      .trim();
+
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    const isFreshBroadcast =
+      activeBroadcast.createdAtMs > 0 && Date.now() - activeBroadcast.createdAtMs <= SEVEN_DAYS_MS;
+
+    let itemTitle = '';
+    let itemTypeLabel = '';
+    let isNew = isFreshBroadcast;
+    let latestBook: BookItem | null = null;
+
+    if (activeBroadcast.category === 'bayan' && bayanat.length > 0) {
+      const pool = activeBroadcast.folderId
+        ? bayanat.filter((b) => b.collectionId === activeBroadcast.folderId)
+        : bayanat;
+      const list = pool.length > 0 ? pool : bayanat;
+      const newest = [...list].sort((a, b) => getBayanTimestampMs(b) - getBayanTimestampMs(a))[0];
+      if (newest) {
+        itemTitle = newest.urduTitle || newest.title || '';
+        itemTypeLabel = pickLocalizedText(lang, 'تازہ بیان', 'Latest Bayan');
+        if (isBayanNew(newest)) isNew = true;
+      }
+    } else if (activeBroadcast.category === 'book' && books.length > 0) {
+      const newest = [...books].sort(
+        (a, b) => getTimestampMsFromMtime(b.mtime) - getTimestampMsFromMtime(a.mtime)
+      )[0];
+      if (newest) {
+        itemTitle = newest.urduTitle || newest.title || '';
+        itemTypeLabel = pickLocalizedText(lang, 'تازہ کتاب', 'Latest Book');
+        latestBook = newest;
+        if (isBookNew(newest)) isNew = true;
+      }
+    } else if (activeBroadcast.category === 'poster' && posters.length > 0) {
+      const newest = [...posters].sort(
+        (a, b) => getTimestampMsFromMtime(b.mtime) - getTimestampMsFromMtime(a.mtime)
+      )[0];
+      if (newest) {
+        itemTitle = newest.title || '';
+        itemTypeLabel = pickLocalizedText(lang, 'تازہ اشتہار', 'Latest Poster');
+        if (isTimestampNew(newest.mtime)) isNew = true;
+      }
+    }
+
+    return {
+      cleanedMessage: cleanedMessage || activeBroadcast.title,
+      itemTitle,
+      itemTypeLabel,
+      isNew,
+      latestBook,
+    };
+  }, [activeBroadcast, bayanat, books, posters, lang]);
+
   const handleOpenBroadcastTarget = useCallback(() => {
     if (!activeBroadcast) return;
     markBroadcastSeen(activeBroadcast.broadcastId);
     const target = activeBroadcast;
+    const matchedBook = broadcastDisplay?.latestBook || null;
     setActiveBroadcast(null);
     if (target.category === 'bayan') {
       if (target.folderId) {
@@ -481,13 +550,26 @@ export function App() {
         handleOpenLibrary();
       }
     } else if (target.category === 'book') {
-      handleOpenBooks();
+      if (matchedBook) {
+        handleOpenBookReader(matchedBook);
+      } else {
+        handleOpenBooks();
+      }
     } else if (target.category === 'poster') {
       handleOpenNews();
     } else {
       handleGoHome();
     }
-  }, [activeBroadcast, handleOpenLibraryFolder, handleOpenLibrary, handleOpenBooks, handleOpenNews, handleGoHome]);
+  }, [
+    activeBroadcast,
+    broadcastDisplay,
+    handleOpenLibraryFolder,
+    handleOpenLibrary,
+    handleOpenBookReader,
+    handleOpenBooks,
+    handleOpenNews,
+    handleGoHome,
+  ]);
 
   const handleRefreshAll = useCallback(() => {
     syncArchive();
@@ -682,7 +764,7 @@ export function App() {
       />
 
       {/* Official Admin Broadcast Notification Banner */}
-      {activeBroadcast && (
+      {activeBroadcast && broadcastDisplay && (
         <div
           role="alert"
           className={`px-3 py-2.5 border-b shadow-sm ${
@@ -692,15 +774,31 @@ export function App() {
           }`}
         >
           <div className="max-w-5xl mx-auto flex items-start gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#F5B942]/20 border border-[#F5B942]/60 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="relative w-8 h-8 rounded-full bg-[#F5B942]/20 border border-[#F5B942]/60 flex items-center justify-center shrink-0 mt-0.5">
               <Bell className="w-4 h-4 text-[#F5B942]" />
+              {broadcastDisplay.isNew && (
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-[#064326] animate-pulse" />
+              )}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-[13px] font-extrabold text-[#F5B942] leading-snug">
-                {activeBroadcast.title}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {broadcastDisplay.isNew && (
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-red-600 text-white text-[9.5px] font-black tracking-wide leading-none">
+                    {pickLocalizedText(lang, 'NEW نیا', 'NEW')}
+                  </span>
+                )}
+                <span className="text-[13px] font-extrabold text-[#F5B942] leading-snug">
+                  {activeBroadcast.title}
+                </span>
               </div>
-              <p className="text-[12px] leading-relaxed text-[#f0faf4]/95 whitespace-pre-line mt-0.5">
-                {activeBroadcast.message}
+              {broadcastDisplay.itemTitle && (
+                <div className="mt-1.5 px-2.5 py-1 rounded-lg bg-[#042b18]/80 border border-[#F5B942]/40 text-[12px] text-[#fefdf9] font-bold leading-snug">
+                  <span className="text-[#F5B942]">{broadcastDisplay.itemTypeLabel}: </span>
+                  <span>«{broadcastDisplay.itemTitle}»</span>
+                </div>
+              )}
+              <p className="text-[12px] leading-relaxed text-[#f0faf4]/95 whitespace-pre-line mt-1">
+                {broadcastDisplay.cleanedMessage}
               </p>
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 <button
@@ -711,7 +809,7 @@ export function App() {
                   {activeBroadcast.category === 'bayan'
                     ? pickLocalizedText(lang, 'فولڈر کھولیں', 'Open Folder')
                     : activeBroadcast.category === 'book'
-                      ? pickLocalizedText(lang, 'کتابیں کھولیں', 'Open Books')
+                      ? pickLocalizedText(lang, 'کتاب کھولیں', 'Open Book')
                       : activeBroadcast.category === 'poster'
                         ? pickLocalizedText(lang, 'اشتہار دیکھیں', 'View Poster')
                         : pickLocalizedText(lang, 'اوقاتِ نماز دیکھیں', 'View Timings')}
