@@ -504,6 +504,68 @@
         "status",
         "createdAt"
       ]
+    },
+    "BroadcastMessage": {
+      "title": "Broadcast Message",
+      "description": "Official public Khanqah Darul Falah announcement published exclusively by verified Admins for in-app alerts, deep links, and WhatsApp Channel sharing.",
+      "type": "object",
+      "properties": {
+        "broadcastId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 10,
+          "maxLength": 64,
+          "description": "Unique broadcast document ID matching the path wildcard."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["bayan", "book", "poster", "jamaat"],
+          "maxLength": 16,
+          "description": "Notification type determining app destination route."
+        },
+        "folderId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Optional Archive.org audio folder ID for direct bayan deep linking."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Short Urdu/English alert title."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 800,
+          "description": "Full announcement text displayed inside the app notification banner."
+        },
+        "targetUrl": {
+          "type": "string",
+          "maxLength": 320,
+          "description": "Optional HTTPS link (e.g., Archive.org folder or official app link)."
+        },
+        "createdByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the verified Admin who published the broadcast."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the broadcast was published."
+        }
+      },
+      "required": [
+        "broadcastId",
+        "category",
+        "title",
+        "message",
+        "createdByUid",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -534,6 +596,10 @@
     "/donations/{donationId}": {
       "schema": { "$ref": "#/entities/DonationSubmission" },
       "description": "PII-isolated collection storing donor form submissions and optional compressed payment receipt thumbnails; readable only by verified Admins."
+    },
+    "/broadcasts/{broadcastId}": {
+      "schema": { "$ref": "#/entities/BroadcastMessage" },
+      "description": "Official public Khanqah announcements readable by all app devices and writable/deletable strictly by verified Admins."
     }
   }
 }

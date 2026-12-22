@@ -774,6 +774,7 @@
           class="input search-box"
           placeholder="نام، نمبر، شہر، ڈیوائس آئی ڈی یا کمنٹ تلاش کریں..."
         />
+        <button type="button" id="broadcastsTabBtn" class="btn" data-tab="broadcasts">📢 اعلانات / نوٹیفکیشن</button>
         <button type="button" id="scheduleTabBtn" class="btn" data-tab="schedule">🕌 اوقاتِ نماز</button>
         <button type="button" id="refreshAllBtn" class="btn">🔄 ریفریش کریں</button>
         <button type="button" id="exportCsvBtn" class="btn btn-gold">📥 CSV ڈاؤنلوڈ</button>
@@ -788,6 +789,7 @@
       <div id="panelRegistrations" class="list hidden"></div>
       <div id="panelDevices" class="list hidden"></div>
       <div id="panelComments" class="hidden"></div>
+      <div id="panelBroadcasts" class="hidden"></div>
       <div id="panelSchedule" class="hidden"></div>
     </section>
   </main>
@@ -866,9 +868,90 @@
 
     const AUTHORIZED_ADMIN_EMAIL = 'mirakhel2023@gmail.com';
     const ARCHIVE_APK_VIEWS_API = 'https://be-api.us.archive.org/views/v1/short/KhanqahDarulFalahApp';
+    const WHATSAPP_CHANNEL_URL = 'https://whatsapp.com/channel/0029VaHFtAKDDmFU33nD360K';
+    const OFFICIAL_APP_URL = 'https://naqshbandia.github.io/-/';
     const LAST_SEEN_KEY = 'kdf_admin_last_seen_ms_v1';
     const SOUND_ENABLED_KEY = 'kdf_admin_sound_enabled_v1';
     const NOTIF_LOG_KEY = 'kdf_admin_notif_log_v1';
+
+    const ARCHIVE_AUDIO_FOLDERS = [
+      { id: '20251018_20251018_0949', urdu: 'تلاوت، حمد و نعت شریف' },
+      { id: 'noor-e-nisbat', urdu: 'نورِ نسبت (سلوک کے آسان طریقے)' },
+      { id: '20250918_20250918_0142', urdu: 'سلوک الی اللہ' },
+      { id: '13-2024_202510', urdu: 'ہفتہ وار مجلسِ ذکر بیانات' },
+      { id: '22-2017_202509', urdu: 'اصلاحی مجالس' },
+      { id: '2_20250901', urdu: 'خانقاہ دارالفلاح میں مہمان علماء کرام کے بیانات' },
+      { id: '001_20251018', urdu: 'درسِ قرآن جامعہ عربیہ دارالہدیٰ میراخیل بنوں' },
+      { id: '143_20251113', urdu: 'درسِ قرآن مسجد اسلام دین نہرغوڑہ' },
+      { id: '20260205_20260205_1013', urdu: 'خانقاہ و مدرسہ دارالفلاح 2026 دوسرا جلسہ' },
+      { id: '20260220_20260220_0620', urdu: 'رمضان المبارک کے اہم مسائل' },
+      { id: 'wa-0112_202511', urdu: 'شکوک و شبہات کا ازالہ' },
+      { id: '1-2_20250901', urdu: 'سیرت النبی ﷺ درس نمبر 1-2' },
+    ];
+
+    function extractArchiveFolderId(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const detailsMatch = s.match(/archive\.org\/(?:details|download|metadata)\/([a-zA-Z0-9_\-]+)/i);
+      if (detailsMatch && detailsMatch[1]) return detailsMatch[1];
+      const cleaned = s.replace(/[^a-zA-Z0-9_\-]/g, '');
+      return cleaned.slice(0, 128);
+    }
+
+    function buildBroadcastTemplate(category, folderId = '') {
+      const matched = ARCHIVE_AUDIO_FOLDERS.find((f) => f.id === folderId) || ARCHIVE_AUDIO_FOLDERS[3];
+      const activeFolderId = folderId || matched.id;
+      const folderName = ARCHIVE_AUDIO_FOLDERS.find((f) => f.id === activeFolderId)?.urdu || 'آڈیو بیانات فولڈر';
+      const archiveUrl = 'https://archive.org/details/' + activeFolderId;
+
+      if (category === 'jamaat') {
+        return {
+          category: 'jamaat',
+          folderId: '',
+          title: '🕌 اوقاتِ جماعت میں تبدیلی',
+          message:
+            'السلام علیکم ورحمۃ اللہ وبرکاتہ!\n' +
+            'خانقاہ دارالفلاح میں نماز کے اوقاتِ جماعت اپڈیٹ ہو چکے ہیں۔ تازہ ترین اوقات دیکھنے کے لیے ایپ کھولیں:\n' +
+            OFFICIAL_APP_URL,
+          targetUrl: OFFICIAL_APP_URL,
+        };
+      }
+      if (category === 'book') {
+        return {
+          category: 'book',
+          folderId: '',
+          title: '📚 نئی اسلامی کتاب اپلوڈ ہو گئی',
+          message:
+            'السلام علیکم ورحمۃ اللہ وبرکاتہ!\n' +
+            'خانقاہ دارالفلاح کی کتب لائبریری میں نئی کتاب شامل کر دی گئی ہے۔ پڑھنے یا ڈاؤنلوڈ کرنے کے لیے ایپ کی کتابوں والی لائبریری کھولیں:\n' +
+            OFFICIAL_APP_URL,
+          targetUrl: OFFICIAL_APP_URL,
+        };
+      }
+      if (category === 'poster') {
+        return {
+          category: 'poster',
+          folderId: '',
+          title: '🖼️ نیا اشتہار و اہم اعلان',
+          message:
+            'السلام علیکم ورحمۃ اللہ وبرکاتہ!\n' +
+            'خانقاہ دارالفلاح کی جانب سے نیا اشتہار / پروگرام پوسٹر ایپ میں شامل کر دیا گیا ہے۔ تفصیل دیکھنے کے لیے ایپ کھولیں:\n' +
+            OFFICIAL_APP_URL,
+          targetUrl: OFFICIAL_APP_URL,
+        };
+      }
+      return {
+        category: 'bayan',
+        folderId: activeFolderId,
+        title: '🎙️ نیا بیان اپلوڈ: ' + folderName.slice(0, 60),
+        message:
+          'السلام علیکم ورحمۃ اللہ وبرکاتہ!\n' +
+          'حضرت شیخ صاحب کا نیا بیان فولڈر «' + folderName + '» میں اپلوڈ ہو چکا ہے۔\n' +
+          'سننے یا ڈاؤنلوڈ کرنے کے لیے نیچے کلک کریں:\n' +
+          archiveUrl,
+        targetUrl: archiveUrl,
+      };
+    }
 
     // Public Firebase Web Client Config matching firebase-applet-config.json
     const FALLBACK_FIREBASE_CONFIG = {
@@ -978,6 +1061,7 @@
     const panelRegistrations = document.getElementById('panelRegistrations');
     const panelDevices = document.getElementById('panelDevices');
     const panelComments = document.getElementById('panelComments');
+    const panelBroadcasts = document.getElementById('panelBroadcasts');
     const panelSchedule = document.getElementById('panelSchedule');
     const receiptModal = document.getElementById('receiptModal');
     const receiptModalImg = document.getElementById('receiptModalImg');
@@ -1057,6 +1141,8 @@
       donations: [],
       devices: [],
       comments: [],
+      broadcasts: [],
+      broadcastDraft: buildBroadcastTemplate('bayan', '13-2024_202510'),
       statsSummary: null,
       archiveStats: null,
       officialSchedule: null,
@@ -1321,7 +1407,7 @@
     // Support opening specific tab from notification click URL
     try {
       const urlTab = new URLSearchParams(window.location.search).get('tab');
-      if (urlTab && ['donations', 'registrations', 'devices', 'comments', 'schedule'].includes(urlTab)) {
+      if (urlTab && ['donations', 'registrations', 'devices', 'comments', 'broadcasts', 'schedule'].includes(urlTab)) {
         state.activeTab = urlTab;
         document.querySelectorAll('.kpi-btn[data-tab]').forEach((b) => {
           const bTab = b.getAttribute('data-tab');
@@ -1330,6 +1416,8 @@
         });
         const schedBtn = document.getElementById('scheduleTabBtn');
         if (schedBtn) schedBtn.classList.toggle('active-tool', urlTab === 'schedule');
+        const bcBtn = document.getElementById('broadcastsTabBtn');
+        if (bcBtn) bcBtn.classList.toggle('active-tool', urlTab === 'broadcasts');
       }
     } catch {}
 
@@ -1975,12 +2063,14 @@
           devRes,
           statsRes,
           schedRes,
+          bcRes,
           archiveRes,
         ] = await Promise.all([
           getDocs(query(collection(db, 'appDevices'), orderBy('updatedAt', 'desc'), limit(300)))
             .catch((e) => handleFirestoreError(e, OperationType.LIST, 'appDevices')),
           getDoc(doc(db, 'appStats', 'summary')).catch(() => null),
           getDoc(doc(db, 'khanqahSchedule', 'official')).catch(() => null),
+          getDocs(query(collection(db, 'broadcasts'), orderBy('createdAt', 'desc'), limit(50))).catch(() => null),
           fetch(ARCHIVE_APK_VIEWS_API + '?_t=' + Date.now(), { cache: 'no-store' })
             .then((r) => (r.ok ? r.json() : null))
             .catch(() => null),
@@ -2000,6 +2090,21 @@
             lastActiveAtMs: tsToMs(v.lastActiveAt) || tsToMs(v.updatedAt),
           };
         });
+
+        state.broadcasts = bcRes
+          ? bcRes.docs.map((d) => {
+              const v = d.data();
+              return {
+                broadcastId: String(v.broadcastId || d.id),
+                category: String(v.category || 'poster'),
+                folderId: v.folderId ? String(v.folderId) : '',
+                title: String(v.title || ''),
+                message: String(v.message || ''),
+                targetUrl: v.targetUrl ? String(v.targetUrl) : '',
+                createdAtMs: tsToMs(v.createdAt),
+              };
+            })
+          : [];
 
         state.statsSummary = statsRes && statsRes.exists() ? statsRes.data() : null;
         state.officialSchedule = schedRes && schedRes.exists() ? schedRes.data() : null;
@@ -2310,6 +2415,278 @@
       }
     }
 
+    function catLabelUrdu(cat) {
+      if (cat === 'bayan') return '🎙️ نیا بیان';
+      if (cat === 'book') return '📚 نئی کتاب';
+      if (cat === 'jamaat') return '🕌 اوقاتِ جماعت';
+      return '🖼️ نیا اشتہار';
+    }
+
+    function renderBroadcasts() {
+      if (!panelBroadcasts) return;
+      const d = state.broadcastDraft || buildBroadcastTemplate('bayan', '13-2024_202510');
+      const isBayan = d.category === 'bayan';
+
+      const folderOptionsHtml = ARCHIVE_AUDIO_FOLDERS.map(
+        (f) => `<option value="${esc(f.id)}" ${d.folderId === f.id ? 'selected' : ''}>${esc(f.urdu)} (${esc(f.id)})</option>`
+      ).join('');
+
+      const historyHtml = state.broadcasts.length
+        ? state.broadcasts.map((b) => {
+            const delKey = 'bc:' + b.broadcastId;
+            const folderTag = b.folderId
+              ? `<span class="pill" dir="ltr">${esc(b.folderId)}</span>`
+              : '';
+            const deleteActions = state.confirmDeleteKey === delKey
+              ? `<button type="button" class="btn btn-danger" style="padding:5px 9px;font-size:11px;" data-confirm-del-bc="${esc(b.broadcastId)}">حذف پکا کریں</button>
+                 <button type="button" class="btn" style="padding:5px 9px;font-size:11px;" data-cancel-del="1">نہیں</button>`
+              : `<button type="button" class="btn btn-danger" style="padding:5px 9px;font-size:11px;" data-ask-del="${esc(delKey)}">حذف کریں</button>`;
+
+            return `
+              <div class="row-card">
+                <div class="row-main">
+                  <div class="row-title">
+                    <span class="pill pill-ok">${esc(catLabelUrdu(b.category))}</span>
+                    ${folderTag}
+                    <span>${esc(b.title)}</span>
+                  </div>
+                  <div style="font-size:12.5px;color:var(--text);white-space:pre-line;line-height:1.65;margin-top:4px;">${esc(b.message)}</div>
+                  <div class="meta" style="margin-top:6px;">
+                    <span>${esc(fmtDate(b.createdAtMs))}</span>
+                    ${b.targetUrl ? `<a href="${esc(b.targetUrl)}" target="_blank" rel="noopener noreferrer" dir="ltr" style="color:var(--gold);word-break:break-all;">${esc(b.targetUrl)}</a>` : ''}
+                  </div>
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-green" style="padding:5px 9px;font-size:11px;" data-copy-bc="${esc(b.broadcastId)}">📲 واٹس ایپ کاپی</button>
+                  ${deleteActions}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">ابھی تک کوئی نوٹیفکیشن شائع نہیں ہوا۔ اوپر کسی تیار ٹیمپلیٹ پر کلک کر کے پہلا اعلان بھیجیں۔</div>';
+
+      panelBroadcasts.innerHTML = `
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;color:var(--gold);font-size:15.5px;">📢 ایپ نوٹیفکیشن اور واٹس ایپ چینل پوسٹنگ</h3>
+              <p style="margin:3px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6;">
+                یہاں سے شائع کیا گیا اعلان فوراً ایپ کے صارفین کو اسکرین بینر کے طور پر نظر آتا ہے اور کلک کرنے پر سیدھا اسی فولڈر/کتاب/اشتہار میں کھلتا ہے۔
+              </p>
+            </div>
+            <a href="${WHATSAPP_CHANNEL_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="font-size:12px;">
+              📲 واٹس ایپ چینل کھولیں
+            </a>
+          </div>
+
+          <div class="alert alert-info" style="font-size:11.5px;line-height:1.65;margin-bottom:12px;">
+            <strong>واٹس ایپ گروپ بمقابلہ چینل:</strong> واٹس ایپ گروپ کے ایڈمن دوسرے ہیں لیکن یہ آفیشل <strong>واٹس ایپ چینل</strong> آپ کا اپنا ہے — اس میں آپ 1 کلک میں میسج کاپی کر کے پوسٹ کر سکتے ہیں۔
+            <br />
+            <strong>نوٹیفکیشن کی حقیقت:</strong> جب صارف ایپ کھولے یا استعمال کر رہا ہو تو یہ اعلان فوراً اسکرین پر آتا ہے (مکمل طور پر بند ایپ کے لیے سرکاری FCM/Cloud Function سرور درکار ہوتا ہے جو مفت پلان پر شامل نہیں ہے)۔
+          </div>
+
+          <div style="margin-bottom:10px;font-size:12px;font-weight:800;color:var(--gold);">1️⃣ تیار اردو ٹیمپلیٹ منتخب کریں (4 ریڈی میڈ پیغامات):</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            <button type="button" class="btn ${d.category === 'jamaat' ? 'active-tool' : ''}" data-bc-tpl="jamaat">🕌 اوقاتِ جماعت</button>
+            <button type="button" class="btn ${d.category === 'bayan' ? 'active-tool' : ''}" data-bc-tpl="bayan">🎙️ نیا بیان</button>
+            <button type="button" class="btn ${d.category === 'book' ? 'active-tool' : ''}" data-bc-tpl="book">📚 نئی کتاب</button>
+            <button type="button" class="btn ${d.category === 'poster' ? 'active-tool' : ''}" data-bc-tpl="poster">🖼️ نیا اشتہار</button>
+          </div>
+
+          <form id="broadcastForm" style="display:flex;flex-direction:column;gap:10px;">
+            ${isBayan ? `
+              <div class="sched-item" style="background:rgba(6,67,38,0.28);border-color:rgba(245,185,66,0.45);">
+                <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px;">
+                  2️⃣ آرکائیو آڈیو فولڈر منتخب کریں (تمام 12 فولڈرز) — کلک کرنے پر یہی فولڈر کھلے گا:
+                </div>
+                <select id="bcFolderSelect" class="input" style="margin-bottom:8px;">
+                  ${folderOptionsHtml}
+                </select>
+                <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">یا نیا آرکائیو فولڈر لنک / ID یہاں پیسٹ کریں (اختیاری):</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <input id="bcCustomFolderInput" type="text" class="input" dir="ltr" placeholder="https://archive.org/details/..." style="flex:1 1 220px;" />
+                  <button type="button" id="bcApplyCustomFolderBtn" class="btn btn-gold" style="font-size:11.5px;">لنک لگائیں</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div>
+              <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;">اعلان کا عنوان:</label>
+              <input id="bcTitleInput" type="text" maxlength="120" required class="input" value="${esc(d.title)}" placeholder="اعلان کا مختصر عنوان لکھیں..." />
+            </div>
+
+            <div>
+              <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;">مکمل اردو پیغام (ایپ اور واٹس ایپ چینل دونوں کے لیے):</label>
+              <textarea id="bcMessageInput" rows="5" maxlength="800" required class="input" style="line-height:1.7;resize:vertical;">${esc(d.message)}</textarea>
+            </div>
+
+            <div>
+              <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px;">متعلقہ لنک (اختیاری — صرف https://):</label>
+              <input id="bcUrlInput" type="url" maxlength="320" dir="ltr" class="input" value="${esc(d.targetUrl || '')}" placeholder="https://archive.org/details/..." />
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+              <button type="submit" id="bcPublishBtn" class="btn btn-gold" style="flex:1 1 210px;justify-content:center;">
+                📢 ایپ پر نوٹیفکیشن شائع کریں
+              </button>
+              <button type="button" id="bcCopyChannelBtn" class="btn btn-green" style="flex:1 1 210px;justify-content:center;">
+                📋 کاپی کریں اور واٹس ایپ چینل کھولیں
+              </button>
+              <button type="button" id="bcShareWaBtn" class="btn" style="justify-content:center;">
+                💬 واٹس ایپ شیئر
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="section-heading" style="margin-top:14px;">
+          <span>📜 شائع شدہ اعلانات کا ریکارڈ (${state.broadcasts.length})</span>
+        </div>
+        <div class="list">${historyHtml}</div>
+      `;
+
+      // Template buttons
+      panelBroadcasts.querySelectorAll('[data-bc-tpl]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tpl = btn.getAttribute('data-bc-tpl') || 'bayan';
+          const currentFolder = state.broadcastDraft?.folderId || '13-2024_202510';
+          state.broadcastDraft = buildBroadcastTemplate(tpl, currentFolder);
+          renderBroadcasts();
+        });
+      });
+
+      // Folder dropdown for Bayan
+      const folderSelect = document.getElementById('bcFolderSelect');
+      if (folderSelect) {
+        folderSelect.addEventListener('change', () => {
+          const fid = folderSelect.value;
+          state.broadcastDraft = buildBroadcastTemplate('bayan', fid);
+          renderBroadcasts();
+        });
+      }
+
+      // Custom Archive.org folder URL/ID input
+      const applyCustomBtn = document.getElementById('bcApplyCustomFolderBtn');
+      if (applyCustomBtn) {
+        applyCustomBtn.addEventListener('click', () => {
+          const inp = document.getElementById('bcCustomFolderInput');
+          const raw = inp ? inp.value : '';
+          const fid = extractArchiveFolderId(raw);
+          if (!fid) {
+            showToast('درست آرکائیو لنک یا فولڈر ID درج کریں');
+            return;
+          }
+          const archiveUrl = 'https://archive.org/details/' + fid;
+          state.broadcastDraft = {
+            category: 'bayan',
+            folderId: fid,
+            title: '🎙️ نیا بیان اپلوڈ ہو گیا',
+            message:
+              'السلام علیکم ورحمۃ اللہ وبرکاتہ!\n' +
+              'خانقاہ دارالفلاح کے آرکائیو فولڈر (' + fid + ') میں نیا بیان اپلوڈ ہو چکا ہے۔\n' +
+              'سننے یا ڈاؤنلوڈ کرنے کے لیے نیچے کلک کریں:\n' +
+              archiveUrl,
+            targetUrl: archiveUrl,
+          };
+          renderBroadcasts();
+          showToast('✓ کسٹم فولڈر لنک لگ گیا: ' + fid);
+        });
+      }
+
+      // Sync draft text inputs on typing so switching doesn't lose edits
+      const titleInput = document.getElementById('bcTitleInput');
+      const msgInput = document.getElementById('bcMessageInput');
+      const urlInput = document.getElementById('bcUrlInput');
+      if (titleInput) titleInput.addEventListener('input', () => { state.broadcastDraft.title = titleInput.value; });
+      if (msgInput) msgInput.addEventListener('input', () => { state.broadcastDraft.message = msgInput.value; });
+      if (urlInput) urlInput.addEventListener('input', () => { state.broadcastDraft.targetUrl = urlInput.value; });
+
+      function getCurrentBroadcastText() {
+        const t = (titleInput?.value || state.broadcastDraft.title || '').trim();
+        const m = (msgInput?.value || state.broadcastDraft.message || '').trim();
+        return t ? t + '\n\n' + m : m;
+      }
+
+      // Copy & Open WhatsApp Channel
+      const copyChannelBtn = document.getElementById('bcCopyChannelBtn');
+      if (copyChannelBtn) {
+        copyChannelBtn.addEventListener('click', async () => {
+          const text = getCurrentBroadcastText();
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast('✓ پیغام کاپی ہو گیا — اب واٹس ایپ چینل میں پیسٹ کر کے بھیج دیں');
+          } catch {
+            showToast('واٹس ایپ چینل کھول دیا گیا؛ پیغام خود کاپی کر کے پیسٹ کریں');
+          }
+          window.open(WHATSAPP_CHANNEL_URL, '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      // Direct WhatsApp Share
+      const shareWaBtn = document.getElementById('bcShareWaBtn');
+      if (shareWaBtn) {
+        shareWaBtn.addEventListener('click', () => {
+          const text = getCurrentBroadcastText();
+          window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      // Publish to Firestore broadcasts collection
+      const form = document.getElementById('broadcastForm');
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!state.user) return;
+          const title = (titleInput?.value || '').trim().slice(0, 120);
+          const message = (msgInput?.value || '').trim().slice(0, 800);
+          let targetUrl = (urlInput?.value || '').trim().slice(0, 320);
+          if (targetUrl && !targetUrl.startsWith('https://')) {
+            showToast('لنک https:// سے شروع ہونا ضروری ہے');
+            return;
+          }
+          if (!title || message.length < 2) {
+            showToast('عنوان اور پیغام لازمی درج کریں');
+            return;
+          }
+          const category = ['bayan', 'book', 'poster', 'jamaat'].includes(state.broadcastDraft?.category)
+            ? state.broadcastDraft.category
+            : 'poster';
+          const folderId = category === 'bayan'
+            ? String(state.broadcastDraft?.folderId || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 128)
+            : '';
+
+          const broadcastId = 'bc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+          const payload = {
+            broadcastId,
+            category,
+            folderId,
+            title,
+            message,
+            targetUrl,
+            createdByUid: state.user.uid,
+            createdAt: serverTimestamp(),
+          };
+
+          const btn = document.getElementById('bcPublishBtn');
+          if (btn) btn.disabled = true;
+          try {
+            await setDoc(doc(db, 'broadcasts', broadcastId), payload);
+            state.broadcasts = [
+              { broadcastId, category, folderId, title, message, targetUrl, createdAtMs: Date.now() },
+              ...state.broadcasts,
+            ];
+            renderBroadcasts();
+            showToast('✓ اعلان تمام ایپ صارفین کے لیے شائع ہو گیا');
+          } catch (err) {
+            try { handleFirestoreError(err, OperationType.CREATE, 'broadcasts/' + broadcastId); } catch {}
+            showToast('اعلان شائع کرنے میں دشواری پیش آئی');
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        });
+      }
+    }
+
     function renderSchedule() {
       const s = state.officialSchedule || {
         fajrMode: 'custom', fajrOffset: 30, fajrTime: '06:00',
@@ -2440,6 +2817,8 @@
         }
       } else if (state.activeTab === 'comments') {
         headerEl.innerHTML = '<span>💬 صارفین کے کمنٹس اور سرکاری پیغامات (' + state.comments.length + ')</span>';
+      } else if (state.activeTab === 'broadcasts') {
+        headerEl.innerHTML = '<span>📢 اعلانات، نوٹیفکیشن اور واٹس ایپ چینل پوسٹنگ (' + state.broadcasts.length + ')</span>';
       } else if (state.activeTab === 'schedule') {
         headerEl.innerHTML = '<span>🕌 خانقاہ دارالفلاح — سرکاری اوقاتِ نماز کی ترتیبات</span>';
       }
@@ -2451,12 +2830,14 @@
       panelRegistrations.classList.toggle('hidden', state.activeTab !== 'registrations');
       panelDevices.classList.toggle('hidden', state.activeTab !== 'devices');
       panelComments.classList.toggle('hidden', state.activeTab !== 'comments');
+      if (panelBroadcasts) panelBroadcasts.classList.toggle('hidden', state.activeTab !== 'broadcasts');
       panelSchedule.classList.toggle('hidden', state.activeTab !== 'schedule');
 
       if (state.activeTab === 'donations') renderDonations();
       else if (state.activeTab === 'registrations') renderRegistrations();
       else if (state.activeTab === 'devices') renderDevices();
       else if (state.activeTab === 'comments') renderComments();
+      else if (state.activeTab === 'broadcasts') renderBroadcasts();
       else if (state.activeTab === 'schedule') renderSchedule();
     }
 
@@ -2466,7 +2847,7 @@
     }
 
     function switchTab(tabName, deviceFilter = 'all', scrollToList = false) {
-      if (!['donations', 'registrations', 'devices', 'comments', 'schedule'].includes(tabName)) return;
+      if (!['donations', 'registrations', 'devices', 'comments', 'broadcasts', 'schedule'].includes(tabName)) return;
       state.activeTab = tabName;
       state.deviceFilter = tabName === 'devices' ? deviceFilter : 'all';
       state.confirmDeleteKey = null;
@@ -2479,6 +2860,8 @@
       });
       const schedBtn = document.getElementById('scheduleTabBtn');
       if (schedBtn) schedBtn.classList.toggle('active-tool', tabName === 'schedule');
+      const bcBtn = document.getElementById('broadcastsTabBtn');
+      if (bcBtn) bcBtn.classList.toggle('active-tool', tabName === 'broadcasts');
 
       renderActiveTabPanels();
 
@@ -2505,7 +2888,7 @@
 
     // Event delegation for buttons inside lists & notification inbox
     dashboardSection.addEventListener('click', async (e) => {
-      const target = e.target instanceof Element ? e.target.closest('[data-open-notif],[data-preview-don],[data-toggle-don],[data-ask-del],[data-cancel-del],[data-confirm-del-don],[data-confirm-del-reg],[data-confirm-del-com]') : null;
+      const target = e.target instanceof Element ? e.target.closest('[data-open-notif],[data-preview-don],[data-toggle-don],[data-ask-del],[data-cancel-del],[data-confirm-del-don],[data-confirm-del-reg],[data-confirm-del-com],[data-confirm-del-bc],[data-copy-bc]') : null;
       if (!target) return;
 
       const openNotifId = target.getAttribute('data-open-notif');
@@ -2607,6 +2990,36 @@
         } catch (err) {
           try { handleFirestoreError(err, OperationType.DELETE, 'comments/' + delComId); } catch {}
           showToast('کمنٹ حذف نہیں ہو سکا');
+        }
+        return;
+      }
+
+      const copyBcId = target.getAttribute('data-copy-bc');
+      if (copyBcId) {
+        const item = state.broadcasts.find((b) => b.broadcastId === copyBcId);
+        if (!item) return;
+        const text = item.title ? item.title + '\n\n' + item.message : item.message;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('✓ پیغام کاپی ہو گیا — واٹس ایپ چینل میں پیسٹ کر دیں');
+        } catch {
+          showToast('واٹس ایپ چینل کھول دیا گیا');
+        }
+        window.open(WHATSAPP_CHANNEL_URL, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      const delBcId = target.getAttribute('data-confirm-del-bc');
+      if (delBcId) {
+        try {
+          await deleteDoc(doc(db, 'broadcasts', delBcId));
+          state.broadcasts = state.broadcasts.filter((b) => b.broadcastId !== delBcId);
+          state.confirmDeleteKey = null;
+          renderAll();
+          showToast('اعلان حذف کر دیا گیا');
+        } catch (err) {
+          try { handleFirestoreError(err, OperationType.DELETE, 'broadcasts/' + delBcId); } catch {}
+          showToast('اعلان حذف نہیں ہو سکا');
         }
       }
     });

@@ -8,7 +8,6 @@ import {
   Menu,
   Search,
   Home,
-  RotateCw,
 } from 'lucide-react';
 import {
   AppLanguage,
@@ -112,25 +111,8 @@ export const Header: React.FC<Props> = ({
           </h1>
         </button>
 
-        {/* End: Refresh and Search buttons only */}
+        {/* End: Search button (Pull-down on home screen handles refresh) */}
         <div className="flex items-center gap-1 shrink-0">
-          {onRefresh && (
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={isRefreshing}
-              className={`min-w-[36px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl transition-all active:scale-95 flex items-center justify-center cursor-pointer ${
-                isDark
-                  ? 'text-[#F5B942] hover:text-white hover:bg-[#064326]/80'
-                  : 'text-[#064326] hover:bg-[#C49A45]/15'
-              } ${isRefreshing ? 'opacity-70' : ''}`}
-              title={t.refreshBtn}
-              aria-label={t.refreshBtn}
-            >
-              <RotateCw className={`w-4 h-4 sm:w-5 sm:h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            </button>
-          )}
-
           <button
             onClick={onToggleSearch}
             className={`min-w-[36px] min-h-[38px] sm:min-w-[40px] sm:min-h-[40px] rounded-xl transition-all active:scale-95 flex items-center justify-center cursor-pointer ${

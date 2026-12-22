@@ -706,13 +706,13 @@ const InlineBooksShowcase: React.FC<{
       });
     };
 
-    // Auto-slide every 2.8 seconds with smooth Zoom-In/Zoom-Out
+    // Auto-slide every 6 seconds with smooth Zoom-In/Zoom-Out
     useEffect(() => {
       if (books.length <= 1 || fullscreenBook) return;
       const timer = window.setInterval(() => {
         if (document.hidden || Date.now() < pauseAutoUntilRef.current) return;
         transitionToSlide((prev) => (prev + 1) % books.length);
-      }, 2800);
+      }, 6000);
       return () => window.clearInterval(timer);
     }, [books, fullscreenBook]);
 
@@ -1108,6 +1108,14 @@ export const SmartDashboardHome: React.FC<Props> = ({
   const dir = getDir(lang);
   const [minuteNowMs, setMinuteNowMs] = useState<number>(() => Date.now());
   const [glassBannerError, setGlassBannerError] = useState(false);
+
+  // Pull-to-Refresh (replaces top Refresh button)
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const pullStartYRef = useRef<number | null>(null);
+  const isPullingRef = useRef(false);
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false);
+  const PULL_THRESHOLD = 58;
 
   // Active Prayer Section Tab: Farz | Nawafil
   const [prayerTab, setPrayerTab] = useState<'farz' | 'nawafil'>('farz');
@@ -1596,11 +1604,117 @@ export const SmartDashboardHome: React.FC<Props> = ({
     [archiveFolders]
   );
 
+  const triggerPullRefresh = () => {
+    if (isPullRefreshing) return;
+    setIsPullRefreshing(true);
+    setPullDistance(50);
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(18);
+      } catch {
+        // Ignore unsupported haptic API
+      }
+    }
+    try {
+      onRefreshBlogger?.();
+      void syncKhanqahScheduleFromHtml(true);
+    } finally {
+      window.setTimeout(() => {
+        setIsPullRefreshing(false);
+        setPullDistance(0);
+      }, 950);
+    }
+  };
+
+  const handleTouchStartPull = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (isPullRefreshing) return;
+    const scroller = scrollContainerRef.current;
+    if (!scroller || scroller.scrollTop > 1) {
+      pullStartYRef.current = null;
+      return;
+    }
+    pullStartYRef.current = e.touches[0].clientY;
+    isPullingRef.current = false;
+  };
+
+  const handleTouchMovePull = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (pullStartYRef.current === null || isPullRefreshing) return;
+    const scroller = scrollContainerRef.current;
+    if (!scroller || scroller.scrollTop > 1) {
+      pullStartYRef.current = null;
+      if (pullDistance !== 0) setPullDistance(0);
+      return;
+    }
+    const deltaY = e.touches[0].clientY - pullStartYRef.current;
+    if (deltaY <= 8) {
+      if (pullDistance !== 0) setPullDistance(0);
+      return;
+    }
+    isPullingRef.current = true;
+    const damped = Math.min(82, (deltaY - 8) * 0.45);
+    setPullDistance(damped);
+  };
+
+  const handleTouchEndPull = () => {
+    if (pullStartYRef.current === null) return;
+    const shouldRefresh = isPullingRef.current && pullDistance >= PULL_THRESHOLD;
+    pullStartYRef.current = null;
+    isPullingRef.current = false;
+    if (shouldRefresh) {
+      triggerPullRefresh();
+    } else {
+      setPullDistance(0);
+    }
+  };
+
+  const isUrFamily = lang === 'ur' || lang === 'fa' || lang === 'ps' || lang === 'ar';
+  const showPullIndicator = pullDistance > 4 || isPullRefreshing;
+  const activeSpin = isPullRefreshing || isRefreshingBlogger;
+
   return (
     <div
-      className="kdf-app-canvas flex-1 w-full h-full overflow-y-auto transition-colors duration-200"
+      ref={scrollContainerRef}
+      onTouchStart={handleTouchStartPull}
+      onTouchMove={handleTouchMovePull}
+      onTouchEnd={handleTouchEndPull}
+      onTouchCancel={handleTouchEndPull}
+      className="kdf-app-canvas flex-1 w-full h-full overflow-y-auto overscroll-y-contain transition-colors duration-200"
       dir={dir}
     >
+      {/* Hidden Pull-Down Refresh Indicator (reveals only when pulling down from top) */}
+      <div
+        aria-hidden={!showPullIndicator}
+        className="w-full flex items-center justify-center overflow-hidden transition-[height,opacity] duration-200"
+        style={{
+          height: showPullIndicator ? `${Math.max(42, pullDistance)}px` : '0px',
+          opacity: showPullIndicator ? Math.min(1, Math.max(0.25, pullDistance / PULL_THRESHOLD)) : 0,
+        }}
+      >
+        <div
+          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-bold shadow-xs ${
+            isDark
+              ? 'bg-[#0c2317] border-[#F5B942]/65 text-[#F5B942]'
+              : 'bg-white border-[#064326]/20 text-[#064326]'
+          }`}
+        >
+          <RotateCw
+            className={`w-3.5 h-3.5 text-[#C49A45] ${activeSpin ? 'animate-spin' : ''}`}
+            style={
+              activeSpin
+                ? undefined
+                : { transform: `rotate(${Math.min(360, pullDistance * 5.2)}deg)` }
+            }
+          />
+          <span>
+            {activeSpin
+              ? isUrFamily ? 'تازہ ہو رہا ہے...' : 'Refreshing...'
+              : pullDistance >= PULL_THRESHOLD
+              ? isUrFamily ? 'چھوڑیں — تازہ کریں' : 'Release to refresh'
+              : isUrFamily ? 'نیچے کھینچ کر تازہ کریں' : 'Pull down to refresh'}
+          </span>
+        </div>
+      </div>
+
       <div className="max-w-5xl mx-auto px-3 sm:px-5 py-3 pb-20 sm:pb-24 space-y-3">
         {/* 1. Top Sheikh Title Calligraphy Logo (Zero Green Backdrop — Tight Multi-Color Animated Rotating Glow Border) */}
         <section className="flex justify-center">
@@ -2501,30 +2615,16 @@ export const SmartDashboardHome: React.FC<Props> = ({
 
         {/* 4. Dynamic Grid Folders with Staggered Scroll-Reveal */}
         <section className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="flex items-center justify-between gap-2 px-1">
             <h2 className="text-[15px] sm:text-lg font-extrabold text-[#064326] dark:text-[#F5B942]">
               {t.foldersHeading}
             </h2>
-
-            {onRefreshBlogger && (
-              <button
-                onClick={onRefreshBlogger}
-                disabled={isRefreshingBlogger}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-bold transition-all cursor-pointer disabled:opacity-60 ${
-                  isDark
-                    ? 'bg-[#0c2317] border-[#C49A45]/55 text-[#F5B942] hover:bg-[#113423]'
-                    : 'bg-[#f0faf4] border-[#C49A45]/50 text-[#064326] hover:bg-white shadow-2xs'
-                }`}
-                title={t.refreshFoldersTitle}
-              >
-                <RotateCw className={`w-3 h-3 ${isRefreshingBlogger ? 'animate-spin' : ''}`} />
-                <span>{t.refreshBtn}</span>
-              </button>
-            )}
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5">
-            {coreFolders.map((item, idx) => (
+          {/* 1. Latest News / Announcements Showcase above Audio Folders */}
+          {coreFolders
+            .filter((item) => item.id !== 'books-library')
+            .map((item, idx) => (
               <ScrollRevealItem key={item.id} index={idx}>
                 {item.id === 'news-updates' && postersList.length > 0 ? (
                   <InlineNewsPostersShowcase
@@ -2534,16 +2634,6 @@ export const SmartDashboardHome: React.FC<Props> = ({
                     activeDownloadIds={activeDownloadIds}
                     onNotify={onNotify}
                     onOpenAllNews={onOpenNews}
-                  />
-                ) : item.id === 'books-library' && booksList.length > 0 ? (
-                  <InlineBooksShowcase
-                    books={booksList}
-                    isDark={isDark}
-                    lang={lang}
-                    activeDownloadIds={activeDownloadIds}
-                    onNotify={onNotify}
-                    onOpenBookReader={onOpenBookReader}
-                    onOpenAllBooks={onOpenBooks}
                   />
                 ) : (
                   <button
@@ -2569,25 +2659,29 @@ export const SmartDashboardHome: React.FC<Props> = ({
                 )}
               </ScrollRevealItem>
             ))}
-          </div>
 
-          {/* All Archive.org Audio Library Folders (HD PC File-Manager Folders with Mic Emblem) */}
+          {/* 2. All Archive.org Audio Library Folders — 3 Centered Compact Boxes per Row */}
           {audioArchiveFolders.length > 0 && (
-            <div className="pt-2 space-y-2">
-              <div className="flex items-center justify-between gap-2 px-1">
-                <span className="text-[12.5px] sm:text-[13.5px] font-bold text-[#064326] dark:text-[#F5B942] flex items-center gap-1.5">
-                  <PcFolderIcon variant="archive" className="w-5 h-5" />
-                  <span>{ex.dashboardAllFoldersTitle} ({audioArchiveFolders.length})</span>
-                </span>
+            <div className="pt-2 space-y-2.5">
+              <div className="flex items-center justify-between gap-2 px-1 pb-1 border-b border-[#064326]/10 dark:border-[#C49A45]/25">
+                <div className="flex items-center gap-2 min-w-0">
+                  <PcFolderIcon variant="archive" className="w-5 h-5 shrink-0" />
+                  <span className="text-[13.5px] sm:text-[15px] font-extrabold text-[#064326] dark:text-[#F5B942] truncate">
+                    {ex.dashboardAllFoldersTitle}
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#064326]/65 dark:text-[#f0faf4]/65 tabular-nums font-dm">
+                    · {audioArchiveFolders.length}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={onOpenLibrary}
-                  className="text-[11px] font-bold text-[#064326] dark:text-[#F4A944] hover:underline cursor-pointer"
+                  className="text-[11.5px] font-bold text-[#064326] dark:text-[#F5B942] hover:underline cursor-pointer whitespace-nowrap shrink-0"
                 >
                   {t.viewAllBayanat} {dir === 'ltr' ? '→' : '←'}
                 </button>
               </div>
-              <div className="grid grid-cols-1 gap-2">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 {audioArchiveFolders.map((folder, idx) => (
                   <ScrollRevealItem key={`dash-arch-${folder.id}`} index={idx}>
                     <button
@@ -2595,21 +2689,23 @@ export const SmartDashboardHome: React.FC<Props> = ({
                       onClick={() =>
                         onOpenLibraryFolder ? onOpenLibraryFolder(folder.id) : onOpenLibrary()
                       }
-                      className={`khanqah-folder-card group w-full rounded-2xl border-2 px-4 py-2.5 min-h-[78px] flex flex-col items-center justify-center text-center gap-1 cursor-pointer transition-all active:scale-[0.99] ${
+                      className={`group w-full h-full rounded-xl sm:rounded-2xl border px-1.5 py-2.5 sm:px-2.5 sm:py-3 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C49A45] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B942] ${
                         isDark
-                          ? 'bg-[#0c2317] border-[#C49A45]/45 hover:border-[#F5B942] hover:bg-[#113423] text-[#f0faf4]'
-                          : 'bg-gradient-to-b from-[#f0faf4] to-[#e2f2e9] border-[#C49A45]/45 hover:border-[#F5B942] text-[#064326] shadow-2xs'
+                          ? 'bg-[#0c2317] border-[#C49A45]/35 hover:bg-[#113020] text-[#f0faf4] shadow-sm'
+                          : 'bg-white border-[#064326]/15 hover:shadow-md text-[#064326]'
                       }`}
                     >
-                      <div className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                        <PcFolderIcon variant="archive" className="w-12 h-12 sm:w-14 sm:h-14" />
+                      <div className="shrink-0 mx-auto transition-transform duration-200 group-hover:scale-105">
+                        <PcFolderIcon variant="archive" className="w-9 h-9 sm:w-11 sm:h-11" />
                       </div>
-                      <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
-                        <span className="text-[13px] sm:text-sm font-extrabold text-[#064326] dark:text-[#F5B942]">
+                      <div className="w-full space-y-0.5 min-w-0">
+                        <span className="block text-[10px] sm:text-xs font-extrabold leading-tight text-[#064326] dark:text-[#F5B942] line-clamp-2 break-words">
                           {pickLocalizedText(lang, folder.urdu, folder.title)}
                         </span>
-                        <span className="text-[10.5px] sm:text-[11px] opacity-80 tabular-nums font-medium font-dm">
-                          ({folder.itemCount > 0 ? `${folder.itemCount} ${ex.dashboardFolderTracksCount}` : ex.searchFilterFolders})
+                        <span className="block text-[9px] sm:text-[10px] opacity-70 tabular-nums font-medium font-dm truncate">
+                          {folder.itemCount > 0
+                            ? `${folder.itemCount} ${ex.dashboardFolderTracksCount}`
+                            : ex.searchFilterFolders}
                         </span>
                       </div>
                     </button>
@@ -2627,6 +2723,48 @@ export const SmartDashboardHome: React.FC<Props> = ({
               />
             </div>
           )}
+
+          {/* 3. Books Library Showcase placed BELOW all Audio Library Folders */}
+          {coreFolders
+            .filter((item) => item.id === 'books-library')
+            .map((item, idx) => (
+              <div key={item.id} className="pt-2">
+                <ScrollRevealItem index={idx}>
+                  {booksList.length > 0 ? (
+                    <InlineBooksShowcase
+                      books={booksList}
+                      isDark={isDark}
+                      lang={lang}
+                      activeDownloadIds={activeDownloadIds}
+                      onNotify={onNotify}
+                      onOpenBookReader={onOpenBookReader}
+                      onOpenAllBooks={onOpenBooks}
+                    />
+                  ) : (
+                    <button
+                      onClick={item.onClick}
+                      className={`khanqah-folder-card group w-full px-4 py-3 min-h-[82px] rounded-2xl border-2 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B942] ${
+                        isDark
+                          ? 'bg-[#0c2317] border-[#C49A45]/45 hover:bg-[#113423] hover:border-[#F5B942] text-[#f0faf4] shadow-[0_8px_20px_-10px_rgba(0,0,0,0.65)]'
+                          : 'bg-[#f0faf4] border-[#C49A45]/45 hover:bg-white hover:border-[#F5B942] text-[#064326] shadow-xs'
+                      }`}
+                    >
+                      <div className="khanqah-folder-icon shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                        {item.renderIcon()}
+                      </div>
+                      <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5 leading-snug">
+                        <span className="text-[14px] sm:text-[15.5px] font-extrabold text-[#064326] dark:text-[#F5B942]">
+                          {item.label}
+                        </span>
+                        <span className="text-[10.5px] sm:text-[11.5px] opacity-80 font-medium text-[#064326] dark:text-[#f0faf4]">
+                          ({item.subLabel})
+                        </span>
+                      </div>
+                    </button>
+                  )}
+                </ScrollRevealItem>
+              </div>
+            ))}
         </section>
 
         {/* 5. Compact Deep-Brown & Gold Folder-Style Footer Boxes + Developer Bar */}

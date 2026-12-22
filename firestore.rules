@@ -218,6 +218,26 @@ service cloud.firestore {
         && (!('verifiedAt' in data) || data.verifiedAt is timestamp);
     }
 
+    function isValidBroadcast(data) {
+      return data.keys().hasAll([
+          'broadcastId', 'category', 'title', 'message', 'createdByUid', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'broadcastId', 'category', 'folderId', 'title', 'message', 'targetUrl', 'createdByUid', 'createdAt'
+        ])
+        && data.broadcastId is string && data.broadcastId.size() >= 10 && data.broadcastId.size() <= 64
+        && data.broadcastId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 16
+        && data.category in ['bayan', 'book', 'poster', 'jamaat']
+        && (!('folderId' in data) || (data.folderId is string && data.folderId.size() <= 128 && (data.folderId == '' || data.folderId.matches('^[a-zA-Z0-9_\\-]+$'))))
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.message is string && data.message.size() >= 2 && data.message.size() <= 800
+        && (!('targetUrl' in data) || (data.targetUrl is string && data.targetUrl.size() <= 320 && (data.targetUrl == '' || data.targetUrl.matches('^https://.*'))))
+        && isValidId(data.createdByUid)
+        && data.createdByUid == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
     match /khanqahSchedule/{scheduleId} {
       // Single public official schedule document can be viewed by devotees; list scraping disabled
       allow get: if isValidId(scheduleId) && scheduleId == 'official';
@@ -377,6 +397,25 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'verifiedAt']);
 
       allow delete: if isValidId(donationId) && isAdmin();
+    }
+
+    match /broadcasts/{broadcastId} {
+      // Official non-PII public announcements readable by all app users
+      allow get: if isValidId(broadcastId) && existing().title is string;
+
+      // Bounded list query for latest announcements or full admin list
+      allow list: if isAdmin()
+        || (existing().createdAt >= timestamp.date(2024, 1, 1));
+
+      // Only the verified single-owner Admin can publish new broadcasts
+      allow create: if isValidId(broadcastId)
+        && isAdmin()
+        && isValidBroadcast(incoming())
+        && incoming().broadcastId == broadcastId;
+
+      // Broadcasts are immutable once published; only Admin may delete
+      allow update: if false;
+      allow delete: if isValidId(broadcastId) && isAdmin();
     }
   }
 }

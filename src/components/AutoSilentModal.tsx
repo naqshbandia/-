@@ -124,21 +124,6 @@ export const AutoSilentModal: React.FC<Props> = ({
 
   const slots = config.slots;
 
-  const handlePreviewVibrate = () => {
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      try {
-        navigator.vibrate([120, 70, 120]);
-      } catch {
-        // Ignore vibration API errors on unsupported devices
-      }
-    }
-    onNotify?.(
-      isUrFamily
-        ? '📳 وائبریشن موڈ فعال ہے! نماز کے وقت موبائل صرف وائبریٹ کرے گا۔'
-        : '📳 Vibrate Mode active! Phone will vibrate only during prayer.'
-    );
-  };
-
   const handleToggleMaster = () => {
     const next = {
       ...config,
@@ -296,148 +281,89 @@ export const AutoSilentModal: React.FC<Props> = ({
       compact
     >
       <div className="space-y-3 text-xs" dir={dir}>
-        {/* CLEAN DO NOT DISTURB STATUS CARD */}
-        <div
-          className={`p-3 rounded-2xl border-2 border-[#C49A45]/85 space-y-2 shadow-sm ${
-            isDark
-              ? 'bg-gradient-to-b from-[#0c2317] to-[#09150f] text-[#f0faf4]'
-              : 'bg-gradient-to-b from-[#f0faf4] to-white text-[#064326]'
-          }`}
-        >
-          {nativeStatus.isNative ? (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <Vibrate
-                    className={`w-4 h-4 shrink-0 ${
-                      nativeStatus.dndGranted ? 'text-[#25D366]' : 'text-[#F5B942]'
-                    }`}
-                  />
-                  <span className="font-extrabold text-xs sm:text-[13px] truncate">
-                    {nativeStatus.dndGranted
-                      ? config.masterEnabled
-                        ? isUrFamily ? 'آٹو وائبریشن موڈ فعال ہے ✅' : 'Auto Vibrate Active ✅'
-                        : isUrFamily ? 'آٹو وائبریشن عارضی طور پر بند ہے' : 'Auto Vibrate Paused'
-                      : isUrFamily ? 'ایک بار خودکار وائبریشن کی اجازت دیں' : 'Grant One-Time DND Permission'}
-                  </span>
-                </div>
-
-                {nativeStatus.dndGranted && (
-                  <button
-                    type="button"
-                    onClick={handleToggleMaster}
-                    className={`px-3 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer transition-all shrink-0 ${
-                      config.masterEnabled
-                        ? 'bg-[#25D366] text-[#09150f] border-white/60'
-                        : 'bg-neutral-600 text-white border-neutral-400'
-                    }`}
-                  >
-                    {config.masterEnabled
-                      ? isUrFamily ? 'آن ہے (ON)' : 'ON'
-                      : isUrFamily ? 'آف ہے (OFF)' : 'OFF'}
-                  </button>
-                )}
+        {/* SINGLE CONCISE INTRO LINE (+ Native DND Permission / ON-OFF when in APK) */}
+        {nativeStatus.isNative ? (
+          <div
+            className={`px-3 py-2.5 rounded-2xl border border-[#C49A45]/70 space-y-2 ${
+              isDark
+                ? 'bg-[#0c2317] text-[#f0faf4]'
+                : 'bg-[#f0faf4] text-[#064326]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <Vibrate
+                  className={`w-4 h-4 shrink-0 ${
+                    nativeStatus.dndGranted ? 'text-[#25D366]' : 'text-[#F5B942]'
+                  }`}
+                />
+                <span className="font-bold text-[11px] sm:text-xs leading-snug">
+                  {nativeStatus.dndGranted
+                    ? isUrFamily
+                      ? 'نماز کے شروع وقت پر موبائل خودکار سائلنٹ (وائبریشن) اور ختم وقت پر نارمل ہو جائے گا۔'
+                      : 'Phone switches to Vibrate at start time and restores normal at end time.'
+                    : isUrFamily
+                    ? 'ایک بار خودکار وائبریشن کی اجازت دیں'
+                    : 'Grant One-Time DND Permission'}
+                </span>
               </div>
 
-              {!nativeStatus.dndGranted ? (
-                <div className="space-y-2">
-                  <p className="text-[11px] leading-relaxed opacity-90">
-                    {isUrFamily ? (
-                      <>
-                        صرف ایک بار نیچے <strong>اجازت دیں (Allow)</strong> بٹن دبا کر کھلنے والی فہرست میں{' '}
-                        <strong>Khanqah Darul Falah</strong> کو آن کر دیں — اس کے بعد تمام نمازوں میں موبائل آف لائن بھی خودکار{' '}
-                        <strong>Do Not Disturb</strong> ہو کر وقت پر واپس <strong>نارمل موڈ</strong> پر آ جایا کرے گا۔
-                      </>
-                    ) : (
-                      <>
-                        Tap <strong>Allow Permission</strong> below once and enable{' '}
-                        <strong>Khanqah Darul Falah</strong> in the list. Your phone will automatically silence during prayer times offline and restore afterwards.
-                      </>
-                    )}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleAllowDndPermission}
-                    className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] hover:brightness-105 text-[#09150f] font-extrabold text-xs border border-[#f0faf4]/50 shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
-                  >
-                    <ShieldCheck className="w-4 h-4 shrink-0" />
-                    <span>{isUrFamily ? '1 کلک میں اجازت دیں (Allow)' : 'Allow DND Permission (1 Click)'}</span>
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <p className="text-[11.5px] leading-relaxed opacity-90">
-                    {isUrFamily
-                      ? <>ہر نماز کا وقت شروع ہوتے ہی ہلکی وائبریشن اور پیغام کے ساتھ موبائل آف لائن بھی خودکار <strong>📳 وائبریشن موڈ</strong> پر چلا جائے گا (رنگ ٹون بند) اور وقت پر واپس <strong>🔊 نارمل موڈ</strong> پر آ جائے گا۔</>
-                      : <>At each prayer start, your phone automatically switches to <strong>📳 Vibrate Only</strong> mode (even offline), returning to normal volume when the prayer window ends.</>}
-                  </p>
-
-                  {!nativeStatus.exactAlarmGranted && (
-                    <button
-                      type="button"
-                      onClick={() => getAndroidBridge()?.requestExactAlarmPermission?.()}
-                      className="w-full py-1.5 px-2.5 rounded-xl bg-[#F5B942]/20 border border-[#F5B942] text-[#065f46] dark:text-[#F5B942] font-bold text-[11px] cursor-pointer"
-                    >
-                      {isUrFamily
-                        ? '⏱️ عین وقت پر سائلنٹ کے لیے Alarms اجازت آن کریں'
-                        : '⏱️ Enable Exact Alarms Permission for on-time silencing'}
-                    </button>
-                  )}
-                </div>
+              {nativeStatus.dndGranted && (
+                <button
+                  type="button"
+                  onClick={handleToggleMaster}
+                  className={`px-2.5 py-1 rounded-full text-[10.5px] font-extrabold border cursor-pointer transition-all shrink-0 whitespace-nowrap ${
+                    config.masterEnabled
+                      ? 'bg-[#25D366] text-[#09150f] border-white/60'
+                      : 'bg-neutral-600 text-white border-neutral-400'
+                  }`}
+                >
+                  {config.masterEnabled ? 'ON' : 'OFF'}
+                </button>
               )}
-            </>
-          ) : (
-            <div className="space-y-1 text-center py-0.5">
-              <p className="font-extrabold text-[#064326] dark:text-[#F5B942] text-xs">
-                {isUrFamily
-                  ? '📳 مسجد میں نماز کے دوران خودکار وائبریشن موڈ'
-                  : '📳 Automatic Vibrate Mode in Mosque'}
-              </p>
-              <p className="text-[11px] opacity-90 leading-relaxed">
-                {isUrFamily
-                  ? 'آفیشل اینڈرائڈ ایپ میں نماز کے وقت موبائل خودکار صرف وائبریشن موڈ (رنگ ٹون بند) پر چلا جاتا ہے اور نماز کے بعد واپس نارمل ہو جاتا ہے۔'
-                  : 'In the official Android app, your phone automatically switches to Vibrate Only mode (ringtone muted) during prayer and restores volume afterwards.'}
-              </p>
             </div>
-          )}
-        </div>
 
-        {/* VIBRATION-ONLY SYSTEM CARD */}
-        <div
-          className={`p-3 rounded-2xl border-2 border-[#C49A45]/60 space-y-2 shadow-sm ${
-            isDark ? 'bg-[#09150f] text-[#f0faf4]' : 'bg-white text-[#064326]'
-          }`}
-        >
-          <button
-            type="button"
-            onClick={handlePreviewVibrate}
-            className="w-full p-3 rounded-xl border-2 border-[#F5B942] bg-[#064326] text-[#F5B942] shadow-md flex flex-col items-center justify-center gap-1 transition-all active:scale-[0.98] cursor-pointer"
-          >
-            <Vibrate className="w-6 h-6 shrink-0" />
-            <span className="font-extrabold text-sm">
-              {isUrFamily ? 'وائبریشن موڈ' : 'Vibrate Mode'}
-            </span>
-            <span className="text-[11px] opacity-90 font-semibold leading-tight text-center">
-              {isUrFamily ? 'رنگ بند، صرف وائبریشن' : 'Silent ring, vibrate only'}
-            </span>
-          </button>
-          <p className="text-[10.5px] text-center opacity-85 leading-snug pt-0.5">
+            {!nativeStatus.dndGranted && (
+              <button
+                type="button"
+                onClick={handleAllowDndPermission}
+                className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#F5B942] via-[#F4A944] to-[#C49A45] hover:brightness-105 text-[#09150f] font-extrabold text-xs border border-[#f0faf4]/50 shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>{isUrFamily ? '1 کلک میں اجازت دیں (Allow)' : 'Allow DND Permission (1 Click)'}</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            )}
+
+            {nativeStatus.dndGranted && !nativeStatus.exactAlarmGranted && (
+              <button
+                type="button"
+                onClick={() => getAndroidBridge()?.requestExactAlarmPermission?.()}
+                className="w-full py-1.5 px-2.5 rounded-xl bg-[#F5B942]/20 border border-[#F5B942] text-[#065f46] dark:text-[#F5B942] font-bold text-[10.5px] cursor-pointer"
+              >
+                {isUrFamily
+                  ? '⏱️ عین وقت پر سائلنٹ کے لیے Alarms اجازت آن کریں'
+                  : '⏱️ Enable Exact Alarms Permission for on-time silencing'}
+              </button>
+            )}
+          </div>
+        ) : (
+          <p className="px-2 py-1 text-center text-[11.5px] sm:text-xs font-semibold leading-relaxed text-[#064326] dark:text-[#f0faf4]/90">
             {isUrFamily
-              ? '✓ اہم کالز کے لیے صرف وائبریشن آن رہے گی جبکہ گھنٹی (Ringtone) مکمل خاموش رہے گی۔'
-              : '✓ Ringtone stays muted while vibration alerts remain active for important calls.'}
+              ? 'نمازوں کے اوقات سیٹ کر دیں؛ شروع وقت پر موبائل خودکار وائبریشن (سائلنٹ) ہو جائے گا اور ختم وقت پر نارمل ہو جائے گا۔'
+              : 'Set prayer times below; your phone will automatically switch to Vibrate at start time and return to normal at end time.'}
           </p>
-        </div>
+        )}
 
         {/* 6-PRAYER SCHEDULE */}
         <div
-          className={`p-3.5 rounded-2xl border-2 border-[#C49A45]/60 space-y-3 shadow-sm ${
+          className={`p-2.5 sm:p-3 rounded-2xl border-2 border-[#C49A45]/60 space-y-2.5 shadow-sm overflow-hidden ${
             isDark ? 'bg-[#09150f] text-[#f0faf4]' : 'bg-white text-[#064326]'
           }`}
         >
           <div className="pb-1.5 border-b border-[#C49A45]/30 text-center">
-            <span className="font-extrabold text-sm text-[#064326] dark:text-[#F5B942]">
-              {isUrFamily ? '🕌 تمام 6 نمازوں کے خودکار وائبریشن اوقات' : '🕌 Auto-Vibrate Windows for All 6 Prayers'}
+            <span className="font-extrabold text-[12.5px] sm:text-sm text-[#064326] dark:text-[#F5B942] whitespace-nowrap">
+              {isUrFamily ? '🕌 تمام 6 نمازوں کے اوقات' : '🕌 All 6 Prayer Auto-Vibrate Times'}
             </span>
           </div>
 
@@ -445,7 +371,7 @@ export const AutoSilentModal: React.FC<Props> = ({
             {slots.map((slot) => (
               <div
                 key={slot.key}
-                className={`p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2 transition-opacity ${
+                className={`p-2.5 rounded-xl border space-y-2 overflow-hidden transition-opacity ${
                   slot.enabled ? 'opacity-100' : 'opacity-50'
                 } ${
                   isDark
@@ -453,11 +379,14 @@ export const AutoSilentModal: React.FC<Props> = ({
                     : 'bg-[#f0faf4] border-[#C49A45]/35'
                 }`}
               >
-                <div className="flex items-center gap-2.5 min-w-[130px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-extrabold text-xs sm:text-sm truncate">
+                    {isUrFamily ? slot.labelUrdu : getJamaatLabel(lang, slot.key)}
+                  </span>
                   <button
                     type="button"
                     onClick={() => handleToggleSlot(slot.key)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer shadow-xs ${
+                    className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold cursor-pointer shadow-xs shrink-0 ${
                       slot.enabled
                         ? 'bg-[#25D366] text-[#09150f]'
                         : 'bg-neutral-500 text-white'
@@ -465,33 +394,45 @@ export const AutoSilentModal: React.FC<Props> = ({
                   >
                     {slot.enabled ? 'ON' : 'OFF'}
                   </button>
-                  <span className="font-extrabold text-xs sm:text-sm">
-                    {isUrFamily ? slot.labelUrdu : getJamaatLabel(lang, slot.key)}
-                  </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs sm:text-sm" dir="ltr">
-                  <input
-                    type="time"
-                    value={slot.start}
-                    onChange={(e) => handleChangeSlotTime(slot.key, 'start', e.target.value)}
-                    className={`px-2.5 py-1.5 rounded-xl border text-xs sm:text-[13px] font-extrabold tabular-nums ${
-                      isDark
-                        ? 'bg-[#09150f] border-[#C49A45]/45 text-[#f0faf4]'
-                        : 'bg-white border-[#C49A45]/35 text-[#064326]'
-                    }`}
-                  />
-                  <span className="opacity-70 font-bold">→</span>
-                  <input
-                    type="time"
-                    value={slot.end}
-                    onChange={(e) => handleChangeSlotTime(slot.key, 'end', e.target.value)}
-                    className={`px-2.5 py-1.5 rounded-xl border text-xs sm:text-[13px] font-extrabold tabular-nums ${
-                      isDark
-                        ? 'bg-[#09150f] border-[#C49A45]/45 text-[#f0faf4]'
-                        : 'bg-white border-[#C49A45]/35 text-[#064326]'
-                    }`}
-                  />
+                <div
+                  className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-1.5 w-full min-w-0"
+                  dir="ltr"
+                >
+                  <label className="min-w-0 flex flex-col gap-0.5">
+                    <span className="text-[10px] font-bold text-[#064326]/75 dark:text-[#F5B942]/85 text-center leading-none">
+                      {isUrFamily ? 'شروع وقت' : 'Start'}
+                    </span>
+                    <input
+                      type="time"
+                      value={slot.start}
+                      onChange={(e) => handleChangeSlotTime(slot.key, 'start', e.target.value)}
+                      className={`w-full min-w-0 px-1.5 py-1.5 rounded-lg border text-[11px] sm:text-xs font-extrabold tabular-nums text-center ${
+                        isDark
+                          ? 'bg-[#09150f] border-[#C49A45]/45 text-[#f0faf4]'
+                          : 'bg-white border-[#C49A45]/45 text-[#064326]'
+                      }`}
+                    />
+                  </label>
+
+                  <span className="pb-1.5 opacity-70 font-bold text-xs shrink-0">→</span>
+
+                  <label className="min-w-0 flex flex-col gap-0.5">
+                    <span className="text-[10px] font-bold text-[#064326]/75 dark:text-[#F5B942]/85 text-center leading-none">
+                      {isUrFamily ? 'ختم وقت' : 'End'}
+                    </span>
+                    <input
+                      type="time"
+                      value={slot.end}
+                      onChange={(e) => handleChangeSlotTime(slot.key, 'end', e.target.value)}
+                      className={`w-full min-w-0 px-1.5 py-1.5 rounded-lg border text-[11px] sm:text-xs font-extrabold tabular-nums text-center ${
+                        isDark
+                          ? 'bg-[#09150f] border-[#C49A45]/45 text-[#f0faf4]'
+                          : 'bg-white border-[#C49A45]/45 text-[#064326]'
+                      }`}
+                    />
+                  </label>
                 </div>
               </div>
             ))}

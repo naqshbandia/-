@@ -7,6 +7,7 @@ import {
   Download,
   RefreshCw,
   AlertTriangle,
+  Bell,
 } from 'lucide-react';
 import { Header } from './components/Header';
 import { SmartSearchBar } from './components/SmartSearchBar';
@@ -92,6 +93,11 @@ import {
   saveOfflineMetadataSnapshot,
 } from './utils/offlineManager';
 import { DownloadPopupEventDetail } from './utils/downloadHelper';
+import {
+  BroadcastMessage,
+  subscribeLatestBroadcast,
+  markBroadcastSeen,
+} from './utils/broadcastService';
 
 const AutoSilentModal = lazy(() =>
   import('./components/AutoSilentModal').then((m) => ({ default: m.AutoSilentModal }))
@@ -174,6 +180,7 @@ export function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const [downloadPopup, setDownloadPopup] = useState<DownloadPopupEventDetail | null>(null);
+  const [activeBroadcast, setActiveBroadcast] = useState<BroadcastMessage | null>(null);
 
   // Native APK OTA update state
   const [apkUpdateInfo, setApkUpdateInfo] = useState<ApkUpdateInfo | null>(null);
@@ -405,6 +412,20 @@ export function App() {
     };
   }, []);
 
+  // Live official Khanqah Darul Falah broadcast notification listener
+  useEffect(() => {
+    const unsub = subscribeLatestBroadcast((broadcast) => {
+      setActiveBroadcast(broadcast);
+    });
+    return () => {
+      try {
+        unsub();
+      } catch {
+        // ignore cleanup errors
+      }
+    };
+  }, []);
+
   // Navigation handlers
   const handleGoHome = useCallback(() => {
     setSelectedFolderId(undefined);
@@ -440,6 +461,33 @@ export function App() {
     setCurrentUrl(url);
     setActiveView('webview');
   }, []);
+
+  const handleDismissBroadcast = useCallback(() => {
+    if (activeBroadcast?.broadcastId) {
+      markBroadcastSeen(activeBroadcast.broadcastId);
+    }
+    setActiveBroadcast(null);
+  }, [activeBroadcast]);
+
+  const handleOpenBroadcastTarget = useCallback(() => {
+    if (!activeBroadcast) return;
+    markBroadcastSeen(activeBroadcast.broadcastId);
+    const target = activeBroadcast;
+    setActiveBroadcast(null);
+    if (target.category === 'bayan') {
+      if (target.folderId) {
+        handleOpenLibraryFolder(target.folderId);
+      } else {
+        handleOpenLibrary();
+      }
+    } else if (target.category === 'book') {
+      handleOpenBooks();
+    } else if (target.category === 'poster') {
+      handleOpenNews();
+    } else {
+      handleGoHome();
+    }
+  }, [activeBroadcast, handleOpenLibraryFolder, handleOpenLibrary, handleOpenBooks, handleOpenNews, handleGoHome]);
 
   const handleRefreshAll = useCallback(() => {
     syncArchive();
@@ -632,6 +680,62 @@ export function App() {
         onOpenOfflineManager={() => setIsOfflineManagerOpen(true)}
         isOfflineActive={offlineStatus.isOfflineActive}
       />
+
+      {/* Official Admin Broadcast Notification Banner */}
+      {activeBroadcast && (
+        <div
+          role="alert"
+          className={`px-3 py-2.5 border-b shadow-sm ${
+            isDark
+              ? 'bg-gradient-to-r from-[#063820] via-[#0a4a2b] to-[#063820] border-[#F5B942]/55 text-[#f0faf4]'
+              : 'bg-gradient-to-r from-[#064326] via-[#0b5a34] to-[#064326] border-[#C49A45]/70 text-[#fefdf9]'
+          }`}
+        >
+          <div className="max-w-5xl mx-auto flex items-start gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-[#F5B942]/20 border border-[#F5B942]/60 flex items-center justify-center shrink-0 mt-0.5">
+              <Bell className="w-4 h-4 text-[#F5B942]" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] font-extrabold text-[#F5B942] leading-snug">
+                {activeBroadcast.title}
+              </div>
+              <p className="text-[12px] leading-relaxed text-[#f0faf4]/95 whitespace-pre-line mt-0.5">
+                {activeBroadcast.message}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <button
+                  type="button"
+                  onClick={handleOpenBroadcastTarget}
+                  className="px-3 py-1 rounded-lg bg-gradient-to-r from-[#F5B942] to-[#C49A45] text-[#09150f] text-[11.5px] font-extrabold shadow-xs cursor-pointer"
+                >
+                  {activeBroadcast.category === 'bayan'
+                    ? pickLocalizedText(lang, 'فولڈر کھولیں', 'Open Folder')
+                    : activeBroadcast.category === 'book'
+                      ? pickLocalizedText(lang, 'کتابیں کھولیں', 'Open Books')
+                      : activeBroadcast.category === 'poster'
+                        ? pickLocalizedText(lang, 'اشتہار دیکھیں', 'View Poster')
+                        : pickLocalizedText(lang, 'اوقاتِ نماز دیکھیں', 'View Timings')}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDismissBroadcast}
+                  className="px-2.5 py-1 rounded-lg border border-[#F5B942]/45 text-[#f0faf4] text-[11px] font-bold hover:bg-white/10 cursor-pointer"
+                >
+                  {pickLocalizedText(lang, 'بند کریں', 'Dismiss')}
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleDismissBroadcast}
+              className="p-1 rounded-lg text-[#f0faf4]/80 hover:text-white cursor-pointer shrink-0"
+              aria-label="Close notification"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Native Android APK OTA Update Banner */}
       {apkUpdateInfo && (
