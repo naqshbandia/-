@@ -775,6 +775,7 @@
           placeholder="نام، نمبر، شہر، ڈیوائس آئی ڈی یا کمنٹ تلاش کریں..."
         />
         <button type="button" id="broadcastsTabBtn" class="btn" data-tab="broadcasts">📢 اعلانات / نوٹیفکیشن</button>
+        <button type="button" id="pollTabBtn" class="btn" data-tab="poll">📊 شبِ اصلاحی پول</button>
         <button type="button" id="scheduleTabBtn" class="btn" data-tab="schedule">🕌 اوقاتِ نماز</button>
         <button type="button" id="refreshAllBtn" class="btn">🔄 ریفریش کریں</button>
         <button type="button" id="exportCsvBtn" class="btn btn-gold">📥 CSV ڈاؤنلوڈ</button>
@@ -790,6 +791,7 @@
       <div id="panelDevices" class="list hidden"></div>
       <div id="panelComments" class="hidden"></div>
       <div id="panelBroadcasts" class="hidden"></div>
+      <div id="panelPoll" class="hidden"></div>
       <div id="panelSchedule" class="hidden"></div>
     </section>
   </main>
@@ -981,7 +983,10 @@
     try {
       db = initializeFirestore(
         app,
-        { experimentalAutoDetectLongPolling: true },
+        {
+          experimentalForceLongPolling: true,
+          experimentalLongPollingOptions: { timeoutSeconds: 20 },
+        },
         firebaseConfig.firestoreDatabaseId
       );
     } catch {
@@ -1057,6 +1062,7 @@
     const panelDevices = document.getElementById('panelDevices');
     const panelComments = document.getElementById('panelComments');
     const panelBroadcasts = document.getElementById('panelBroadcasts');
+    const panelPoll = document.getElementById('panelPoll');
     const panelSchedule = document.getElementById('panelSchedule');
     const receiptModal = document.getElementById('receiptModal');
     const receiptModalImg = document.getElementById('receiptModalImg');
@@ -1138,6 +1144,8 @@
       comments: [],
       broadcasts: [],
       broadcastDraft: buildBroadcastTemplate('bayan', '13-2024_202510'),
+      pollConfig: null,
+      pollVotes: [],
       statsSummary: null,
       archiveStats: null,
       officialSchedule: null,
@@ -1402,7 +1410,7 @@
     // Support opening specific tab from notification click URL
     try {
       const urlTab = new URLSearchParams(window.location.search).get('tab');
-      if (urlTab && ['donations', 'registrations', 'devices', 'comments', 'broadcasts', 'schedule'].includes(urlTab)) {
+      if (urlTab && ['donations', 'registrations', 'devices', 'comments', 'broadcasts', 'poll', 'schedule'].includes(urlTab)) {
         state.activeTab = urlTab;
         document.querySelectorAll('.kpi-btn[data-tab]').forEach((b) => {
           const bTab = b.getAttribute('data-tab');
@@ -1413,6 +1421,8 @@
         if (schedBtn) schedBtn.classList.toggle('active-tool', urlTab === 'schedule');
         const bcBtn = document.getElementById('broadcastsTabBtn');
         if (bcBtn) bcBtn.classList.toggle('active-tool', urlTab === 'broadcasts');
+        const pollBtn = document.getElementById('pollTabBtn');
+        if (pollBtn) pollBtn.classList.toggle('active-tool', urlTab === 'poll');
       }
     } catch {}
 
@@ -2054,11 +2064,112 @@
       refreshAllBtn.textContent = '⏳ لوڈ ہو رہا ہے...';
 
       try {
+        const defaultPoll = {
+          pollId: 'shab-e-islahi-2026-12-24',
+          enabled: true,
+          multiSelect: true,
+          badge: 'NEW نیا',
+          startDate: '',
+          endDate: '2026-12-24',
+          endTime: '23:59',
+          title: '🌹 شبِ اصلاحی مجلس ذکر 🌹 بروز جمعرات، 24 دسمبر 2026ء',
+          venue: 'بمقام: مسجد اسلام دین نہر غوڑہ نزد اکرامی آڈہ میراخیل بنوں',
+          time: 'بعد نماز عصر تا اشراق',
+          question: 'آپ نے کتنے احباب کو اس مبارک مجلس کی دعوت دی ہے؟',
+          options: [
+            { id: 'opt_5_10', label: '1️⃣ 5 سے 10 احباب کو دعوت دی ہے۔' },
+            { id: 'opt_10_20', label: '2️⃣ 10 سے 20 احباب کو دعوت دی ہے۔' },
+            { id: 'opt_plan', label: '3️⃣ ابھی مزید احباب کو دعوت دینے اور اشتہار شیئر کرنے کا ارادہ ہے، ان شاء اللہ۔' },
+            { id: 'opt_attend', label: '4️⃣ ان شاء اللہ ہم خود تشریف لائیں گے۔' },
+          ],
+        };
+
+        let activePollCfg = defaultPoll;
+        let isPollFromCloud = false;
+        const cloudPollSnap = await getDoc(doc(db, 'pollConfigs', 'active')).catch(() => null);
+        if (cloudPollSnap && cloudPollSnap.exists()) {
+          const pd = cloudPollSnap.data() || {};
+          const fallbackIds = ['opt_1', 'opt_2', 'opt_3', 'opt_4', 'opt_5', 'opt_6'];
+          const allowed = new Set(['opt_5_10', 'opt_10_20', 'opt_plan', 'opt_attend', ...fallbackIds]);
+          const used = new Set();
+          const opts = [];
+          for (let i = 1; i <= 6; i++) {
+            const rawId = String(pd['opt' + i + 'Id'] || '').trim();
+            const label = String(pd['opt' + i + 'Label'] || '').replace(/\s+/g, ' ').trim();
+            if (!label) continue;
+            const id = (allowed.has(rawId) && !used.has(rawId)) ? rawId : (fallbackIds.find((c) => !used.has(c)) || 'opt_1');
+            if (used.has(id)) continue;
+            used.add(id);
+            opts.push({ id, label });
+          }
+          if (pd.pollId && opts.length > 0) {
+            activePollCfg = {
+              pollId: String(pd.pollId).trim(),
+              enabled: Boolean(pd.enabled),
+              multiSelect: pd.multiSelect !== false,
+              badge: String(pd.badge || 'NEW نیا').trim(),
+              startDate: String(pd.startDate || '').trim(),
+              endDate: String(pd.endDate || '').trim(),
+              endTime: /^\d{2}:\d{2}$/.test(String(pd.endTime || '').trim()) ? String(pd.endTime).trim() : '23:59',
+              title: String(pd.title || defaultPoll.title).trim(),
+              venue: String(pd.venue || '').trim(),
+              time: String(pd.time || '').trim(),
+              question: String(pd.question || '').trim(),
+              options: opts,
+            };
+            isPollFromCloud = true;
+          }
+        }
+        if (!isPollFromCloud) {
+          try {
+            const pollHtmlRes = await fetch('./khanqah-poll.html?_t=' + Date.now(), { cache: 'no-store' });
+            if (pollHtmlRes.ok) {
+              const pDoc = new DOMParser().parseFromString(await pollHtmlRes.text(), 'text/html');
+              const node = pDoc.querySelector('#khanqah-poll-list .kdf-poll-item, .kdf-poll-item');
+              if (node) {
+                const pid = (node.getAttribute('data-poll-id') || '').trim().replace(/[^a-zA-Z0-9_\-]/g, '-');
+                const fallbackIds = ['opt_1', 'opt_2', 'opt_3', 'opt_4', 'opt_5', 'opt_6'];
+                const allowed = new Set(['opt_5_10', 'opt_10_20', 'opt_plan', 'opt_attend', ...fallbackIds]);
+                const used = new Set();
+                const opts = [];
+                node.querySelectorAll('.kdf-poll-options li').forEach((li, idx) => {
+                  if (opts.length >= 6) return;
+                  const label = (li.textContent || '').replace(/\s+/g, ' ').trim();
+                  if (!label) return;
+                  const rawId = (li.getAttribute('data-id') || '').trim();
+                  const id = (allowed.has(rawId) && !used.has(rawId)) ? rawId : (fallbackIds.find((c) => !used.has(c)) || fallbackIds[Math.min(idx, 5)]);
+                  if (used.has(id)) return;
+                  used.add(id);
+                  opts.push({ id, label });
+                });
+                if (pid && opts.length > 0) {
+                  activePollCfg = {
+                    pollId: pid,
+                    enabled: (node.getAttribute('data-enabled') || 'true').toLowerCase() !== 'false',
+                    multiSelect: (node.getAttribute('data-multi-select') || 'true').toLowerCase() !== 'false',
+                    badge: (node.getAttribute('data-badge') || 'NEW نیا').trim(),
+                    startDate: (node.getAttribute('data-start-date') || '').trim(),
+                    endDate: (node.getAttribute('data-end-date') || '').trim(),
+                    endTime: /^\d{2}:\d{2}$/.test((node.getAttribute('data-end-time') || '').trim()) ? node.getAttribute('data-end-time').trim() : '23:59',
+                    title: (node.querySelector('.kdf-poll-title')?.textContent || defaultPoll.title).trim(),
+                    venue: (node.querySelector('.kdf-poll-venue')?.textContent || '').trim(),
+                    time: (node.querySelector('.kdf-poll-time')?.textContent || '').trim(),
+                    question: (node.querySelector('.kdf-poll-question')?.textContent || '').trim(),
+                    options: opts,
+                  };
+                }
+              }
+            }
+          } catch {}
+        }
+        state.pollConfig = activePollCfg;
+
         const [
           devRes,
           statsRes,
           schedRes,
           bcRes,
+          pollRes,
           archiveRes,
         ] = await Promise.all([
           getDocs(query(collection(db, 'appDevices'), orderBy('updatedAt', 'desc'), limit(300)))
@@ -2066,6 +2177,7 @@
           getDoc(doc(db, 'appStats', 'summary')).catch(() => null),
           getDoc(doc(db, 'khanqahSchedule', 'official')).catch(() => null),
           getDocs(query(collection(db, 'broadcasts'), orderBy('createdAt', 'desc'), limit(50))).catch(() => null),
+          getDocs(query(collection(db, 'polls', activePollCfg.pollId, 'votes'), orderBy('updatedAt', 'desc'), limit(500))).catch(() => null),
           fetch(ARCHIVE_APK_VIEWS_API + '?_t=' + Date.now(), { cache: 'no-store' })
             .then((r) => (r.ok ? r.json() : null))
             .catch(() => null),
@@ -2097,6 +2209,17 @@
                 message: String(v.message || ''),
                 targetUrl: v.targetUrl ? String(v.targetUrl) : '',
                 createdAtMs: tsToMs(v.createdAt),
+              };
+            })
+          : [];
+
+        state.pollVotes = pollRes
+          ? pollRes.docs.map((d) => {
+              const v = d.data();
+              return {
+                deviceId: String(v.deviceId || d.id),
+                choices: Array.isArray(v.choices) ? v.choices.map(String) : [],
+                updatedAtMs: tsToMs(v.updatedAt),
               };
             })
           : [];
@@ -2682,13 +2805,348 @@
       }
     }
 
+    function buildPollConfigPayload(cfg, userUid) {
+      const fallbackIds = ['opt_1', 'opt_2', 'opt_3', 'opt_4', 'opt_5', 'opt_6'];
+      const allowed = new Set(['opt_5_10', 'opt_10_20', 'opt_plan', 'opt_attend', ...fallbackIds]);
+      const slots = {};
+      const opts = (cfg.options || []).slice(0, 6);
+      for (let i = 0; i < 6; i++) {
+        const o = opts[i];
+        const rawId = o ? String(o.id || '').trim() : '';
+        const cleanId = o ? (allowed.has(rawId) ? rawId : fallbackIds[i]) : '';
+        slots['opt' + (i + 1) + 'Id'] = cleanId;
+        slots['opt' + (i + 1) + 'Label'] = o ? String(o.label || '').replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+      }
+      const cleanStart = /^\d{4}-\d{2}-\d{2}$/.test(cfg.startDate || '') ? cfg.startDate.trim() : '';
+      const cleanEnd = /^\d{4}-\d{2}-\d{2}$/.test(cfg.endDate || '') ? cfg.endDate.trim() : '';
+      const cleanEndTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(cfg.endTime || '') ? cfg.endTime.trim() : '23:59';
+      return {
+        pollId: String(cfg.pollId || 'shab-e-islahi-2026-12-24').trim().replace(/[^a-zA-Z0-9_\-]/g, '-').slice(0, 128),
+        enabled: Boolean(cfg.enabled),
+        multiSelect: cfg.multiSelect !== false,
+        badge: String(cfg.badge || 'NEW نیا').trim().slice(0, 24),
+        title: String(cfg.title || '').trim().slice(0, 160),
+        venue: String(cfg.venue || '').trim().slice(0, 180),
+        time: String(cfg.time || '').trim().slice(0, 100),
+        question: String(cfg.question || '').trim().slice(0, 240),
+        startDate: cleanStart,
+        endDate: cleanEnd,
+        endTime: cleanEndTime,
+        ...slots,
+        updatedByUid: userUid,
+        updatedAt: serverTimestamp(),
+      };
+    }
+
+    function renderPoll() {
+      if (!panelPoll) return;
+      const cfg = state.pollConfig || {
+        pollId: 'shab-e-islahi-2026-12-24',
+        enabled: true,
+        multiSelect: true,
+        badge: 'NEW نیا',
+        startDate: '',
+        endDate: '2026-12-24',
+        endTime: '23:59',
+        title: '🌹 شبِ اصلاحی مجلس ذکر 🌹 بروز جمعرات، 24 دسمبر 2026ء',
+        venue: 'بمقام: مسجد اسلام دین نہر غوڑہ نزد اکرامی آڈہ میراخیل بنوں',
+        time: 'بعد نماز عصر تا اشراق',
+        question: 'آپ نے کتنے احباب کو اس مبارک مجلس کی دعوت دی ہے؟',
+        options: [
+          { id: 'opt_5_10', label: '1️⃣ 5 سے 10 احباب کو دعوت دی ہے۔' },
+          { id: 'opt_10_20', label: '2️⃣ 10 سے 20 احباب کو دعوت دی ہے۔' },
+          { id: 'opt_plan', label: '3️⃣ ابھی مزید احباب کو دعوت دینے اور اشتہار شیئر کرنے کا ارادہ ہے، ان شاء اللہ۔' },
+          { id: 'opt_attend', label: '4️⃣ ان شاء اللہ ہم خود تشریف لائیں گے۔' },
+        ],
+      };
+      const options = cfg.options || [];
+      const counts = {};
+      options.forEach((o) => { counts[o.id] = 0; });
+      const total = state.pollVotes.length;
+      state.pollVotes.forEach((v) => {
+        (v.choices || []).forEach((c) => {
+          if (c in counts) counts[c] += 1;
+        });
+      });
+
+      const pollShareLines = [
+        '🌙 ' + cfg.title,
+        cfg.venue ? '📍 ' + cfg.venue : '',
+        cfg.time ? '🕰️ ' + cfg.time : '',
+        '',
+        cfg.question,
+        ...options.map((o) => '▫️ ' + o.label),
+      ].filter((l, i) => l !== '' || i === 3);
+      const pollShareText = pollShareLines.join('\n');
+
+      const endTimeClean = /^([01]\d|2[0-3]):[0-5]\d$/.test(cfg.endTime || '') ? cfg.endTime : '23:59';
+      const startMs = /^\d{4}-\d{2}-\d{2}$/.test(cfg.startDate || '') ? Date.parse(cfg.startDate + 'T00:00:00+05:00') : null;
+      const endMs = /^\d{4}-\d{2}-\d{2}$/.test(cfg.endDate || '') ? Date.parse(cfg.endDate + 'T' + endTimeClean + ':59+05:00') : null;
+      const now = Date.now();
+      const statusBadge = !cfg.enabled
+        ? '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:rgba(239,68,68,0.2);border:1px solid #f87171;color:#fecaca;font-size:11.5px;font-weight:800;">⛔ ڈی ایکٹیو (بند)</span>'
+        : startMs && now < startMs
+          ? '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:rgba(245,185,66,0.2);border:1px solid #f5b942;color:#fde68a;font-size:11.5px;font-weight:800;">⏳ شروع کا انتظار (' + esc(cfg.startDate) + ')</span>'
+          : endMs && now > endMs
+            ? '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:rgba(239,68,68,0.2);border:1px solid #f87171;color:#fecaca;font-size:11.5px;font-weight:800;">✅ وقت ختم — خودبخود بند</span>'
+            : '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid #34d399;color:#6ee7b7;font-size:11.5px;font-weight:800;">🟢 ایپ میں ایکٹیو (لائیو)</span>';
+
+      const optionsTextValue = options.map((o) => o.label).join('\n');
+
+      panelPoll.innerHTML = `
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h3 style="margin:0;color:var(--gold);font-size:15.5px;">⚙️ پول کنٹرول (ایکٹیو / ڈی ایکٹیو + آٹو ٹائمر)</h3>
+                ${statusBadge}
+              </div>
+              <p style="margin:4px 0 0;font-size:11.5px;color:var(--muted);">
+                یہاں سے پول کو ایک کلک میں ایپ پر <strong>ایکٹیو</strong> یا <strong>بند</strong> کریں۔ آخری تاریخ مقرر کر کے رات 12 بجے تک (یا اپنا وقت) خودبخود غائب کر دیں۔
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" id="pollActivateBtn" class="btn btn-green" style="font-size:12px;">✅ ایکٹیو کریں</button>
+              <button type="button" id="pollDeactivateBtn" class="btn" style="font-size:12px;background:#7f1d1d;border:1px solid #f87171;color:#fecaca;">⛔ ڈی ایکٹیو (بند)</button>
+            </div>
+          </div>
+
+          <form id="pollConfigForm" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;">
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:3px;">پول کی شناخت (Poll ID)</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="pollIdInput" type="text" dir="ltr" value="${esc(cfg.pollId)}" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#042414;color:#ecfdf5;font-size:12px;" />
+                  <button type="button" id="pollNewIdBtn" class="btn btn-outline" style="font-size:11px;padding:6px 9px;white-space:nowrap;">✨ نیا ID</button>
+                </div>
+              </div>
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:3px;">ووٹ کا طریقہ</label>
+                <select id="pollMultiSelect" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#042414;color:#ecfdf5;font-size:12px;">
+                  <option value="true" ${cfg.multiSelect !== false ? 'selected' : ''}>ایک سے زیادہ جواب ٹِک (واٹس ایپ پول)</option>
+                  <option value="false" ${cfg.multiSelect === false ? 'selected' : ''}>صرف ایک جواب</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:3px;">شروع تاریخ (اختیاری)</label>
+                <input id="pollStartDateInput" type="date" dir="ltr" value="${esc(cfg.startDate || '')}" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#042414;color:#ecfdf5;font-size:12px;" />
+              </div>
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:3px;">آخری تاریخ (خودبخود بند)</label>
+                <input id="pollEndDateInput" type="date" dir="ltr" value="${esc(cfg.endDate || '')}" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#042414;color:#ecfdf5;font-size:12px;" />
+              </div>
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:3px;">بند ہونے کا وقت (23:59 = رات 12 بجے)</label>
+                <input id="pollEndTimeInput" type="time" dir="ltr" value="${esc(endTimeClean)}" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#042414;color:#ecfdf5;font-size:12px;" />
+              </div>
+            </div>
+
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:3px;">عنوان</label>
+              <input id="pollTitleInput" type="text" value="${esc(cfg.title || '')}" required style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#042414;color:#ecfdf5;font-size:13px;" />
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;">
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:3px;">جگہ / مسجد</label>
+                <input id="pollVenueInput" type="text" value="${esc(cfg.venue || '')}" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#042414;color:#ecfdf5;font-size:12.5px;" />
+              </div>
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:3px;">پروگرام کا وقت</label>
+                <input id="pollTimeInput" type="text" value="${esc(cfg.time || '')}" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#042414;color:#ecfdf5;font-size:12.5px;" />
+              </div>
+            </div>
+
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:3px;">پول کا سوال</label>
+              <input id="pollQuestionInput" type="text" value="${esc(cfg.question || '')}" required style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#042414;color:#ecfdf5;font-size:13px;" />
+            </div>
+
+            <div>
+              <label style="display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:3px;">جوابات (ہر لائن میں ایک جواب — زیادہ سے زیادہ 6 لائنیں)</label>
+              <textarea id="pollOptionsInput" rows="4" required style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:#042414;color:#ecfdf5;font-size:12.5px;line-height:1.6;">${esc(optionsTextValue)}</textarea>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:4px;">
+              <button type="submit" id="savePollConfigBtn" class="btn btn-gold" style="font-size:12.5px;">💾 محفوظ اور لائیو اپڈیٹ کریں</button>
+              <button type="button" id="presetShabIslahiBtn" class="btn btn-outline" style="font-size:11.5px;">🌙 شبِ اصلاحی لوڈ کریں</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;color:var(--gold);font-size:15.5px;">📊 لائیو نتائج — ${esc(cfg.title)}</h3>
+              <p style="margin:3px 0 0;font-size:11.5px;color:var(--muted);">
+                ${esc([cfg.venue, cfg.time].filter(Boolean).join(' — '))} (کل شرکاء: <strong>${total}</strong>)
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" id="copyPollWaBtn" class="btn btn-green" style="font-size:11.5px;">📋 کاپی + واٹس ایپ چینل کھولیں</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${options.map((opt) => {
+              const cnt = counts[opt.id] || 0;
+              const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+              return `
+                <div style="background:rgba(4,36,20,0.72);border:1px solid rgba(196,154,69,0.4);border-radius:12px;padding:10px 12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:800;margin-bottom:6px;">
+                    <span>${esc(opt.label)}</span>
+                    <span style="color:var(--gold);white-space:nowrap;">${cnt} (${pct}%)</span>
+                  </div>
+                  <div style="height:8px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;">
+                    <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#C49A45,#F5B942);border-radius:999px;"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      function readFormDraft(enabledOverride) {
+        const rawPollId = (document.getElementById('pollIdInput')?.value || '').trim().replace(/[^a-zA-Z0-9_\-]/g, '-').slice(0, 128);
+        const lines = (document.getElementById('pollOptionsInput')?.value || '')
+          .split(/\r?\n/)
+          .map((l) => l.replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+          .slice(0, 6);
+        const existingOpts = cfg.options || [];
+        const fallbackIds = ['opt_1', 'opt_2', 'opt_3', 'opt_4', 'opt_5', 'opt_6'];
+        const isShab = rawPollId === 'shab-e-islahi-2026-12-24';
+        const shabIds = ['opt_5_10', 'opt_10_20', 'opt_plan', 'opt_attend', 'opt_5', 'opt_6'];
+        const opts = lines.map((label, idx) => ({
+          id: existingOpts[idx]?.id && rawPollId === cfg.pollId ? existingOpts[idx].id : (isShab ? shabIds[idx] : fallbackIds[idx]),
+          label,
+        }));
+        return {
+          pollId: rawPollId || cfg.pollId || 'poll-' + Date.now(),
+          enabled: typeof enabledOverride === 'boolean' ? enabledOverride : Boolean(cfg.enabled),
+          multiSelect: document.getElementById('pollMultiSelect')?.value !== 'false',
+          badge: cfg.badge || 'NEW نیا',
+          startDate: (document.getElementById('pollStartDateInput')?.value || '').trim(),
+          endDate: (document.getElementById('pollEndDateInput')?.value || '').trim(),
+          endTime: (document.getElementById('pollEndTimeInput')?.value || '23:59').trim() || '23:59',
+          title: (document.getElementById('pollTitleInput')?.value || '').trim(),
+          venue: (document.getElementById('pollVenueInput')?.value || '').trim(),
+          time: (document.getElementById('pollTimeInput')?.value || '').trim(),
+          question: (document.getElementById('pollQuestionInput')?.value || '').trim(),
+          options: opts,
+        };
+      }
+
+      async function savePollToCloud(nextCfg, successMsg) {
+        if (!state.user) return;
+        if (!nextCfg.title || !nextCfg.question || nextCfg.options.length === 0) {
+          showToast('عنوان، سوال اور کم از کم 1 جواب لازمی درج کریں');
+          return;
+        }
+        const saveBtn = document.getElementById('savePollConfigBtn');
+        const actBtn = document.getElementById('pollActivateBtn');
+        const deactBtn = document.getElementById('pollDeactivateBtn');
+        if (saveBtn) saveBtn.disabled = true;
+        if (actBtn) actBtn.disabled = true;
+        if (deactBtn) deactBtn.disabled = true;
+        try {
+          const payload = buildPollConfigPayload(nextCfg, state.user.uid);
+          await setDoc(doc(db, 'pollConfigs', 'active'), payload);
+          const idChanged = nextCfg.pollId !== cfg.pollId;
+          state.pollConfig = nextCfg;
+          if (idChanged) {
+            const pRes = await getDocs(query(collection(db, 'polls', nextCfg.pollId, 'votes'), orderBy('updatedAt', 'desc'), limit(500))).catch(() => null);
+            state.pollVotes = pRes
+              ? pRes.docs.map((d) => ({
+                  deviceId: String(d.data().deviceId || d.id),
+                  choices: Array.isArray(d.data().choices) ? d.data().choices.map(String) : [],
+                  updatedAtMs: tsToMs(d.data().updatedAt),
+                }))
+              : [];
+          }
+          renderPoll();
+          showToast(successMsg);
+        } catch (err) {
+          try { handleFirestoreError(err, OperationType.WRITE, 'pollConfigs/active'); } catch {}
+          showToast('پول محفوظ کرنے میں دشواری پیش آئی');
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+          if (actBtn) actBtn.disabled = false;
+          if (deactBtn) deactBtn.disabled = false;
+        }
+      }
+
+      document.getElementById('pollActivateBtn')?.addEventListener('click', () => {
+        void savePollToCloud(readFormDraft(true), '✓ پول ایکٹیو ہو گیا — تمام ایپ صارفین کو اب نظر آئے گا');
+      });
+
+      document.getElementById('pollDeactivateBtn')?.addEventListener('click', () => {
+        void savePollToCloud(readFormDraft(false), '⛔ پول ڈی ایکٹیو (بند) ہو گیا — ایپ سے فوراً غائب ہو گیا');
+      });
+
+      document.getElementById('pollNewIdBtn')?.addEventListener('click', () => {
+        const inp = document.getElementById('pollIdInput');
+        if (inp) {
+          const d = new Date();
+          const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          inp.value = 'poll-' + ym + '-' + Math.random().toString(36).slice(2, 6);
+          showToast('✨ نیا پول ID بن گیا — اب محفوظ کر دیں تاکہ نئے سرے سے ووٹ شمار ہوں');
+        }
+      });
+
+      document.getElementById('presetShabIslahiBtn')?.addEventListener('click', () => {
+        state.pollConfig = {
+          pollId: 'shab-e-islahi-2026-12-24',
+          enabled: true,
+          multiSelect: true,
+          badge: 'NEW نیا',
+          startDate: '',
+          endDate: '2026-12-24',
+          endTime: '23:59',
+          title: '🌹 شبِ اصلاحی مجلس ذکر 🌹 بروز جمعرات، 24 دسمبر 2026ء',
+          venue: 'بمقام: مسجد اسلام دین نہر غوڑہ نزد اکرامی آڈہ میراخیل بنوں',
+          time: 'بعد نماز عصر تا اشراق',
+          question: 'آپ نے کتنے احباب کو اس مبارک مجلس کی دعوت دی ہے؟',
+          options: [
+            { id: 'opt_5_10', label: '1️⃣ 5 سے 10 احباب کو دعوت دی ہے۔' },
+            { id: 'opt_10_20', label: '2️⃣ 10 سے 20 احباب کو دعوت دی ہے۔' },
+            { id: 'opt_plan', label: '3️⃣ ابھی مزید احباب کو دعوت دینے اور اشتہار شیئر کرنے کا ارادہ ہے، ان شاء اللہ۔' },
+            { id: 'opt_attend', label: '4️⃣ ان شاء اللہ ہم خود تشریف لائیں گے۔' },
+          ],
+        };
+        renderPoll();
+        showToast('شبِ اصلاحی کی تفصیل لوڈ ہو گئی');
+      });
+
+      document.getElementById('pollConfigForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        void savePollToCloud(readFormDraft(undefined), '✓ پول کی سیٹنگ محفوظ اور لائیو اپڈیٹ ہو گئی');
+      });
+
+      const copyBtn = document.getElementById('copyPollWaBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pollShareText);
+            showToast('✓ پول پیغام کاپی ہو گیا — واٹس ایپ چینل میں پیسٹ کریں');
+          } catch {
+            showToast('واٹس ایپ چینل کھول دیا گیا');
+          }
+          window.open(WHATSAPP_CHANNEL_URL, '_blank', 'noopener,noreferrer');
+        });
+      }
+    }
+
     function renderSchedule() {
       const s = state.officialSchedule || {
-        fajrMode: 'custom', fajrOffset: 30, fajrTime: '06:00',
-        dhuhrMode: 'custom', dhuhrOffset: 45, dhuhrTime: '13:30',
-        asrMode: 'custom', asrOffset: 20, asrTime: '16:00',
-        maghribMode: 'auto', maghribOffset: 5, maghribTime: '17:45',
-        ishaMode: 'custom', ishaOffset: 25, ishaTime: '19:00',
+        fajrTime: '06:00',
+        dhuhrTime: '13:30',
+        asrTime: '16:00',
+        maghribTime: '17:45',
+        ishaTime: '19:00',
         jummahTime: '13:30',
       };
       const prayers = [
@@ -2702,8 +3160,8 @@
         <form id="scheduleForm" class="card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
             <div>
-              <h3 style="margin:0;color:var(--gold);font-size:15px;">🕌 خانقاہ دارالفلاح سرکاری اوقاتِ جماعت</h3>
-              <p style="margin:2px 0 0;font-size:11.5px;color:var(--muted);">یہاں سے محفوظ کرنے پر تمام صارفین کی ایپ میں لائیو اوقاتِ جماعت اپڈیٹ ہو جائیں گے</p>
+              <h3 style="margin:0;color:var(--gold);font-size:15px;">🕌 خانقاہ دارالفلاح سرکاری اوقاتِ جماعت (فکس وقت)</h3>
+              <p style="margin:2px 0 0;font-size:11.5px;color:var(--muted);">صرف ہر نماز کا مقررہ (فکس) جماعت وقت درج کریں — محفوظ کرتے ہی ایپ میں فوراً اپڈیٹ ہو جائے گا</p>
             </div>
             <button type="submit" id="saveSchedBtn" class="btn btn-gold">💾 اوقات محفوظ کریں</button>
           </div>
@@ -2712,19 +3170,8 @@
               <div class="sched-item">
                 <h4>${p.label}</h4>
                 <div class="field-row">
-                  <label>طریقہ:</label>
-                  <select name="${p.k}Mode" class="input">
-                    <option value="auto" ${s[p.k + 'Mode'] === 'auto' ? 'selected' : ''}>اذان کے بعد (آٹو)</option>
-                    <option value="custom" ${s[p.k + 'Mode'] !== 'auto' ? 'selected' : ''}>مقررہ وقت</option>
-                  </select>
-                </div>
-                <div class="field-row">
-                  <label>وقفہ (منٹ):</label>
-                  <input type="number" name="${p.k}Offset" min="1" max="120" value="${Number(s[p.k + 'Offset'] || 15)}" class="input" dir="ltr" />
-                </div>
-                <div class="field-row">
-                  <label>مقررہ وقت:</label>
-                  <input type="time" name="${p.k}Time" value="${esc(s[p.k + 'Time'] || '06:00')}" class="input" dir="ltr" />
+                  <label>جماعت وقت:</label>
+                  <input type="time" name="${p.k}Time" value="${esc(s[p.k + 'Time'] || '06:00')}" class="input" dir="ltr" required />
                 </div>
               </div>
             `).join('')}
@@ -2732,7 +3179,7 @@
               <h4>جمعۃ المبارک (Jummah)</h4>
               <div class="field-row">
                 <label>جماعت وقت:</label>
-                <input type="time" name="jummahTime" value="${esc(s.jummahTime || '13:30')}" class="input" dir="ltr" />
+                <input type="time" name="jummahTime" value="${esc(s.jummahTime || '13:30')}" class="input" dir="ltr" required />
               </div>
             </div>
           </div>
@@ -2744,25 +3191,23 @@
         e.preventDefault();
         if (!state.user) return;
         const fd = new FormData(schedForm);
-        const clampOff = (v) => Math.max(1, Math.min(120, Math.round(Number(v) || 15)));
         const safeTime = (v, fb) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '')) ? String(v) : fb;
-        const safeMode = (v) => (v === 'auto' ? 'auto' : 'custom');
 
         const payload = {
-          fajrMode: safeMode(fd.get('fajrMode')),
-          fajrOffset: clampOff(fd.get('fajrOffset')),
+          fajrMode: 'custom',
+          fajrOffset: 15,
           fajrTime: safeTime(fd.get('fajrTime'), '06:00'),
-          dhuhrMode: safeMode(fd.get('dhuhrMode')),
-          dhuhrOffset: clampOff(fd.get('dhuhrOffset')),
+          dhuhrMode: 'custom',
+          dhuhrOffset: 15,
           dhuhrTime: safeTime(fd.get('dhuhrTime'), '13:30'),
-          asrMode: safeMode(fd.get('asrMode')),
-          asrOffset: clampOff(fd.get('asrOffset')),
+          asrMode: 'custom',
+          asrOffset: 15,
           asrTime: safeTime(fd.get('asrTime'), '16:00'),
-          maghribMode: safeMode(fd.get('maghribMode')),
-          maghribOffset: clampOff(fd.get('maghribOffset')),
+          maghribMode: 'custom',
+          maghribOffset: 5,
           maghribTime: safeTime(fd.get('maghribTime'), '17:45'),
-          ishaMode: safeMode(fd.get('ishaMode')),
-          ishaOffset: clampOff(fd.get('ishaOffset')),
+          ishaMode: 'custom',
+          ishaOffset: 15,
           ishaTime: safeTime(fd.get('ishaTime'), '19:00'),
           jummahTime: safeTime(fd.get('jummahTime'), '13:30'),
           updatedByUid: state.user.uid,
@@ -2774,7 +3219,7 @@
         try {
           await setDoc(doc(db, 'khanqahSchedule', 'official'), payload);
           state.officialSchedule = payload;
-          showToast('✓ خانقاہ کے اوقاتِ جماعت کامیابی سے محفوظ ہو گئے');
+          showToast('✓ خانقاہ کے مقررہ اوقاتِ جماعت فوراً محفوظ اور لائیو اپڈیٹ ہو گئے');
         } catch (err) {
           try { handleFirestoreError(err, OperationType.WRITE, 'khanqahSchedule/official'); } catch {}
           showToast('اوقات محفوظ کرنے میں دشواری پیش آئی');
@@ -2814,6 +3259,8 @@
         headerEl.innerHTML = '<span>💬 صارفین کے کمنٹس اور سرکاری پیغامات (' + state.comments.length + ')</span>';
       } else if (state.activeTab === 'broadcasts') {
         headerEl.innerHTML = '<span>📢 اعلانات، نوٹیفکیشن اور واٹس ایپ چینل پوسٹنگ (' + state.broadcasts.length + ')</span>';
+      } else if (state.activeTab === 'poll') {
+        headerEl.innerHTML = '<span>📊 شبِ اصلاحی پول کے لائیو نتائج (' + state.pollVotes.length + ' شرکاء)</span>';
       } else if (state.activeTab === 'schedule') {
         headerEl.innerHTML = '<span>🕌 خانقاہ دارالفلاح — سرکاری اوقاتِ نماز کی ترتیبات</span>';
       }
@@ -2826,6 +3273,7 @@
       panelDevices.classList.toggle('hidden', state.activeTab !== 'devices');
       panelComments.classList.toggle('hidden', state.activeTab !== 'comments');
       if (panelBroadcasts) panelBroadcasts.classList.toggle('hidden', state.activeTab !== 'broadcasts');
+      if (panelPoll) panelPoll.classList.toggle('hidden', state.activeTab !== 'poll');
       panelSchedule.classList.toggle('hidden', state.activeTab !== 'schedule');
 
       if (state.activeTab === 'donations') renderDonations();
@@ -2833,6 +3281,7 @@
       else if (state.activeTab === 'devices') renderDevices();
       else if (state.activeTab === 'comments') renderComments();
       else if (state.activeTab === 'broadcasts') renderBroadcasts();
+      else if (state.activeTab === 'poll') renderPoll();
       else if (state.activeTab === 'schedule') renderSchedule();
     }
 
@@ -2842,7 +3291,7 @@
     }
 
     function switchTab(tabName, deviceFilter = 'all', scrollToList = false) {
-      if (!['donations', 'registrations', 'devices', 'comments', 'broadcasts', 'schedule'].includes(tabName)) return;
+      if (!['donations', 'registrations', 'devices', 'comments', 'broadcasts', 'poll', 'schedule'].includes(tabName)) return;
       state.activeTab = tabName;
       state.deviceFilter = tabName === 'devices' ? deviceFilter : 'all';
       state.confirmDeleteKey = null;
@@ -2857,6 +3306,8 @@
       if (schedBtn) schedBtn.classList.toggle('active-tool', tabName === 'schedule');
       const bcBtn = document.getElementById('broadcastsTabBtn');
       if (bcBtn) bcBtn.classList.toggle('active-tool', tabName === 'broadcasts');
+      const pollBtn = document.getElementById('pollTabBtn');
+      if (pollBtn) pollBtn.classList.toggle('active-tool', tabName === 'poll');
 
       renderActiveTabPanels();
 

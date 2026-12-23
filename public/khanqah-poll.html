@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خانقاہ دارالفلاح — پول مینجر (Poll Manager)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: 'Tajawal', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+      background: #071b10;
+      color: #ecfdf5;
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: #0b2416;
+      border: 2px solid #d4af37;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 6px;
+      text-align: center;
+      font-size: 20px;
+      color: #f5b942;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #f5b942;
+    }
+    .sub {
+      margin: 0 0 12px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #a7f3d0;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .status-on {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #34d399;
+      color: #6ee7b7;
+    }
+    .status-off {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #f87171;
+      color: #fecaca;
+    }
+    .status-wait {
+      background: rgba(245, 185, 66, 0.2);
+      border: 1px solid #f5b942;
+      color: #fde68a;
+    }
+    .kdf-poll-item {
+      background: #06381f;
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .kdf-poll-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      color: #f5b942;
+      font-weight: 800;
+    }
+    .kdf-poll-meta {
+      font-size: 12px;
+      color: #d1fae5;
+      margin-bottom: 8px;
+    }
+    .kdf-poll-question {
+      margin: 6px 0 10px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .kdf-poll-options {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kdf-poll-options li {
+      background: #042414;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .kdf-poll-schedule {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.12);
+      font-size: 11.5px;
+      color: #fde68a;
+    }
+    .note {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px dashed rgba(212, 175, 55, 0.45);
+      font-size: 12px;
+      color: #fde68a;
+    }
+    .field {
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f5b942;
+      margin-bottom: 4px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      background: #042414;
+      color: #ecfdf5;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-gold {
+      background: linear-gradient(90deg, #f5b942, #c49a45);
+      color: #071b10;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(245, 185, 66, 0.6);
+      color: #fde68a;
+    }
+    pre {
+      direction: ltr;
+      text-align: left;
+      background: #02140b;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 11.5px;
+      color: #86efac;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 10px 0 0;
+    }
+    .toast {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #6ee7b7;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>📊 خانقاہ دارالفلاح — پول مینجر</h1>
+      <p class="sub">ایک الگ، آسان فائل جہاں سے آپ نیا پول لگا سکتے ہیں، بند کر سکتے ہیں اور آخری تاریخ پر رات 12 بجے خودبخود بند کر سکتے ہیں</p>
+
+      <!--
+        ====================================================================
+        ایڈمن کے لیے انتہائی آسان ہدایات:
+        --------------------------------------------------------------------
+        1) پول کو فوراً بند کرنے کے لیے نیچے data-enabled="false" لکھ دیں۔
+           دوبارہ چلانے کے لیے data-enabled="true" لکھ دیں۔
+
+        2) آخری تاریخ پر رات 12 بجے خودبخود بند:
+           data-end-date="2026-12-24"
+           پاکستان وقت کے مطابق 24 دسمبر 2026 کی رات 11:59:59 (12 بجے) تک
+           یہ پول ایپ میں نظر آئے گا اور اس کے بعد خودبخود بند / غائب ہو جائے گا!
+
+        3) شروع ہونے کی تاریخ (اختیاری):
+           data-start-date="2026-12-20" (خالی چھوڑ دیں تو فوراً شروع ہو جائے گا)
+
+        4) نیا پول لگاتے وقت data-poll-id="کوئی-نیا-نام-مثلا-mehfil-2027-01"
+           ضرور بدل دیں تاکہ پرانے پول کے ووٹ نئے پول میں نہ ملیں!
+           (صرف انگریزی حروف، نمبر اور ڈیش - استعمال کریں)
+
+        5) جوابات (Options) زیادہ سے زیادہ 6 لکھ سکتے ہیں۔
+           ہر <li> کے اندر صرف اپنا اردو جواب لکھ دیں۔
+        ====================================================================
+      -->
+
+      <div id="khanqah-poll-list">
+        <article
+          class="kdf-poll-item"
+          data-poll-id="shab-e-islahi-2026-12-24"
+          data-enabled="true"
+          data-start-date=""
+          data-end-date="2026-12-24"
+          data-multi-select="true"
+          data-badge="NEW نیا"
+        >
+          <div class="kdf-live-status"></div>
+          <h3 class="kdf-poll-title">🌹 شبِ اصلاحی مجلس ذکر 🌹 بروز جمعرات، 24 دسمبر 2026ء</h3>
+          <div class="kdf-poll-meta">
+            <span class="kdf-poll-venue">بمقام: مسجد اسلام دین نہر غوڑہ نزد اکرامی آڈہ میراخیل بنوں</span>
+            <span> • </span>
+            <span class="kdf-poll-time">بعد نماز عصر تا اشراق</span>
+          </div>
+          <p class="kdf-poll-question">آپ نے کتنے احباب کو اس مبارک مجلس کی دعوت دی ہے؟</p>
+          <ul class="kdf-poll-options">
+            <li data-id="opt_5_10">1️⃣ 5 سے 10 احباب کو دعوت دی ہے۔</li>
+            <li data-id="opt_10_20">2️⃣ 10 سے 20 احباب کو دعوت دی ہے۔</li>
+            <li data-id="opt_plan">3️⃣ ابھی مزید احباب کو دعوت دینے اور اشتہار شیئر کرنے کا ارادہ ہے، ان شاء اللہ۔</li>
+            <li data-id="opt_attend">4️⃣ ان شاء اللہ ہم خود تشریف لائیں گے۔</li>
+          </ul>
+          <div class="kdf-poll-schedule">
+            یہ پول پاکستان وقت کے مطابق آخری تاریخ <strong>2026-12-24</strong> کی <strong>رات 12:00 بجے</strong> تک چلے گا اور اس کے بعد خودبخود بند ہو جائے گا۔
+          </div>
+        </article>
+      </div>
+
+      <div class="note" style="margin-top: 14px;">
+        <strong>اہم بات:</strong> ایپ خودکار طور پر اس فائل کو چیک کرتی ہے (کم سگنل پر بھی محفوظ کاپی فوراً دکھاتی ہے)۔ آپ گٹ ہب پر صرف <code>khanqah-poll.html</code> میں تبدیلی کر کے محفوظ کر دیں تو تمام صارفین کی ایپ میں نیا پول آ جائے گا یا بند ہو جائے گا۔
+      </div>
+    </div>
+
+    <!-- Built-in Easy Poll Code Generator (for creating future polls in 10 seconds) -->
+    <div class="card">
+      <h2>🛠️ نیا پول بنانے والا آسان فارم (کاپی پیسٹ جنریٹر)</h2>
+      <p style="margin:0 0 12px;font-size:12px;color:#a7f3d0;">
+        جب بھی کوئی نیا پول لگانا ہو، یہ فارم بھریں، <strong>«کوڈ بنائیں اور کاپی کریں»</strong> دبائیں اور اوپر <code>&lt;article ...&gt;</code> کی جگہ گٹ ہب پر پیسٹ کر کے محفوظ کر دیں۔
+      </p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="genEnabled">حالت (چلانا ہے یا بند کرنا ہے؟)</label>
+          <select id="genEnabled">
+            <option value="true">آن (فعال — ایپ میں دکھائیں)</option>
+            <option value="false">آف (بند — ایپ سے چھپائیں)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="genMulti">ووٹ کا طریقہ</label>
+          <select id="genMulti">
+            <option value="true">ایک سے زیادہ جواب ٹِک کر سکتے ہیں (واٹس ایپ پول)</option>
+            <option value="false">صرف ایک جواب منتخب کر سکتے ہیں</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="genPollId">پول کی شناخت (انگریزی ID — ہر نئے پول کا مختلف نام لکھیں)</label>
+        <input id="genPollId" type="text" dir="ltr" placeholder="e.g. mahfil-2027-01-15" value="shab-e-islahi-2027-01-15" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="genStartDate">شروع ہونے کی تاریخ (اختیاری)</label>
+          <input id="genStartDate" type="date" dir="ltr" />
+        </div>
+        <div class="field">
+          <label for="genEndDate">ختم ہونے کی تاریخ (اس تاریخ کی رات 12 بجے خود بند ہوگا)</label>
+          <input id="genEndDate" type="date" dir="ltr" value="2027-01-15" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="genTitle">عنوان (مثلاً: شبِ اصلاحی — تاریخ اور دن)</label>
+        <input id="genTitle" type="text" placeholder="عنوان لکھیں" value="شبِ اصلاحی — 15 جنوری 2027" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="genVenue">جگہ / مسجد</label>
+          <input id="genVenue" type="text" placeholder="مسجد کا نام اور پتہ" value="خانقاہ دارالفلاح نزد ملک اڈہ، میراخیل بنوں" />
+        </div>
+        <div class="field">
+          <label for="genTime">وقت</label>
+          <input id="genTime" type="text" placeholder="مثلاً: نمازِ عصر تا عشاء" value="نمازِ عصر سے نمازِ اشراق تک" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="genQuestion">پول کا سوال</label>
+        <input id="genQuestion" type="text" placeholder="اپنا سوال لکھیں" value="آپ کتنے احباب کو ساتھ لائیں گے؟" />
+      </div>
+
+      <div class="field">
+        <label for="genOptions">جوابات (ہر لائن میں ایک جواب — زیادہ سے زیادہ 6 لائنیں)</label>
+        <textarea id="genOptions" rows="4">5 سے 10 احباب کو دعوت دی ہے
+10 سے 20 احباب کو دعوت دی ہے
+ابھی ارادہ ہے — اشتہار شیئر کرنا ہے
+ان شاء اللہ میں خود بھی حاضر ہوں گا</textarea>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" id="genBtn" class="btn btn-gold">📋 HTML کوڈ بنائیں اور کاپی کریں</button>
+        <button type="button" id="previewBtn" class="btn btn-outline">👁️ صرف کوڈ دکھائیں</button>
+      </div>
+      <div id="genToast" class="toast"></div>
+      <pre id="genOutput" style="display:none;"></pre>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function parsePktStartMs(dateStr) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) return null;
+        return Date.parse(dateStr + 'T00:00:00+05:00');
+      }
+      function parsePktEndMs(dateStr) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr || '')) return null;
+        return Date.parse(dateStr + 'T23:59:59+05:00');
+      }
+
+      document.querySelectorAll('#khanqah-poll-list .kdf-poll-item').forEach(function (el) {
+        var box = el.querySelector('.kdf-live-status');
+        if (!box) return;
+        var enabled = (el.getAttribute('data-enabled') || 'true').toLowerCase() !== 'false';
+        var startStr = (el.getAttribute('data-start-date') || '').trim();
+        var endStr = (el.getAttribute('data-end-date') || '').trim();
+        var startMs = parsePktStartMs(startStr);
+        var endMs = parsePktEndMs(endStr);
+        var now = Date.now();
+
+        if (!enabled) {
+          box.innerHTML = '<span class="status-pill status-off">⛔ فی الحال بند ہے (data-enabled="false")</span>';
+        } else if (startMs && now < startMs) {
+          box.innerHTML = '<span class="status-pill status-wait">⏳ ' + startStr + ' کو خودبخود شروع ہوگا</span>';
+        } else if (endMs && now > endMs) {
+          box.innerHTML = '<span class="status-pill status-off">✅ تاریخ گزر چکی ہے — خودبخود بند ہو چکا ہے</span>';
+        } else {
+          var tail = endStr ? ' (' + endStr + ' رات 12 بجے تک)' : '';
+          box.innerHTML = '<span class="status-pill status-on">🟢 ایپ میں فعال ہے' + tail + '</span>';
+        }
+      });
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function buildSnippet() {
+        var enabled = document.getElementById('genEnabled').value;
+        var multi = document.getElementById('genMulti').value;
+        var pollId = (document.getElementById('genPollId').value || '').trim().replace(/[^a-zA-Z0-9_\-]/g, '-').replace(/-+/g, '-').slice(0, 80) || ('poll-' + Date.now());
+        var startDate = (document.getElementById('genStartDate').value || '').trim();
+        var endDate = (document.getElementById('genEndDate').value || '').trim();
+        var title = escapeHtml((document.getElementById('genTitle').value || '').trim());
+        var venue = escapeHtml((document.getElementById('genVenue').value || '').trim());
+        var time = escapeHtml((document.getElementById('genTime').value || '').trim());
+        var question = escapeHtml((document.getElementById('genQuestion').value || '').trim());
+        var lines = (document.getElementById('genOptions').value || '')
+          .split(/\r?\n/)
+          .map(function (l) { return l.trim(); })
+          .filter(Boolean)
+          .slice(0, 6);
+
+        var optionsHtml = lines.map(function (line, idx) {
+          return '            <li data-id="opt_' + (idx + 1) + '">' + escapeHtml(line) + '</li>';
+        }).join('\n');
+
+        var schedNote = endDate
+          ? 'یہ پول پاکستان وقت کے مطابق آخری تاریخ <strong>' + escapeHtml(endDate) + '</strong> کی <strong>رات 12:00 بجے</strong> تک چلے گا اور اس کے بعد خودبخود بند ہو جائے گا۔'
+          : 'یہ پول دستی طور پر بند کرنے (<code>data-enabled="false"</code>) تک چلتا رہے گا۔';
+
+        return (
+          '        <article\n' +
+          '          class="kdf-poll-item"\n' +
+          '          data-poll-id="' + escapeHtml(pollId) + '"\n' +
+          '          data-enabled="' + enabled + '"\n' +
+          '          data-start-date="' + escapeHtml(startDate) + '"\n' +
+          '          data-end-date="' + escapeHtml(endDate) + '"\n' +
+          '          data-multi-select="' + multi + '"\n' +
+          '          data-badge="NEW نیا"\n' +
+          '        >\n' +
+          '          <div class="kdf-live-status"></div>\n' +
+          '          <h3 class="kdf-poll-title">' + title + '</h3>\n' +
+          '          <div class="kdf-poll-meta">\n' +
+          '            <span class="kdf-poll-venue">' + venue + '</span>\n' +
+          '            <span> • </span>\n' +
+          '            <span class="kdf-poll-time">' + time + '</span>\n' +
+          '          </div>\n' +
+          '          <p class="kdf-poll-question">' + question + '</p>\n' +
+          '          <ul class="kdf-poll-options">\n' +
+          optionsHtml + '\n' +
+          '          </ul>\n' +
+          '          <div class="kdf-poll-schedule">\n' +
+          '            ' + schedNote + '\n' +
+          '          </div>\n' +
+          '        </article>'
+        );
+      }
+
+      var output = document.getElementById('genOutput');
+      var toast = document.getElementById('genToast');
+      document.getElementById('previewBtn').addEventListener('click', function () {
+        output.style.display = 'block';
+        output.textContent = buildSnippet();
+        toast.textContent = 'نیچے HTML کوڈ تیار ہے — اسے منتخب کر کے khanqah-poll.html میں پیسٹ کر دیں۔';
+      });
+      document.getElementById('genBtn').addEventListener('click', async function () {
+        var code = buildSnippet();
+        output.style.display = 'block';
+        output.textContent = code;
+        try {
+          await navigator.clipboard.writeText(code);
+          toast.textContent = '✓ کوڈ کاپی ہو گیا! اب گٹ ہب میں khanqah-poll.html کھول کر <article ...> کی جگہ پیسٹ کر دیں۔';
+        } catch (e) {
+          toast.textContent = 'کوڈ نیچے دکھا دیا گیا ہے — اسے کاپی کر کے khanqah-poll.html میں پیسٹ کر دیں۔';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

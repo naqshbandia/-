@@ -118,6 +118,7 @@ export default defineConfig(() => {
           'khanqah-auto-silent.html',
           'khanqah-jamaat.html',
           'khanqah-message.html',
+          'khanqah-poll.html',
         ],
         manifest: pwaManifest,
         workbox: {
@@ -132,11 +133,10 @@ export default defineConfig(() => {
           runtimeCaching: [
             {
               urlPattern: ({ url }) =>
-                /\/khanqah-(jamaat|message|theme)\.html$/i.test(url.pathname),
-              handler: 'NetworkFirst',
+                /\/khanqah-(jamaat|message|theme|poll)\.html$/i.test(url.pathname),
+              handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'kdf-live-config-html',
-                networkTimeoutSeconds: 3,
                 expiration: {
                   maxEntries: 12,
                   maxAgeSeconds: 30 * 24 * 60 * 60,
@@ -149,10 +149,10 @@ export default defineConfig(() => {
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'kdf-pages-cache',
-                networkTimeoutSeconds: 3,
+                networkTimeoutSeconds: 1.5,
                 expiration: {
                   maxEntries: 10,
-                  maxAgeSeconds: 7 * 24 * 60 * 60,
+                  maxAgeSeconds: 14 * 24 * 60 * 60,
                 },
               },
             },
@@ -182,13 +182,12 @@ export default defineConfig(() => {
             },
             {
               urlPattern: /^https:\/\/(.*\.)?archive\.org\/(metadata|advancedsearch|services|cors).*/i,
-              handler: 'NetworkFirst',
+              handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'kdf-archive-meta-cache',
-                networkTimeoutSeconds: 4,
                 expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 30 * 24 * 60 * 60,
+                  maxEntries: 80,
+                  maxAgeSeconds: 60 * 24 * 60 * 60,
                 },
                 cacheableResponse: { statuses: [0, 200] },
               },
@@ -207,10 +206,9 @@ export default defineConfig(() => {
             },
             {
               urlPattern: /^https:\/\/naqshbandia\.github\.io\/.*/i,
-              handler: 'NetworkFirst',
+              handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'kdf-github-feed-cache',
-                networkTimeoutSeconds: 4,
                 expiration: {
                   maxEntries: 30,
                   maxAgeSeconds: 30 * 24 * 60 * 60,

@@ -42,6 +42,7 @@ export const KHANQAH_CLOCK_HTML_URL = "https://naqshbandia.github.io/index.html/
 export const KHANQAH_MESSAGE_HTML_URL = "https://naqshbandia.github.io/-/khanqah-message.html";
 export const KHANQAH_LATEST_UPDATE_TXT_URL = "https://naqshbandia.github.io/index.html/latest_update.txt";
 export const KHANQAH_THEME_HTML_URL = "https://naqshbandia.github.io/-/khanqah-theme.html";
+export const KHANQAH_POLL_HTML_URL = "https://naqshbandia.github.io/-/khanqah-poll.html";
 
 // Archive.org APK Analytics & Item Page (ID: khanqah-darul-falah)
 export const ARCHIVE_APK_IDENTIFIER = "khanqah-darul-falah";

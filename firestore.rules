@@ -238,6 +238,78 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
+    function isValidPollVote(data, pollId, deviceId) {
+      return data.keys().hasAll(['pollId', 'deviceId', 'choices', 'updatedAt'])
+        && data.keys().hasOnly(['pollId', 'deviceId', 'choices', 'updatedAt'])
+        && isValidId(pollId)
+        && data.pollId == pollId
+        && isValidDeviceId(deviceId)
+        && data.deviceId == deviceId
+        && data.choices is list
+        && data.choices.size() >= 1
+        && data.choices.size() <= 6
+        && data.choices.hasOnly([
+          'opt_5_10', 'opt_10_20', 'opt_plan', 'opt_attend',
+          'opt_1', 'opt_2', 'opt_3', 'opt_4', 'opt_5', 'opt_6'
+        ])
+        && data.updatedAt == request.time;
+    }
+
+    function isValidOptionalDate(d) {
+      return d is string && (d == '' || (d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$')));
+    }
+
+    function isValidOptionalTime24(t) {
+      return t is string && (t == '' || isValidTime24(t));
+    }
+
+    function isValidPollOptionSlot(optId, optLabel) {
+      return optId is string
+        && (optId == '' || optId in [
+          'opt_5_10', 'opt_10_20', 'opt_plan', 'opt_attend',
+          'opt_1', 'opt_2', 'opt_3', 'opt_4', 'opt_5', 'opt_6'
+        ])
+        && optLabel is string
+        && optLabel.size() <= 160;
+    }
+
+    function isValidPollConfig(data) {
+      return data.keys().hasAll([
+          'pollId', 'enabled', 'multiSelect', 'badge', 'title', 'venue', 'time', 'question',
+          'startDate', 'endDate', 'endTime',
+          'opt1Id', 'opt1Label', 'opt2Id', 'opt2Label', 'opt3Id', 'opt3Label',
+          'opt4Id', 'opt4Label', 'opt5Id', 'opt5Label', 'opt6Id', 'opt6Label',
+          'updatedByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'pollId', 'enabled', 'multiSelect', 'badge', 'title', 'venue', 'time', 'question',
+          'startDate', 'endDate', 'endTime',
+          'opt1Id', 'opt1Label', 'opt2Id', 'opt2Label', 'opt3Id', 'opt3Label',
+          'opt4Id', 'opt4Label', 'opt5Id', 'opt5Label', 'opt6Id', 'opt6Label',
+          'updatedByUid', 'updatedAt'
+        ])
+        && isValidId(data.pollId)
+        && data.enabled is bool
+        && data.multiSelect is bool
+        && data.badge is string && data.badge.size() <= 24
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.venue is string && data.venue.size() <= 180
+        && data.time is string && data.time.size() <= 100
+        && data.question is string && data.question.size() >= 1 && data.question.size() <= 240
+        && isValidOptionalDate(data.startDate)
+        && isValidOptionalDate(data.endDate)
+        && isValidOptionalTime24(data.endTime)
+        && isValidPollOptionSlot(data.opt1Id, data.opt1Label)
+        && isValidPollOptionSlot(data.opt2Id, data.opt2Label)
+        && isValidPollOptionSlot(data.opt3Id, data.opt3Label)
+        && isValidPollOptionSlot(data.opt4Id, data.opt4Label)
+        && isValidPollOptionSlot(data.opt5Id, data.opt5Label)
+        && isValidPollOptionSlot(data.opt6Id, data.opt6Label)
+        && isValidId(data.updatedByUid)
+        && data.updatedByUid == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
     match /khanqahSchedule/{scheduleId} {
       // Single public official schedule document can be viewed by devotees; list scraping disabled
       allow get: if isValidId(scheduleId) && scheduleId == 'official';
@@ -416,6 +488,49 @@ service cloud.firestore {
       // Broadcasts are immutable once published; only Admin may delete
       allow update: if false;
       allow delete: if isValidId(broadcastId) && isAdmin();
+    }
+
+    match /polls/{pollId}/votes/{deviceId} {
+      // Anonymous non-PII poll votes readable for live community totals
+      allow get: if isValidId(pollId) && isValidDeviceId(deviceId);
+
+      // Bounded list query for tallying event poll counts
+      allow list: if isAdmin()
+        || (isValidId(pollId) && existing().updatedAt >= timestamp.date(2024, 1, 1));
+
+      // Each device may submit or update only its own validated vote document
+      allow create: if isValidPollVote(incoming(), pollId, deviceId);
+      allow update: if isValidPollVote(incoming(), pollId, deviceId)
+        && incoming().pollId == existing().pollId
+        && incoming().deviceId == existing().deviceId;
+
+      allow delete: if isAdmin() && isValidId(pollId) && isValidDeviceId(deviceId);
+    }
+
+    match /pollConfigs/{configId} {
+      // Single public active poll configuration readable by all app users; list scraping disabled
+      allow get: if isValidId(configId) && configId == 'active';
+      allow list: if false;
+
+      // Only the verified single-owner Admin can publish, update, activate, or deactivate the poll
+      allow create: if isValidId(configId)
+        && configId == 'active'
+        && isAdmin()
+        && isValidPollConfig(incoming());
+
+      allow update: if isValidId(configId)
+        && configId == 'active'
+        && isAdmin()
+        && isValidPollConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'pollId', 'enabled', 'multiSelect', 'badge', 'title', 'venue', 'time', 'question',
+          'startDate', 'endDate', 'endTime',
+          'opt1Id', 'opt1Label', 'opt2Id', 'opt2Label', 'opt3Id', 'opt3Label',
+          'opt4Id', 'opt4Label', 'opt5Id', 'opt5Label', 'opt6Id', 'opt6Label',
+          'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
     }
   }
 }

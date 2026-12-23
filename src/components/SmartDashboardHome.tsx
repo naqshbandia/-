@@ -40,6 +40,7 @@ import {
 } from '../utils/hijriCalendar';
 import { CommentsBox, CommentsModal, AllCommentsModal } from './CommentsBox';
 import { CompactSignInBar } from './UserAuthAndAdminList';
+import { ShabIslahiPollCard } from './ShabIslahiPollCard';
 import { ScrollRevealItem } from './ScrollRevealItem';
 import { CommentTargetType, makeCommentTargetId } from '../utils/commentsService';
 import {
@@ -117,6 +118,7 @@ import {
 import {
   loadCachedKhanqahSchedule,
   fetchKhanqahScheduleFromGitHubHtml,
+  subscribeKhanqahSchedule,
 } from '../utils/khanqahScheduleService';
 import {
   AppLanguage,
@@ -1166,6 +1168,7 @@ export const SmartDashboardHome: React.FC<Props> = ({
     Record<JamaatKey, JamaatScheduleItem>
   >(() => loadCachedKhanqahSchedule());
   const [isKhanqahSyncedHtml, setIsKhanqahSyncedHtml] = useState(false);
+  const hasCloudScheduleRef = useRef(false);
   const [isRefreshingKhanqah, setIsRefreshingKhanqah] = useState(false);
 
   // Live Notification Form State
@@ -1321,8 +1324,13 @@ export const SmartDashboardHome: React.FC<Props> = ({
   const syncKhanqahScheduleFromHtml = async (notify = false) => {
     setIsRefreshingKhanqah(true);
     try {
+      // Only fall back to static HTML when Firestore hasn't delivered an admin schedule yet
+      if (hasCloudScheduleRef.current) {
+        if (notify) onNotify(t.khanqahScheduleRefreshed);
+        return;
+      }
       const parsed = await fetchKhanqahScheduleFromGitHubHtml();
-      if (parsed) {
+      if (parsed && !hasCloudScheduleRef.current) {
         setKhanqahOfficialSchedule(parsed);
         setIsKhanqahSyncedHtml(true);
         if (notify) {
@@ -1336,15 +1344,25 @@ export const SmartDashboardHome: React.FC<Props> = ({
     }
   };
 
-  // Fetch Official Khanqah Darul Falah Jama'at times on mount, app resume, and whenever internet turns on
+  // Subscribe live to Admin Panel Firestore Khanqah Jama'at schedule (with HTML fallback if unset)
   useEffect(() => {
-    syncKhanqahScheduleFromHtml(false);
+    const unsub = subscribeKhanqahSchedule((schedule, isFromCloud) => {
+      if (isFromCloud) {
+        hasCloudScheduleRef.current = true;
+        setKhanqahOfficialSchedule(schedule);
+        setIsKhanqahSyncedHtml(true);
+      } else if (!hasCloudScheduleRef.current) {
+        setKhanqahOfficialSchedule(schedule);
+        void syncKhanqahScheduleFromHtml(false);
+      }
+    });
+
     const onRefreshTrigger = () => {
-      syncKhanqahScheduleFromHtml(false);
+      if (!hasCloudScheduleRef.current) void syncKhanqahScheduleFromHtml(false);
     };
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        syncKhanqahScheduleFromHtml(false);
+      if (document.visibilityState === 'visible' && !hasCloudScheduleRef.current) {
+        void syncKhanqahScheduleFromHtml(false);
       }
     };
     window.addEventListener('online', onRefreshTrigger);
@@ -1352,6 +1370,9 @@ export const SmartDashboardHome: React.FC<Props> = ({
     window.addEventListener('kdf-native-resume', onRefreshTrigger);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      try {
+        unsub();
+      } catch {}
       window.removeEventListener('online', onRefreshTrigger);
       window.removeEventListener('kdf-network-online', onRefreshTrigger);
       window.removeEventListener('kdf-native-resume', onRefreshTrigger);
@@ -1849,6 +1870,9 @@ export const SmartDashboardHome: React.FC<Props> = ({
 
         {/* 2. Compact Single-Line Sign-In / Registration Strip (Name + Mobile + Device ID) */}
         <CompactSignInBar isDark={isDark} onNotify={onNotify} lang={lang} />
+
+        {/* 2B. Shab-e-Islahi Interactive WhatsApp-Style Poll */}
+        <ShabIslahiPollCard isDark={isDark} onNotify={onNotify} />
 
         {/* 3. Standalone Smart Clock & Prayer Timings Display Box */}
         <section className="islamic-panel-pattern border-2 border-[#F5B942] rounded-3xl p-4 sm:p-5 text-white shadow-xl space-y-3.5">
