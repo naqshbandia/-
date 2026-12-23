@@ -127,7 +127,7 @@ export const HamburgerDrawer: React.FC<Props> = ({
   onChangeLang,
   onNotify,
   isDark,
-  displayMode = 'auto',
+  displayMode = 'light',
   onSelectDisplayMode,
   onToggleTheme,
   onRefreshBlogger,

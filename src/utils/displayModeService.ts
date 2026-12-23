@@ -1,6 +1,6 @@
 export type DisplayModePreference = 'auto' | 'light' | 'dark';
 
-export const DISPLAY_MODE_STORAGE_KEY = 'khanqah_display_mode_v1';
+export const DISPLAY_MODE_STORAGE_KEY = 'khanqah_display_mode_v2';
 
 // Illuminance threshold in lux: bright outdoor / daylight >= 260 lux -> Light (Normal) mode
 export const OUTDOOR_LUX_THRESHOLD = 260;
@@ -12,7 +12,7 @@ export function loadDisplayModePreference(): DisplayModePreference {
       return saved;
     }
   } catch {}
-  return 'dark';
+  return 'light';
 }
 
 export function saveDisplayModePreference(mode: DisplayModePreference): void {
